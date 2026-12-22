@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable, Literal
 
-from .amp import AmpAuthError, AmpClient, AmpSession
+from .amp import AmpAuthError, AmpError, AmpClient, AmpSession
 from .curseforge import CurseForge, CurseForgeError, Mod
 from .modstate import FIELD_DISABLED, FIELD_ENABLED, FIELD_PASSIVE, read_mods
 
@@ -16,6 +16,7 @@ log = logging.getLogger(__name__)
 
 ModStatus = Literal["current", "pending_restart", "unknown"]
 INTERVALS = (60, 120, 240)
+VERIFY_STEP, VERIFY_POLLS = 10, 30  # 5 min
 DEFAULT_MESSAGE = "Restart serveru za {time} min kvůli aktualizaci módů."
 
 
@@ -151,11 +152,27 @@ class UpdateService:
                 await self._amp(self.amp.send_console, iid, "ServerChat " + message.replace("{time}", str(minutes)))
                 await self.sleep(wait * 60)
             if (await self._amp(self.amp.get_status, iid)).running:
-                await self._amp(self.amp.restart, iid)
+                requested = self.clock()
+                if await self._amp(self.amp.restart, iid) is False:
+                    await self._verify_restart(iid, requested)
         except Exception:
             log.exception("Odpočet restartu %s selhal", iid)
         finally:
             self._restarts.pop(iid, None)
+
+    async def _verify_restart(self, iid: str, requested: datetime) -> None:
+        """Restart outcome unknown (ADS proxy timeout): wait for a running server with a reset uptime."""
+        for _ in range(VERIFY_POLLS):
+            await self.sleep(VERIFY_STEP)
+            try:
+                st = await self._amp(self.amp.get_status, iid)
+            except AmpError:
+                continue
+            started = _utc(st.started_at)
+            if st.running and started is not None and started > requested:
+                log.info("Restart %s potvrzen (uptime se vynuloval)", iid)
+                return
+        log.warning("Restart %s se nepodařilo potvrdit do %d s", iid, VERIFY_POLLS * VERIFY_STEP)
 
     def cancel_restart(self, instance_id: str) -> bool:
         t = self._tasks.get(instance_id)

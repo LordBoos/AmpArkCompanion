@@ -20,6 +20,7 @@ class FakeAmp:
     def __init__(self):
         self.running, self.started = True, T0
         self.console, self.restarts, self.expire = [], 0, 0
+        self.restart_result = True
         self.settings = {"modslist": "1,2", "passivemodslist": "3", "disabledmodslist": "4"}
         self.sessions = []
 
@@ -45,6 +46,7 @@ class FakeAmp:
 
     async def restart(self, s, iid):
         self.restarts += 1
+        return self.restart_result
 
 
 class FakeCF:
@@ -246,3 +248,34 @@ async def test_mixed_pending_and_unknown_still_restarts(svc, amp, cf):
 
 def test_warn_minutes_deduped(svc):
     assert InstancePolicy.from_dict({"warn_minutes": [1, 5, 5, 15]}).warn_minutes == [15, 5, 1]
+
+
+async def _unknown_restart(svc, amp, caplog, after_polls):
+    amp.restart_result = False
+    base = amp.get_status
+    n = {"n": 0}
+
+    async def status(s, iid):
+        if amp.restarts:
+            n["n"] += 1
+            if after_polls is not None and n["n"] > after_polls:
+                return InstanceStatus(True, T0 + timedelta(hours=1))  # reset uptime, after the request
+        return await base(s, iid)
+
+    amp.get_status = status
+    with caplog.at_level("INFO"):
+        await svc.start_restart("inst1", "manual")
+        await svc.wait_idle("inst1")
+    return n["n"]
+
+
+async def test_unknown_restart_confirmed_by_reset_uptime(svc, amp, caplog):
+    await _unknown_restart(svc, amp, caplog, after_polls=2)
+    assert amp.restarts == 1 and svc.restart_state("inst1") is None
+    assert "potvrzen" in caplog.text and not [r for r in caplog.records if r.levelname in ("WARNING", "ERROR")]
+
+
+async def test_unknown_restart_not_confirmed_warns_without_second_restart(svc, amp, caplog):
+    polls = await _unknown_restart(svc, amp, caplog, after_polls=None)
+    assert polls == 30 and amp.restarts == 1 and svc.restart_state("inst1") is None
+    assert [r.levelname for r in caplog.records if "potvrdit" in r.getMessage()] == ["WARNING"]
