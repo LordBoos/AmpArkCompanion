@@ -21,6 +21,12 @@ python template/generate.py --upstream <path to ark-sa> --out . --companion-url 
 
 `--companion-url` is the address at which the app is reachable from the AMP host (see the reverse proxy section below). After a change, push the generated files; AMP pulls them when it updates templates.
 
+Updating existing instances after a template change:
+
+1. Push the regenerated files, then in ADS click "Fetch latest" (`ADSModule/RefreshRemoteConfigStores`). This only updates the template store in ADS, not the instances.
+2. Refresh each instance's configuration from the store (ADS UI: refresh the instance configuration; API `ADSModule/RefreshInstanceConfig {InstanceId}`). It replaces the instance's `configmanifest.json` and the template part of `GenericModule.kvp` (for example `Meta.URL`, update stages) and keeps the values of the settings (verified on a test instance: field descriptions, `Meta.URL` and a list field file were correct afterwards, a text field and a list field kept their values).
+3. Instances created from the repository under its old name `LordBoos/amp-ark-companion` cannot be refreshed: ADS stores the origin as `LordBoos-amp-ark-companion-main`, cannot split it into owner, repository and branch, and fails with `No meta configuration manifest data is available for this instance. Origin Name: --main/ark-sa-companion.kvp`. For such an instance either create a new one, or update it by hand as the `amp` user with the instance process stopped: copy `ark-sa-companionconfig.json` from `ADS01/Plugins/ADSModule/DeploymentTemplates/LordBoos-AmpArkCompanion-main/` over the instance's `configmanifest.json`, and change the template keys in the instance's `GenericModule.kvp` (at least the `Companion Prestart Download` URL in `App.UpdateSources`, which still points to the old repository and only works through GitHub's redirect). Then start the instance process again.
+
 Notes on template behavior:
 
 - The "Companion Prestart Download" stage has `SkipOnFailure=false`: a GitHub outage blocks both the update and the instance start. This is intentional (without current scripts the start should not proceed).
