@@ -49,11 +49,26 @@ Background jobs (update checks, automatic restart) run as a service user; intera
 | Read and write settings | `Core/GetSettingsSpec`, `Core/SetConfigs` | `<InstanceId>.Settings.Meta.GenericModule.<FieldName>` for each field the app uses: `modslist`, `passivemodslist`, `disabledmodslist`, `mods`, `passivemods`, `modsettingsgus`, `modsettingsgame`, `stacks`, `crafting`, `npc` and the 72 stat fields (`PlayerBaseStatMultipliers[0..11]`, `PerLevelStatsMultiplier_*[0..11]`) (verified) |
 | Console (warnings to chat) | `Core/SendConsoleMessage` | `<InstanceId>.Core.AppManagement.SendConsoleInput` |
 | Restart | `Core/Restart` | `<InstanceId>.Core.AppManagement.RestartApplication` |
+| Recover a hung restart: start after the exit | `Core/Start` | `<InstanceId>.Core.AppManagement.StartApplication` (verified) |
+| Recover a hung restart: last resort | `Core/Kill` | `<InstanceId>.Core.AppManagement.StopApplication` (verified) |
+| Recover a hung restart: RCON admin password | `Core/GetSettingsSpec` | `<InstanceId>.Settings.GenericModule.App.RemoteAdminPassword` (verified: the value comes back in clear text) |
 | Check the right to restart | `Core/CurrentSessionHasPermission` | none (verified) |
 | Status and uptime | `Core/GetStatus` | none (verified) |
 | Read files | `FileManagerPlugin/ReadFileChunk` | `<InstanceId>.FileManager.FileManager.DownloadFiles` (verified) |
 
 The service user performs the restart, its cancellation and the change of update settings, but the app first checks that the logged-in user has `Core.AppManagement.RestartApplication` on the instance (otherwise 403). If AMP gives no answer, the action is allowed and a warning is written to the log.
+
+### Recovery of a hung restart
+
+AMP's `Core/Restart` sometimes never reaches ASA: AMP's own RCON link is dead, AMP stays in Restarting (or Stopping) and the server keeps running without a save (see `docs/amp-api-notes.md`). The app verifies every restart (running again with a reset uptime within 5 minutes). If it is not confirmed and AMP is still in Restarting / Stopping, or the server still runs with the old uptime, the app recovers it on its own:
+
+1. Connects with its own Source RCON client to the instance's RCON port (the "RCON Port" entry of `Core/GetStatus`) with the admin password from `App.RemoteAdminPassword`, sends `SaveWorld` and waits for the reply (up to 2 minutes), then `DoExit` (ASA saves again and exits).
+2. Waits up to 3 minutes for the process to exit. If AMP then starts the server by itself (it does after a hung restart and after an exit it did not ask for), the app only verifies it; if the server is stopped, it calls `Core/Start` and verifies the uptime reset.
+3. Only if RCON fails (no password, connection refused, wrong password) or ASA does not exit in time: `Core/Kill` (unsaved progress since the last save may be lost), then `Core/Start`.
+
+A server that ends up stopped or failed (someone stopped it, or it crashed at start) is not treated as a hang: the app only logs a warning. Every step is logged at WARNING level (`journalctl --user -u ark-companion`, never with the password) and the last step is shown under the restart button ("Poslední restart: ...").
+
+The password is read from AMP at the time of the recovery, so there is nothing to configure: grant the role the three nodes above. With "Use random password" enabled AMP keeps the generated password in the same setting (verified: it matches the running server). RCON is reached at the host of `AMP_URL` (ASA listens on all interfaces of the AMP host); set `RCON_HOST` in `companion.env` if the instances run elsewhere, for example on another ADS target.
 
 The role must have access to all ARK instances from this template. The app reports missing permissions as a permission error (no retry).
 
@@ -88,6 +103,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://192.168.0.103:8090/   # 200
 - `AMP_URL`: inside a rootless container `127.0.0.1` points to the container itself. Use the host IP (`http://192.168.0.103:8080`) or `http://host.containers.internal:8080`.
 - Layout: `/mnt/storage/ark-companion/companion.env` (owned by `lordboos`, 600) and `/mnt/storage/ark-companion/data/` (mounted as `/data`, owned by UID 10001 via `podman unshare chown`, once). The env file sits outside the mounted directory, so `lordboos` can still read and edit it. No `:U` or `:Z` in `Volume=` (Debian, no SELinux).
 - Logs: `journalctl --user -u ark-companion`.
+- `RCON_HOST` (optional): where the app reaches the instances' RCON ports for the recovery of a hung restart (section 2). Defaults to the host of `AMP_URL`.
 - Without `AMP_URL`, `AMP_SERVICE_USER`, `AMP_SERVICE_PASSWORD` or `CURSEFORGE_API_KEY` the app exits at startup with an error (listing what is missing).
 - The app must run with a single uvicorn worker (locks and sessions are in-process only); do not scale it or add `--workers`.
 

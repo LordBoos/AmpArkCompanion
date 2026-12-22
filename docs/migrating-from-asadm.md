@@ -128,7 +128,8 @@ there, and restore the session name.
    `ServerChat` warnings were never delivered either. It happened in about half of the runs, on both a small and
    the migrated server, with no reliable predictor found (cause not confirmed, AMP's RCON plugin is closed
    source). Recover with `Core/Kill` (no world save) or by sending `DoExit` over your own RCON client (saves).
-   The companion app verifies every restart by the uptime reset and logs a warning when it does not happen.
+   The companion app verifies every restart by the uptime reset and, when AMP hangs, recovers it itself with
+   `SaveWorld` + `DoExit` over its own RCON client (`Core/Kill` only as the last resort), see README section 2.
 9. **The companion's service account** sees only instances its role covers: add `Instances.<id>.Manage` and the
    per-instance nodes (README, section 2) for the new instance, otherwise update checks and automatic restarts skip it.
 10. **ASADM features with no automatic counterpart:** backups (use AMP schedules and the backup plugin),
