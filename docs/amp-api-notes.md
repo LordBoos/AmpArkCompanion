@@ -6,9 +6,9 @@ Položky označené **NEOVĚŘENO** se nepodařilo ověřit, protože žádná i
 ## Obecně
 
 - `POST {ADS}/API/<Modul>/<Metoda>`, tělo JSON, hlavička `Accept: text/javascript`. Parametry jsou klíče těla; session jde jako `SESSIONID` v těle.
-- Chyby přicházejí s **HTTP 200** a tělem `{"Title","Message","StackTrace"}`. Pozor na dvě hodnoty:
-  - `Title == "Unauthorized Access"` (neplatná / vypršelá session, nebo chybějící oprávnění) → klient vyhazuje `AmpAuthError`.
-  - `Title == "Instance Unavailable"` (zastavená instance, proxy nemá kam volat) → `AmpError`.
+- Chyby přicházejí s **HTTP 200** a tělem `{"Title","Message","StackTrace"}` (`Message` může být `null`). Pozor na dvě hodnoty:
+  - `Title == "Unauthorized Access"`: neplatná / vypršelá session (`AmpAuthError`), nebo chybějící oprávnění (`AmpPermissionError`); rozlišení viz „Rozlišení chyb“ níže.
+  - `Title == "Instance Unavailable"` (zastavená instance, proxy nemá kam volat) → `AmpInstanceUnavailable`.
 - Úplná specifikace: `POST /API/Core/GetAPISpec` (moduly `Core`, `ADSModule`, `FileManagerPlugin`, ...; u metod jsou názvy a typy parametrů a požadovaná oprávnění).
 
 ## Login / logout
@@ -43,8 +43,9 @@ Související ADS metody (čtecí): `ADSModule/GetInstanceLiveSettings {instance
 
 **NEOVĚŘENO:** přesný prefix uzlů pro pole Generic modulu (předpoklad `Meta.GenericModule.<FieldName>`; pole manifestu se v `GetInstanceLiveSettings` neobjevují). Klient proto uzel **nehádá z pevného prefixu**: z `GetSettingsSpec` si namapuje poslední část `Node` (bez ohledu na velikost písmen) na `FieldName` a pro zápis použije skutečný `Node` ze specifikace. Pole, které spec neobsahuje, způsobí `AmpError` (nezapíše se nic).
 
-- Čtení: hodnota `CurrentValue` ze spec; bool se převádí na `"true"` / `"false"`.
+- Čtení: hodnota `CurrentValue` ze spec; bool se převádí na `"true"` / `"false"`, pole (list) se spojí řádky `\n`. **NEOVĚŘENO:** jestli list pole (`InputType: list`, listfile) vrací `CurrentValue` jako pole, nebo jako string; klient zvládne obojí.
 - Zápis: `Core/SetConfigs {"data": {"<Node>": "<hodnota>", ...}}` → `true`. Požadavky na restart: `RequiresRestart` ve spec.
+- Checkboxy `mods` a `passivemods` mají v šabloně `EnumValues` s klíči `"True"` / `"False"`, aplikace proto zapisuje přesně `"True"` / `"False"`. **NEOVĚŘENO v E2E:** že `SetConfigs` tento tvar přijme a do příkazové řádky dosadí `-mods=...` (bez toho se mód nikdy nenačte).
 
 ## Čtení souboru
 
@@ -53,6 +54,7 @@ Související ADS metody (čtecí): `ADSModule/GetInstanceLiveSettings {instance
 ## Konzole, restart, stav
 
 - `Core/SendConsoleMessage {message}` → prázdné tělo (oprávnění `Core.AppManagement.SendConsoleInput`). Pro ARK jde přes RCON (`AdminMethod=SourceRCON`).
+- `Core/CurrentSessionHasPermission {PermissionNode}` → `Boolean` (podle komunitního výpisu `GetAPISpec`, projekt ampapi-spec). Volá se přes proxy instance se session přihlášeného uživatele; wildcardy a záporná oprávnění vyhodnocuje AMP. Aplikace tím ověřuje `Core.AppManagement.RestartApplication` před restartem, zrušením restartu a změnou policy (ty pak běží pod servisním účtem). `false` nebo `Unauthorized Access` → 403; vypršelá session → 401; jiná chyba, zastavená instance nebo odpověď jiná než bool → akce povolena a varování v logu. **NEOVĚŘENO** proti ADS 2.8 (existence metody přes proxy a tvar odpovědi); ověří se v E2E.
 - `Core/Restart` → `ActionResult` (`{"Status": bool, "Reason", "Result"}`; oprávnění `Core.AppManagement.RestartApplication`). **NEOVĚŘENO** tvar (podle typu).
 - `Core/GetStatus` (ověřeno na ADS): `{"State": <číslo>, "Uptime": "d:hh:mm:ss", "Metrics": {...}, "Ports": [...]}`. `State` je číselný (`0` Stopped, `10` Starting, `20` Ready, ...). Čas startu = teď minus `Uptime`. `Uptime` pro zastavenou instanci: předpokládá se nula (**NEOVĚŘENO**); klient pro neběžící stav vrací `started_at=None`.
 

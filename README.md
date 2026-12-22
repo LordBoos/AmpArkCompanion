@@ -25,6 +25,9 @@ Poznámky ke chování šablony:
 
 - Stage "Companion Prestart Download" má `SkipOnFailure=false`: výpadek GitHubu zablokuje aktualizaci i start instance. Je to záměr (bez aktuálních skriptů by se start neměl provést).
 - Overrides a nastavení módů slučuje do `Game.ini` / `GameUserSettings.ini` pouze linuxový prestart skript. Windows hostitelé AMP se nesloučí.
+- Z polí overrides bere prestart jen řádky `ConfigOverrideItemMaxQuantity`, `ConfigOverrideItemCraftingCosts` a `NPCReplacements`, ostatní ignoruje. Sekce módů, které vložil, si pamatuje v `companion/.merged-gus` a `companion/.merged-game` instance a po odebrání z pole je při dalším startu z ini smaže. Sekce spravované AMP (`[ServerSettings]`, `[SessionSettings]`, `[/Script/ShooterGame.ShooterGameMode]` ...) z polí módů nikdy nepřevezme.
+- Výchozí hodnoty polí statistik (`DefaultValue`) jsou podle ark.wiki.gg (tabulka `STAT_DEFAULTS` v `app/companion/overrides.py`): ochočení tvorové mají u zdraví a útoku za level 0.2 / 0.17, `_Add` 0.14 a `_Affinity` 0.44, ostatní 1; `PlayerBaseStatMultipliers` u indexů 6 a 8–11 hodnotu 0. Násobiče za level mají minimum 0.01 (0 hra bere jako 1.0).
+- Nastavení módu: když necháš název sekce prázdný a první řádek textu je `[Název]`, aplikace název převezme z něj.
 
 ## 2. Servisní uživatel a role v AMP
 
@@ -40,8 +43,11 @@ Poznámky ke chování šablony:
 | Čtení a zápis nastavení | `Core/GetSettingsSpec`, `Core/SetConfigs` | nastavení aplikace, čtení i zápis (NEOVĚŘENO) |
 | Konzole (varování do chatu) | `Core/SendConsoleMessage` | `Core.AppManagement.SendConsoleInput` |
 | Restart | `Core/Restart` | `Core.AppManagement.RestartApplication` |
+| Kontrola práva na restart | `Core/CurrentSessionHasPermission` | bez zvláštního oprávnění (NEOVĚŘENO) |
 | Stav a uptime | `Core/GetStatus` | stav aplikace (NEOVĚŘENO) |
 | Čtení souborů | `FileManagerPlugin/ReadFileChunk` | správce souborů, čtení (NEOVĚŘENO) |
+
+Restart, jeho zrušení a změnu nastavení aktualizací provádí servisní uživatel, aplikace ale předem ověří, že přihlášený uživatel má na instanci `Core.AppManagement.RestartApplication` (jinak 403). Když AMP odpověď nedá, akce se povolí a zapíše se varování do logu.
 
 Role musí mít přístup ke všem ARK instancím z této šablony. Chybějící oprávnění aplikace hlásí jako chybu oprávnění (bez opakování). Neověřené uzly se potvrdí na testovací instanci.
 
@@ -74,6 +80,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://192.168.0.103:8090/   # 200
 - `AMP_URL`: z rootless kontejneru ukazuje `127.0.0.1` na samotný kontejner. Použij IP hostitele (`http://192.168.0.103:8080`) nebo `http://host.containers.internal:8080`.
 - Rozložení: `/mnt/storage/ark-companion/companion.env` (vlastník `lordboos`, 600) a `/mnt/storage/ark-companion/data/` (mountuje se jako `/data`, vlastník UID 10001 přes `podman unshare chown`, jednou). Env soubor je mimo mountovaný adresář, takže ho `lordboos` dál čte i upravuje. Bez `:U` ani `:Z` ve `Volume=` (Debian, bez SELinuxu).
 - Logy: `journalctl --user -u ark-companion`.
+- Bez `AMP_URL`, `AMP_SERVICE_USER`, `AMP_SERVICE_PASSWORD` nebo `CURSEFORGE_API_KEY` aplikace hned při startu skončí s chybou (vypíše, co chybí).
 - Aplikace musí běžet s jediným workerem uvicornu (zámky a session jsou jen v procesu); neškáluj ani nepřidávej `--workers`.
 
 ## 5. Aktualizace aplikace
@@ -89,6 +96,8 @@ Data v `/mnt/storage/ark-companion/data` zůstávají.
 ## 6. Reverzní proxy
 
 Aplikace poslouchá na HTTP `:8090`. Pro přístup zvenku (a pro `--companion-url` šablony) přidej v proxy manageru proxy host s HTTPS na `192.168.0.103:8090`. Přihlašování je přes AMP účty, proto nikdy nevystavuj aplikaci bez HTTPS.
+
+Kontejner spouští uvicorn s `--proxy-headers --forwarded-allow-ips=*`: proxy musí posílat `X-Forwarded-Proto: https` (Nginx Proxy Manager to dělá sám) a session cookie pak dostane příznak `Secure`. Při přímém přístupu přes HTTP `:8090` cookie `Secure` nemá.
 
 ## Licence dat
 
