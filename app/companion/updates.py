@@ -20,6 +20,7 @@ ModStatus = Literal["current", "pending_restart", "unknown"]
 INTERVALS = (60, 120, 240)
 VERIFY_STEP, VERIFY_POLLS = 10, 30  # 5 min
 EXIT_POLLS, KILL_POLLS = 18, 6  # 3 min for ASA to exit after DoExit, 1 min after Core/Kill
+REFUSED_POLLS = 6  # 1 min: a refused RCON connection may just be an ASA that is already shutting down
 SAVE_TIMEOUT, RCON_TIMEOUT = 120, 15  # s; a large world saves in seconds, 120 s is generous
 HUNG_STATES = {30, 40}  # AMP Restarting / Stopping
 EXITED_STATES = {0, 100}  # Stopped / Failed (AMP does not start an app that exited on its own)
@@ -214,20 +215,21 @@ class UpdateService:
             ok, last = await self._wait(iid, self._restarted(requested), VERIFY_POLLS)
             if ok:
                 self._step(iid, "confirmed (uptime reset)", logging.INFO)
-            elif last is not None and (last.state in HUNG_STATES or last.running):
+            elif last is not None and (last.state in HUNG_STATES or (last.running and last.started_at is not None)):
                 # stuck in Restarting/Stopping, or still up with the old uptime: AMP never got ASA to exit
                 self._step(iid, f"not confirmed within {VERIFY_POLLS * VERIFY_STEP} s, AMP state {last.state}: "
                                 "recovering via own RCON")
-                await self.recover(iid)
+                # the app never sends Stop: Stopping means someone stopped it in AMP, so do not start it again
+                await self.recover(iid, start=last.state != 40)
             else:
                 self._step(iid, f"not confirmed (server not seen running again within {VERIFY_POLLS * VERIFY_STEP} s, "
                                 f"AMP state {last.state if last else 'unknown'}), no recovery attempted")
         finally:
             self._verifying.discard(iid)
 
-    async def recover(self, iid: str) -> None:
+    async def recover(self, iid: str, start: bool = True) -> None:
         """Recover a hung AMP restart: SaveWorld + DoExit over own RCON, Core/Kill as last resort, then Core/Start
-        unless AMP starts the server by itself. Every step is logged at WARNING."""
+        (only if `start`) unless AMP starts the server by itself. Every step is logged at WARNING."""
         since = self.clock()
         gone = lambda st: st.state in EXITED_STATES or self._restarted(since)(st)  # noqa: E731
         try:
@@ -243,6 +245,9 @@ class UpdateService:
             st = await self._amp(self.amp.get_status, iid)
             if self._restarted(since)(st):
                 self._step(iid, "confirmed: AMP started the server again by itself")
+                return
+            if not start:
+                self._step(iid, f"server stopped (AMP state {st.state}); it was being stopped in AMP, not starting it")
                 return
             self._step(iid, f"server stopped (AMP state {st.state}), sending Core/Start")
             try:  # False = ADS proxy timeout, outcome unknown: verified below
@@ -268,18 +273,29 @@ class UpdateService:
             self._step(iid, f"RCON SaveWorld: {e}, sending DoExit anyway")
         except RconError as e:
             self._step(iid, f"RCON to {self.rcon_host}:{port} failed: {e}")
-            return False
+            return await self._exited_anyway(iid, gone)
         try:
             self._step(iid, f"RCON DoExit -> {await self.rcon(self.rcon_host, port, password, 'DoExit', RCON_TIMEOUT)!r}")
         except RconNoReply as e:  # sent; ASA may close the connection while it saves and exits
             self._step(iid, f"RCON DoExit sent ({e})")
         except RconError as e:
             self._step(iid, f"RCON DoExit failed: {e}")
-            return False
+            return await self._exited_anyway(iid, gone)
         ok, last = await self._wait(iid, gone, EXIT_POLLS)
-        self._step(iid, f"ASA exited (AMP state {last.state})" if ok else
-                   f"ASA did not exit within {EXIT_POLLS * VERIFY_STEP} s after DoExit")
+        self._step(iid, self._exit_msg(last) if ok else f"ASA did not exit within {EXIT_POLLS * VERIFY_STEP} s after DoExit")
         return ok
+
+    async def _exited_anyway(self, iid: str, gone) -> bool:
+        """RCON refused: ASA may already be saving and exiting (AMP's exit arrived late), so never Kill right away."""
+        ok, last = await self._wait(iid, gone, REFUSED_POLLS)
+        self._step(iid, self._exit_msg(last) if ok else f"ASA still running {REFUSED_POLLS * VERIFY_STEP} s after RCON failed")
+        return ok
+
+    @staticmethod
+    def _exit_msg(st: InstanceStatus) -> str:
+        if st.state in EXITED_STATES:
+            return f"ASA exited, server stopped (AMP state {st.state})"
+        return f"ASA exited and AMP is starting it again (AMP state {st.state})"
 
     def cancel_restart(self, instance_id: str) -> bool:
         t = self._tasks.get(instance_id)

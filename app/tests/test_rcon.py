@@ -5,7 +5,7 @@ import pytest
 
 from companion.rcon import RconError, RconNoReply, rcon
 
-PW = "s3cret-pw"
+PW = "s3cret-pw-ěš"
 
 
 def packet(pid, ptype, body=b""):
@@ -17,7 +17,7 @@ async def read_packet(r):
     n = struct.unpack("<i", await r.readexactly(4))[0]
     d = await r.readexactly(n)
     pid, ptype = struct.unpack("<ii", d[:8])
-    return pid, ptype, d[8:-2].decode()
+    return pid, ptype, d[8:-2].decode("utf-8", "replace")
 
 
 @pytest.fixture
@@ -115,6 +115,33 @@ async def test_garbage_after_command_is_no_reply():
     try:
         with pytest.raises(RconNoReply):
             await rcon("127.0.0.1", s.sockets[0].getsockname()[1], PW, "DoExit", 2)
+    finally:
+        s.close()
+        await s.wait_closed()
+
+
+async def test_overall_timeout_caps_a_trickling_reply():
+    """A server that keeps sending packets of another id must not keep the call alive past the timeout."""
+    async def trickle(r, w):
+        pid, _, _ = await read_packet(r)
+        w.write(packet(pid, 2))
+        await read_packet(r)
+        try:
+            for _ in range(100):
+                w.write(packet(99, 0, b"noise"))
+                await w.drain()
+                await asyncio.sleep(0.05)
+        except ConnectionError:
+            pass
+        w.close()
+
+    s = await asyncio.start_server(trickle, "127.0.0.1", 0)
+    try:
+        loop = asyncio.get_running_loop()
+        t = loop.time()
+        with pytest.raises(RconNoReply):
+            await rcon("127.0.0.1", s.sockets[0].getsockname()[1], PW, "SaveWorld", 0.5)
+        assert loop.time() - t < 1.5
     finally:
         s.close()
         await s.wait_closed()

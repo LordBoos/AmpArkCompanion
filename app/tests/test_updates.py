@@ -114,6 +114,9 @@ class FakeRcon:
     def __init__(self, amp):
         self.amp, self.calls, self.fail = amp, [], {}
 
+    def on_fail(self):
+        pass
+
     def on_exit(self):
         self.amp.running, self.amp.started, self.amp.state = False, None, 0
 
@@ -121,6 +124,7 @@ class FakeRcon:
         assert (host, port, password) == ("h", 27315, PW)
         self.calls.append(command)
         if command in self.fail:
+            self.on_fail()
             raise self.fail[command]
         if command == "DoExit":
             self.on_exit()
@@ -450,3 +454,73 @@ async def test_start_error_while_amp_starts_by_itself_is_still_verified(svc, amp
     amp.start = start
     await _hung_restart(svc, amp, caplog)
     assert amp.starts == 1 and amp.kills == 0 and "confirmed" in svc.last_outcome("inst1")[1]
+
+
+def exit_soon(svc, amp):
+    base, n = amp.get_status, {"left": None}
+
+    def on_fail():
+        n["left"] = 2
+
+    async def status(s, iid):
+        if n["left"] is not None:
+            n["left"] -= 1
+            if n["left"] == 0:
+                svc.rc.on_exit()
+        return await base(s, iid)
+
+    svc.rc.on_fail, amp.get_status = on_fail, status
+
+
+async def test_refused_rcon_while_asa_exits_on_its_own_is_not_killed(svc, amp, caplog):
+    """Connection refused is what an ASA in mid-shutdown looks like: wait for the exit before any Core/Kill."""
+    svc.rc.fail["SaveWorld"] = RconError("cannot connect to h:27315 (ConnectionRefusedError)")
+    exit_soon(svc, amp)  # ASA is shutting down: still State 30 at the first read, State 0 a poll later
+    await _hung_restart(svc, amp, caplog)
+    assert amp.kills == 0 and amp.starts == 1 and "confirmed" in svc.last_outcome("inst1")[1]
+
+
+async def test_refused_doexit_connect_waits_before_kill(svc, amp, caplog):
+    svc.rc.fail["DoExit"] = RconError("cannot connect to h:27315 (ConnectionRefusedError)")
+    exit_soon(svc, amp)
+    await _hung_restart(svc, amp, caplog)
+    assert svc.rc.calls == ["SaveWorld", "DoExit"] and amp.kills == 0 and amp.starts == 1
+
+
+async def test_running_with_unknown_uptime_is_not_a_hang(svc, amp, caplog):
+    async def restart(s, iid):
+        amp.restarts += 1
+        amp.running, amp.started, amp.state = True, None, 20  # Uptime unparseable
+        return True
+
+    amp.restart = restart
+    with caplog.at_level("INFO"):
+        await svc.start_restart("inst1", "manual")
+        await svc.wait_idle("inst1")
+    assert svc.rc.calls == [] and amp.kills == 0 and amp.starts == 0
+
+
+async def test_stopping_state_is_recovered_without_start(svc, amp, caplog):
+    """State 40 at the end: someone stopped it in AMP during the window, so exit it cleanly but do not start it."""
+    async def restart(s, iid):
+        amp.restarts += 1
+        amp.running, amp.started, amp.state = False, None, 40
+        return True
+
+    amp.restart = restart
+    with caplog.at_level("INFO"):
+        await svc.start_restart("inst1", "manual")
+        await svc.wait_idle("inst1")
+    assert svc.rc.calls == ["SaveWorld", "DoExit"] and amp.kills == 0 and amp.starts == 0
+    assert "not starting" in svc.last_outcome("inst1")[1]
+
+
+async def test_exit_message_names_the_state(svc, amp, caplog):
+    warnings = await _hung_restart(svc, amp, caplog)
+    assert any("ASA exited, server stopped (AMP state 0)" in w for w in warnings)
+    def exit_and_amp_starts():
+        amp.running, amp.started, amp.state = True, T0 + timedelta(minutes=10), 10
+    svc.rc.on_exit = exit_and_amp_starts
+    caplog.clear()
+    warnings = await _hung_restart(svc, amp, caplog)
+    assert any("AMP is starting it again (AMP state 10)" in w for w in warnings)
