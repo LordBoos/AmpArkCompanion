@@ -393,6 +393,9 @@ def create_app(settings: Settings, amp: AmpClient, cf: CurseForge, updates: Upda
 
 
 def build_app() -> FastAPI:
+    if os.environ.get("COMPANION_FAKE") == "1":  # jen přesně "1": ukázková data bez AMP a CurseForge
+        from .fakes import build_fake_app
+        return build_fake_app()
     st = Settings.from_env()
     http = httpx.AsyncClient(timeout=30)
     data = Path(st.data_dir)

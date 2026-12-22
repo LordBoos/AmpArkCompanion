@@ -244,3 +244,13 @@ def test_restart_get_active(logged_client, fake_updates):
     fake_updates.state = RestartState(datetime(2026, 1, 1, tzinfo=timezone.utc), "manual")
     r = logged_client.get("/api/instances/inst1/restart").json()
     assert r == {"active": True, "ends_at": "2026-01-01T00:00:00+00:00", "reason": "manual"}
+
+
+def test_fake_mode_app(monkeypatch):
+    from companion.web import build_app
+    monkeypatch.setenv("COMPANION_FAKE", "1")
+    c = TestClient(build_app())
+    assert c.post("/api/login", json={"username": "x", "password": "y"}).status_code == 200
+    names = [i["friendly_name"] for i in c.get("/api/instances").json()]
+    assert names == ["ARK Test", "ARK Island"]
+    assert c.get("/api/instances/demo1/mods").json()[0]["name"] == "Structures Plus (S+)"
