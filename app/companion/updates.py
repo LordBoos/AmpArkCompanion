@@ -50,7 +50,7 @@ class InstancePolicy:
             p.interval_min = d["interval_min"]
         w = d.get("warn_minutes")
         if isinstance(w, list) and w and all(isinstance(x, int) and not isinstance(x, bool) and x > 0 for x in w):
-            p.warn_minutes = list(w)
+            p.warn_minutes = sorted(set(w), reverse=True)
         if isinstance(d.get("message"), str) and d["message"]:
             p.message = d["message"]
         return p
@@ -133,6 +133,9 @@ class UpdateService:
             return False
         if not (await self._amp(self.amp.get_status, instance_id)).running:
             return False
+        t = self._tasks.get(instance_id)  # znovu po await: mezitím mohl odpočet začít jinde
+        if t and not t.done():
+            return False
         p = self.get_policy(instance_id)
         warns = sorted(p.warn_minutes, reverse=True)
         self._restarts[instance_id] = RestartState(self.clock() + timedelta(minutes=warns[0]), reason)
@@ -149,8 +152,6 @@ class UpdateService:
                 await self.sleep(wait * 60)
             if (await self._amp(self.amp.get_status, iid)).running:
                 await self._amp(self.amp.restart, iid)
-        except asyncio.CancelledError:
-            raise
         except Exception:
             log.exception("Odpočet restartu %s selhal", iid)
         finally:

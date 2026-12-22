@@ -175,3 +175,74 @@ def test_policy_roundtrip_and_validation(svc, tmp_path):
     assert svc.get_policy("y") == InstancePolicy()
     (tmp_path / "policies.json").write_text("{broken")
     assert svc.get_policy("x") == InstancePolicy()
+
+
+async def test_concurrent_start_only_one_countdown(svc, amp):
+    import asyncio
+    orig = amp.get_status
+
+    async def slow(s, iid):
+        await asyncio.sleep(0)
+        return await orig(s, iid)
+
+    amp.get_status = slow
+    r = await asyncio.gather(svc.start_restart("inst1", "auto"), svc.start_restart("inst1", "manual"))
+    assert sorted(r) == [False, True]
+    await svc.wait_idle("inst1")
+    assert amp.restarts == 1 and len(amp.console) == 4
+
+
+async def test_stop_midway_prevents_restart(svc, amp):
+    calls = []
+
+    async def sleep(sec):
+        calls.append(sec)
+        if len(calls) == 2:
+            amp.running = False
+
+    svc.sleep = sleep
+    await svc.start_restart("inst1", "manual")
+    await svc.wait_idle("inst1")
+    assert len(amp.console) == 2 and amp.restarts == 0
+
+
+async def test_stop_during_last_sleep_prevents_restart(svc, amp):
+    n = []
+
+    async def sleep(sec):
+        n.append(sec)
+        if len(n) == 4:
+            amp.running = False
+
+    svc.sleep = sleep
+    await svc.start_restart("inst1", "manual")
+    await svc.wait_idle("inst1")
+    assert len(amp.console) == 4 and amp.restarts == 0
+
+
+async def test_console_error_clears_state_and_allows_new_start(svc, amp):
+    async def boom(s, iid, cmd):
+        raise RuntimeError("x")
+
+    amp.send_console = boom
+    await svc.start_restart("inst1", "manual")
+    await svc.wait_idle("inst1")
+    assert svc.restart_state("inst1") is None and amp.restarts == 0
+    assert await svc.start_restart("inst1", "manual") is True
+    await svc.wait_idle("inst1")
+
+
+async def test_mixed_pending_and_unknown_still_restarts(svc, amp, cf):
+    async def get_mods(ids):
+        return {1: mod(1, T0 + timedelta(hours=1))}  # 2 a 3 chybí -> unknown
+
+    cf.get_mods = get_mods
+    svc.set_policy("inst1", InstancePolicy(auto_restart=True))
+    await svc.tick_once()
+    await svc.wait_idle("inst1")
+    assert svc.last_status("inst1") == {1: "pending_restart", 2: "unknown", 3: "unknown"}
+    assert amp.restarts == 1
+
+
+def test_warn_minutes_deduped(svc):
+    assert InstancePolicy.from_dict({"warn_minutes": [1, 5, 5, 15]}).warn_minutes == [15, 5, 1]
