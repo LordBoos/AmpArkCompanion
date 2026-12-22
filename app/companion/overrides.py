@@ -1,6 +1,8 @@
 """Generování a parsování řádků Game.ini (sekce ShooterGameMode) a názvy statistik."""
+import math
 import re
 from dataclasses import dataclass
+from decimal import Decimal
 
 STAT_NAMES = ["Health", "Stamina", "Torpidity", "Oxygen", "Food", "Water", "Temperature",
               "Weight", "Melee", "Speed", "Fortitude", "Crafting Skill"]
@@ -44,12 +46,18 @@ def _b(v: bool) -> str:
     return "true" if v else "false"
 
 
+def _num(v: float) -> str:
+    # pevná desetinná notace (bez exponentu), minimálně jedno desetinné místo
+    t = format(Decimal(repr(float(v))), "f")
+    return t if "." in t else t + ".0"
+
+
 def format_line(o) -> str:
     if isinstance(o, StackOverride):
         return (f'ConfigOverrideItemMaxQuantity=(ItemClassString="{o.item_class}",'
                 f'Quantity=(MaxItemQuantity={o.max_quantity},bIgnoreMultiplier={_b(o.ignore_multiplier)}))')
     if isinstance(o, CraftingOverride):
-        res = ",".join(f'(ResourceItemTypeString="{r.resource_class}",BaseResourceRequirement={float(r.amount)!r},'
+        res = ",".join(f'(ResourceItemTypeString="{r.resource_class}",BaseResourceRequirement={_num(r.amount)},'
                        f'bCraftingRequireExactResourceType={_b(r.exact_type)})' for r in o.resources)
         return f'ConfigOverrideItemCraftingCosts=(ItemClassString="{o.item_class}",BaseCraftingResourceRequirements=({res}))'
     if isinstance(o, NpcReplacement):
@@ -61,13 +69,14 @@ def format_line(o) -> str:
 _S = r"\s*"
 _STACK = re.compile(
     rf'^{_S}ConfigOverrideItemMaxQuantity{_S}={_S}\({_S}ItemClassString{_S}={_S}"([^"]*)"{_S},{_S}'
-    rf'Quantity{_S}={_S}\({_S}MaxItemQuantity{_S}={_S}(\d+){_S},{_S}bIgnoreMultiplier{_S}={_S}(true|false){_S}\){_S}\){_S}$', re.I)
+    rf'Quantity{_S}={_S}\({_S}MaxItemQuantity{_S}={_S}(\d{{1,10}}){_S},{_S}bIgnoreMultiplier{_S}={_S}(true|false){_S}\){_S}\){_S}$', re.I)
 _CRAFT = re.compile(
     rf'^{_S}ConfigOverrideItemCraftingCosts{_S}={_S}\({_S}ItemClassString{_S}={_S}"([^"]*)"{_S},{_S}'
     rf'BaseCraftingResourceRequirements{_S}={_S}\((.*)\){_S}\){_S}$', re.I)
 _RES = re.compile(
-    rf'\({_S}ResourceItemTypeString{_S}={_S}"([^"]*)"{_S},{_S}BaseResourceRequirement{_S}={_S}(-?\d+(?:\.\d+)?){_S},{_S}'
+    rf'\({_S}ResourceItemTypeString{_S}={_S}"([^"]*)"{_S},{_S}BaseResourceRequirement{_S}={_S}([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?){_S},{_S}'
     rf'bCraftingRequireExactResourceType{_S}={_S}(true|false){_S}\)', re.I)
+_RESLIST = re.compile(rf'{_RES.pattern}(?:{_S},{_S}{_RES.pattern})*', re.I)
 _NPC = re.compile(
     rf'^{_S}NPCReplacements{_S}={_S}\({_S}FromClassName{_S}={_S}"([^"]*)"{_S},{_S}ToClassName{_S}={_S}"([^"]*)"{_S}\){_S}$', re.I)
 
@@ -76,8 +85,11 @@ def parse_line(line: str) -> StackOverride | CraftingOverride | NpcReplacement |
     if m := _STACK.match(line):
         return StackOverride(m[1], int(m[2]), m[3].lower() == "true")
     if m := _CRAFT.match(line):
-        return CraftingOverride(m[1], [CraftingResource(r[0], float(r[1]), r[2].lower() == "true")
-                                       for r in _RES.findall(m[2])])
+        body = m[2].strip()
+        if body and not _RESLIST.fullmatch(body):
+            return None  # poškozený záznam nesmí tiše zahodit zdroje
+        res = [CraftingResource(r[0], float(r[1]), r[2].lower() == "true") for r in _RES.findall(body)]
+        return CraftingOverride(m[1], res) if all(math.isfinite(r.amount) for r in res) else None
     if m := _NPC.match(line):
         return NpcReplacement(m[1], m[2])
     return None
