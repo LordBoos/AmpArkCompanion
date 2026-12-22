@@ -57,10 +57,10 @@ Na hostiteli (VM 103) pod uživatelem `lordboos`:
 git clone https://github.com/LordBoos/amp-ark-companion && cd amp-ark-companion
 podman build -f Containerfile -t localhost/ark-companion:latest .
 
-mkdir -p /mnt/storage/ark-companion
-podman unshare chown 10001:10001 /mnt/storage/ark-companion   # vlastník /data pro uživatele v kontejneru
+mkdir -p /mnt/storage/ark-companion/data
 cp deploy/companion.env.example /mnt/storage/ark-companion/companion.env
 chmod 600 /mnt/storage/ark-companion/companion.env
+podman unshare chown 10001:10001 /mnt/storage/ark-companion/data   # jen data/, vlastník pro uživatele v kontejneru
 $EDITOR /mnt/storage/ark-companion/companion.env      # heslo, CurseForge klíč
 
 mkdir -p ~/.config/containers/systemd
@@ -72,7 +72,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://192.168.0.103:8090/   # 200
 ```
 
 - `AMP_URL`: z rootless kontejneru ukazuje `127.0.0.1` na samotný kontejner. Použij IP hostitele (`http://192.168.0.103:8080`) nebo `http://host.containers.internal:8080`.
-- Práva na `/data`: kontejner běží jako uživatel UID 10001, proto `podman unshare chown` výše (nerekurzivně, jednou). Záměrně bez `:U` ve `Volume=`: ten by rekurzivně změnil vlastníka i `companion.env` a `lordboos` by ho přestal číst. Soubor `companion.env` zůstává vlastněný `lordboos` s právy 600 (čte ho podman, ne aplikace).
+- Rozložení: `/mnt/storage/ark-companion/companion.env` (vlastník `lordboos`, 600) a `/mnt/storage/ark-companion/data/` (mountuje se jako `/data`, vlastník UID 10001 přes `podman unshare chown`, jednou). Env soubor je mimo mountovaný adresář, takže ho `lordboos` dál čte i upravuje. Bez `:U` ani `:Z` ve `Volume=` (Debian, bez SELinuxu).
 - Logy: `journalctl --user -u ark-companion`.
 - Aplikace musí běžet s jediným workerem uvicornu (zámky a session jsou jen v procesu); neškáluj ani nepřidávej `--workers`.
 
@@ -84,7 +84,7 @@ podman build -f Containerfile -t localhost/ark-companion:latest .
 systemctl --user restart ark-companion
 ```
 
-Data v `/mnt/storage/ark-companion` zůstávají.
+Data v `/mnt/storage/ark-companion/data` zůstávají.
 
 ## 6. Reverzní proxy
 

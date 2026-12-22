@@ -8,9 +8,9 @@ Wants=network-online.target
 Image=localhost/ark-companion:latest
 ContainerName=ark-companion
 PublishPort=8090:8090
-# Bez :U (rekurzivně by změnilo vlastníka i companion.env a lordboos by ho přestal číst). /data musí mít vlastníka UID 10001:
-# jednorázově `podman unshare chown 10001:10001 /mnt/storage/ark-companion` (viz README).
-Volume=/mnt/storage/ark-companion:/data:Z
+# Data v podadresáři data/ (vlastník UID 10001 přes `podman unshare chown`, viz README); companion.env zůstává vedle, vlastněný lordboos.
+# Bez :U (zasáhlo by rekurzivně) a bez :Z (Debian, bez SELinuxu).
+Volume=/mnt/storage/ark-companion/data:/data
 EnvironmentFile=/mnt/storage/ark-companion/companion.env
 
 [Service]

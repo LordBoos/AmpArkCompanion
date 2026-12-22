@@ -1,3 +1,4 @@
+# Zrcadlí .dockerignore (podman čte .containerignore, docker .dockerignore); měň obě společně.
 .git
 .superpowers
 .wiki-cache
