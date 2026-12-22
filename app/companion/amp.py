@@ -1,4 +1,5 @@
 """Async klient AMP API (ADS, edice Advanced 2.8). Tvary odpovědí viz docs/amp-api-notes.md."""
+import logging
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
@@ -9,6 +10,7 @@ TEMPLATE_CONFIG_MANIFEST = "ark-sa-companionconfig.json"
 # AppState z ADS GetInstances: 10 Starting, 20 Ready (shortcut: ostatní stavy bereme jako neběžící)
 RUNNING_STATES = {10, 20}
 FILE_CHUNK = 4 * 1024 * 1024
+log = logging.getLogger(__name__)
 
 
 class AmpError(Exception):
@@ -60,6 +62,8 @@ def _parse_uptime(s: str) -> timedelta | None:
 def _str(v) -> str:
     if isinstance(v, bool):
         return "true" if v else "false"
+    if isinstance(v, list):  # list pole (listfile) může přijít jako pole řádků
+        return "\n".join(_str(x) for x in v)
     return "" if v is None else str(v)
 
 
@@ -88,14 +92,15 @@ class AmpClient:
             raise AmpError(f"AMP {path}: odpověď není JSON") from e
         # chyby chodí s HTTP 200 jako {"Title","Message","StackTrace"}
         if isinstance(data, dict) and "Title" in data and "Message" in data:
-            if data["Title"] == "Unauthorized Access":
+            title, msg = data["Title"], str(data["Message"] or "")
+            if title == "Unauthorized Access":
                 # chybějící Session.Exists = vypršelá session; jiné oprávnění = platná session bez práva
-                if "Session.Exists" in data["Message"]:
-                    raise AmpAuthError(data["Message"])
-                raise AmpPermissionError(data["Message"])
-            if data["Title"] == "Instance Unavailable":
-                raise AmpInstanceUnavailable(data["Message"])
-            raise AmpError(f"{data['Title']}: {data['Message']}")
+                if "Session.Exists" in msg:
+                    raise AmpAuthError(msg)
+                raise AmpPermissionError(msg)
+            if title == "Instance Unavailable":
+                raise AmpInstanceUnavailable(msg)
+            raise AmpError(f"{title}: {msg}")
         return data
 
     def _inst(self, iid: str, api: str) -> str:
@@ -165,6 +170,23 @@ class AmpClient:
             if len(chunk.encode()) < FILE_CHUNK:
                 return out
             off += len(chunk.encode())
+
+    async def has_permission(self, s: AmpSession, iid: str, node: str) -> bool | None:
+        """Má session na instanci oprávnění node? None = AMP odpověď nedal (volající rozhodne).
+        Wildcardy a záporná oprávnění vyhodnocuje AMP sám (Core/CurrentSessionHasPermission)."""
+        try:
+            d = await self._call(self._inst(iid, "Core/CurrentSessionHasPermission"), {"PermissionNode": node}, s)
+        except AmpAuthError:
+            raise  # vypršelá session: 401, ne "povoleno s varováním"
+        except AmpPermissionError:
+            return False
+        except AmpError as e:
+            log.warning("Oprávnění %s na instanci %s nelze ověřit: %s", node, iid, e)
+            return None
+        if isinstance(d, bool):
+            return d
+        log.warning("Oprávnění %s na instanci %s: neočekávaná odpověď %r", node, iid, d)
+        return None
 
     async def send_console(self, s: AmpSession, iid: str, command: str) -> None:
         await self._call(self._inst(iid, "Core/SendConsoleMessage"), {"message": command}, s)

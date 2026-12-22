@@ -15,6 +15,7 @@ class FakeAmp:
         self.written: dict[str, dict[str, str]] = {}
         self.files: dict[tuple[str, str], str] = {}
         self.sessions: set[str] = set()
+        self.permissions: dict[str, bool | None] = {}  # uzel -> výsledek has_permission (chybí = True)
 
     async def login(self, username, password):
         if password != self.PASSWORD:
@@ -42,6 +43,10 @@ class FakeAmp:
         self._check(s)
         self.settings.setdefault(iid, {}).update(values)
         self.written.setdefault(iid, {}).update(values)
+
+    async def has_permission(self, s, iid, node):
+        self._check(s)
+        return self.permissions.get(node, True)
 
     async def read_file(self, s, iid, rel_path):
         self._check(s)

@@ -68,7 +68,7 @@ def test_toggle_state_writes_all_fields(logged_client, fake_amp):
     r = logged_client.put("/api/instances/inst1/mods/893657", json={"state": "passive"})
     assert r.status_code == 200
     w = fake_amp.written["inst1"]
-    assert w["passivemodslist"] == "893657" and w["passivemods"] == "true" and w["mods"] == "false"
+    assert w["passivemodslist"] == "893657" and w["passivemods"] == "True" and w["mods"] == "False"
 
 
 def test_mod_validation_and_unknown(logged_client, fake_amp):
@@ -282,3 +282,53 @@ def test_fake_mode_app(monkeypatch):
     names = [i["friendly_name"] for i in c.get("/api/instances").json()]
     assert names == ["ARK Test", "ARK Island"]
     assert c.get("/api/instances/demo1/mods").json()[0]["name"] == "Structures Plus (S+)"
+
+
+def test_restart_and_policy_require_restart_permission(logged_client, fake_amp, fake_updates):
+    url = "/api/instances/inst1/restart"
+    p = logged_client.get("/api/instances/inst1/policy").json()
+    fake_amp.permissions["Core.AppManagement.RestartApplication"] = False
+    for r in (logged_client.post(url), logged_client.delete(url), logged_client.put("/api/instances/inst1/policy", json=p)):
+        assert r.status_code == 403 and "oprávnění" in r.json()["detail"]
+    assert fake_updates.restarts == {} and fake_updates.policies == {}
+    assert logged_client.get(url).status_code == 200  # čtení stavu zůstává
+    fake_amp.permissions["Core.AppManagement.RestartApplication"] = None  # AMP odpověď nedal: povolit
+    assert logged_client.post(url).status_code == 200
+
+
+@pytest.mark.parametrize("msg", ["a\nb", "a\rb", "a\tb", "a|b", "x\x7f"])
+def test_policy_message_rejects_control_chars_and_pipe(logged_client, msg):
+    url = "/api/instances/inst1/policy"
+    p = logged_client.get(url).json()
+    r = logged_client.put(url, json={**p, "message": msg})
+    assert r.status_code == 400 and "řídicí" in r.json()["detail"]
+
+
+def test_cookie_secure_only_over_https(client):
+    r = client.post("/api/login", json={"username": "u", "password": "pw"})
+    assert "secure" not in r.headers["set-cookie"].lower()
+    r = client.post("https://testserver/api/login", json={"username": "u", "password": "pw"})
+    assert "secure" in r.headers["set-cookie"].lower()
+
+
+def test_modsettings_section_from_first_line(logged_client, fake_amp):
+    fake_amp.settings["inst1"]["modslist"] = "7"
+    url = "/api/instances/inst1/modsettings/7?file=gus"
+    r = logged_client.put(url, json={"section": " ", "lines": ["", "[MySection]", "A=1"]})
+    assert r.status_code == 200 and r.json()["section"] == "MySection"
+    assert fake_amp.written["inst1"]["modsettingsgus"] == "[MySection]\nA=1\n"
+    assert logged_client.get(url).json()["section"] == "MySection"
+    assert logged_client.put(url, json={"section": "", "lines": ["A=1"]}).status_code == 400
+    assert logged_client.put(url, json={"section": "", "lines": ["[ServerSettings]", "A=1"]}).status_code == 400
+
+
+def test_build_app_fails_fast_without_config(monkeypatch):
+    from companion.web import build_app
+    monkeypatch.delenv("COMPANION_FAKE", raising=False)
+    for k in ("AMP_URL", "AMP_SERVICE_USER", "AMP_SERVICE_PASSWORD", "CURSEFORGE_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("AMP_URL", "http://amp")
+    with pytest.raises(SystemExit) as e:
+        build_app()
+    msg = str(e.value.code)
+    assert "AMP_SERVICE_USER" in msg and "CURSEFORGE_API_KEY" in msg and "AMP_URL" not in msg

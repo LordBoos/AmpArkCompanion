@@ -1,4 +1,5 @@
 """Klient CurseForge API v1 (jen metadata, nikdy se nestahují soubory módů)."""
+import contextlib
 import hashlib
 import json
 import time
@@ -52,6 +53,15 @@ class Mod:
 class ModFile:
     display_name: str
     file_date: datetime
+
+
+@contextlib.contextmanager
+def _parsing(what: str):
+    """Neočekávaný tvar odpovědi API = CurseForgeError (ne 500)."""
+    try:
+        yield
+    except (KeyError, TypeError, ValueError, AttributeError) as e:
+        raise CurseForgeError(f"Neočekávaná odpověď CurseForge ({what})") from e
 
 
 def _dt(s: str) -> datetime:
@@ -122,28 +132,33 @@ class CurseForge:
         if category_id is not None:
             params["categoryId"] = category_id
         d = await self._request("GET", "/mods/search", TTL_LIST, params=params)
-        return ([_mod(m) for m in d["data"]],
-                d.get("pagination", {}).get("totalCount", len(d["data"])))
+        with _parsing("search"):
+            return ([_mod(m) for m in d["data"]],
+                    d.get("pagination", {}).get("totalCount", len(d["data"])))
 
     async def categories(self) -> list[tuple[int, str]]:
         d = await self._request("GET", "/categories", TTL_LIST, params={"gameId": GAME_ID})
-        return sorted(((c["id"], c["name"]) for c in d["data"] if not c.get("isClass")),
-                      key=lambda t: t[1].lower())
+        with _parsing("categories"):
+            return sorted(((c["id"], c["name"]) for c in d["data"] if not c.get("isClass")),
+                          key=lambda t: t[1].lower())
 
     async def get_mods(self, ids: list[int]) -> dict[int, Mod]:
         if not ids:
             return {}
         d = await self._request("POST", "/mods", TTL_DETAIL, body={"modIds": sorted(set(ids))})
-        return {m["id"]: _mod(m) for m in d["data"]}
+        with _parsing("mods"):
+            return {m["id"]: _mod(m) for m in d["data"]}
 
     async def files(self, mod_id: int) -> list[ModFile]:
         # shortcut: jen první stránka (50) souborů, stačí pro nejnovější
         d = await self._request("GET", f"/mods/{mod_id}/files", TTL_DETAIL,
                                 params={"pageSize": MAX_PAGE_SIZE})
-        fs = [ModFile(f["displayName"], _dt(f["fileDate"])) for f in d["data"]]
-        return sorted(fs, key=lambda f: f.file_date, reverse=True)
+        with _parsing("files"):
+            fs = [ModFile(f["displayName"], _dt(f["fileDate"])) for f in d["data"]]
+            return sorted(fs, key=lambda f: f.file_date, reverse=True)
 
     async def description_html(self, mod_id: int) -> str:
         d = await self._request("GET", f"/mods/{mod_id}/description", TTL_DESC)
-        return nh3.clean(d["data"], tags=_TAGS, attributes=_ATTRS,
-                         link_rel="noopener noreferrer", url_schemes={"http", "https"})
+        with _parsing("description"):
+            return nh3.clean(d["data"], tags=_TAGS, attributes=_ATTRS,
+                             link_rel="noopener noreferrer", url_schemes={"http", "https"})

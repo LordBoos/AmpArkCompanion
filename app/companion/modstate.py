@@ -30,7 +30,7 @@ def read_mods(settings: dict[str, str]) -> list[ModEntry]:
         for part in settings.get(field, "").split(","):
             part = part.strip()
             # neplatná ID se zahodí; při duplicitě vyhrává první výskyt (enabled > passive > disabled)
-            if not part.isdigit() or int(part) in seen:
+            if not (part.isascii() and part.isdigit()) or int(part) in seen:
                 continue
             seen.add(int(part))
             out.append(ModEntry(int(part), state))
@@ -43,8 +43,9 @@ def write_mods(entries: list[ModEntry]) -> dict[str, str]:
         FIELD_ENABLED: lists["enabled"],
         FIELD_PASSIVE: lists["passive"],
         FIELD_DISABLED: lists["disabled"],
-        FLAG_ENABLED: "true" if lists["enabled"] else "false",
-        FLAG_PASSIVE: "true" if lists["passive"] else "false",
+        # checkbox v šabloně má EnumValues s klíči "True" / "False", zapisuje se přesně tento tvar
+        FLAG_ENABLED: "True" if lists["enabled"] else "False",
+        FLAG_PASSIVE: "True" if lists["passive"] else "False",
     }
 
 

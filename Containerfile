@@ -9,5 +9,5 @@ RUN pip install -e . && useradd --system --uid 10001 --no-create-home companion 
 USER companion
 VOLUME /data
 EXPOSE 8090
-# Jediný worker: zámky a session jsou v procesu.
-CMD ["uvicorn", "companion.web:app", "--host", "0.0.0.0", "--port", "8090"]
+# Jediný worker: zámky a session jsou v procesu. X-Forwarded-Proto z reverzní proxy určuje příznak Secure u cookie.
+CMD ["uvicorn", "companion.web:app", "--host", "0.0.0.0", "--port", "8090", "--proxy-headers", "--forwarded-allow-ips=*"]

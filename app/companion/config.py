@@ -20,3 +20,9 @@ class Settings:
             curseforge_api_key=e.get("CURSEFORGE_API_KEY", ""),
             data_dir=e.get("COMPANION_DATA_DIR", "/mnt/storage/ark-companion"),
         )
+
+    def missing(self) -> list[str]:
+        """Povinné proměnné prostředí, které chybí."""
+        return [env for env, v in (("AMP_URL", self.amp_url), ("AMP_SERVICE_USER", self.amp_service_user),
+                                   ("AMP_SERVICE_PASSWORD", self.amp_service_password),
+                                   ("CURSEFORGE_API_KEY", self.curseforge_api_key)) if not v]

@@ -105,3 +105,19 @@ async def test_network_error(cf, mock):
     mock.get("/mods/1/files").mock(side_effect=httpx.ConnectError("x"))
     with pytest.raises(CurseForgeError):
         await cf.files(1)
+
+
+@pytest.mark.parametrize("method,args,route,payload", [
+    ("search", ("x", None, "popularity", 0), ("get", "/mods/search"), {"data": [{"id": 1}]}),
+    ("search", ("x", None, "popularity", 0), ("get", "/mods/search"), {"nodata": 1}),
+    ("categories", (), ("get", "/categories"), {"data": [None]}),
+    ("get_mods", ([1],), ("post", "/mods"), {"data": [{**MOD, "dateModified": "včera"}]}),
+    ("files", (1,), ("get", "/mods/1/files"), {"data": [{"displayName": "x"}]}),
+    ("description_html", (1,), ("get", "/mods/1/description"), {"data": 5}),
+    ("search", ("x", None, "popularity", 0), ("get", "/mods/search"), []),
+])
+async def test_unexpected_shape_is_curseforge_error(cf, method, args, route, payload):
+    with respx.mock(base_url=BASE_URL) as m:
+        getattr(m, route[0])(route[1]).respond(json=payload)
+        with pytest.raises(CurseForgeError):
+            await getattr(cf, method)(*args)

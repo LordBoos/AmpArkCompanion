@@ -2,9 +2,11 @@
 import asyncio
 import contextlib
 import json
+import logging
 import os
 import secrets
 import time
+import unicodedata
 from dataclasses import asdict
 from pathlib import Path
 from typing import Literal
@@ -34,6 +36,8 @@ MANAGED_SECTIONS = {s.lower() for s in (
     "/Script/ShooterGame.ShooterGameMode", "ServerSettings", "SessionSettings", "/Script/Engine.GameSession",
     "MessageOfTheDay", "/Script/ShooterGame.ShooterGameUserSettings")}
 MOD_FIELDS = [modstate.FIELD_ENABLED, modstate.FIELD_PASSIVE, modstate.FIELD_DISABLED]
+RESTART_PERMISSION = "Core.AppManagement.RestartApplication"
+log = logging.getLogger(__name__)
 
 
 class Login(BaseModel):
@@ -144,9 +148,19 @@ def create_app(settings: Settings, amp: AmpClient, cf: CurseForge, updates: Upda
             raise HTTPException(404, "Instance neexistuje")
         return s, id
 
+    async def can_restart(si=Depends(instance)) -> tuple[AmpSession, str]:
+        """Restart a policy běží pod servisním účtem, proto se ověří právo přihlášeného uživatele na instanci."""
+        s, iid = si
+        ok = await amp.has_permission(s, iid, RESTART_PERMISSION)
+        if ok is False:
+            raise HTTPException(403, "Na restart této instance nemáš v AMP oprávnění")
+        if ok is None:
+            log.warning("Oprávnění %s pro %s na %s nelze ověřit, akce povolena", RESTART_PERMISSION, s.username, iid)
+        return si
+
     # --- přihlášení ---
     @app.post("/api/login")
-    async def login(body: Login):
+    async def login(body: Login, request: Request):
         try:
             s = await amp.login(body.username, body.password)
         except AmpAuthError:
@@ -154,7 +168,8 @@ def create_app(settings: Settings, amp: AmpClient, cf: CurseForge, updates: Upda
         tok = secrets.token_urlsafe(32)
         sessions[tok] = s
         r = JSONResponse({"username": s.username})
-        r.set_cookie(COOKIE, tok, httponly=True, samesite="lax", path="/")
+        # za reverzní proxy určuje schéma X-Forwarded-Proto (uvicorn --proxy-headers)
+        r.set_cookie(COOKIE, tok, httponly=True, samesite="lax", path="/", secure=request.url.scheme == "https")
         return r
 
     @app.post("/api/logout")
@@ -284,18 +299,22 @@ def create_app(settings: Settings, amp: AmpClient, cf: CurseForge, updates: Upda
         s, iid = si
         async with lock(iid):
             key, field, _ = ini_choice(file)
-            name = _section_name(body.section)
-            for l in body.lines:
+            section, lines = body.section, list(body.lines)
+            first = next((i for i, l in enumerate(lines) if l.strip()), None)
+            if not section.strip() and first is not None and lines[first].strip().startswith("["):
+                section = lines.pop(first)  # prázdný název: převezme se z hlavičky [Název] na prvním řádku
+            name = _section_name(section)
+            for l in lines:
                 if "\n" in l or "\r" in l or l.strip().startswith("["):
                     raise _bad("Řádek nesmí obsahovat zalomení ani začínat znakem [")
             text = (await amp.get_settings(s, iid, [field])).get(field, "")
-            await amp.set_settings(s, iid, {field: modsettings.put_section(text, name, body.lines)})
+            await amp.set_settings(s, iid, {field: modsettings.put_section(text, name, lines)})
             mem = load_sections()
             known = mem.setdefault(iid, {}).setdefault(str(mod_id), {}).setdefault(key, [])
             if name.lower() not in {k.lower() for k in known}:
                 known.append(name)
                 save_sections(mem)
-            return {"ok": True}
+            return {"ok": True, "section": name}
 
     # --- overrides ---
     @app.get("/api/instances/{id}/overrides")
@@ -350,13 +369,15 @@ def create_app(settings: Settings, amp: AmpClient, cf: CurseForge, updates: Upda
         return asdict(updates.get_policy(si[1]))
 
     @app.put("/api/instances/{id}/policy")
-    async def policy_put(body: dict, si=Depends(instance)):
+    async def policy_put(body: dict, si=Depends(can_restart)):
         w, m = body.get("warn_minutes"), body.get("message")
         if (not isinstance(body.get("auto_restart"), bool) or body.get("interval_min") not in INTERVALS
                 or not isinstance(w, list) or not w
                 or not all(isinstance(x, int) and not isinstance(x, bool) and 1 <= x <= 60 for x in w)
                 or not isinstance(m, str) or not 1 <= len(m) <= 200):
             raise _bad("Neplatné nastavení aktualizací")
+        if "|" in m or any(unicodedata.category(c) == "Cc" for c in m):  # text jde do příkazu konzole
+            raise _bad("Text varování nesmí obsahovat znak | ani řídicí znaky (např. zalomení řádku)")
         return asdict(updates.set_policy(si[1], InstancePolicy(body["auto_restart"], body["interval_min"],
                                                               sorted(set(w), reverse=True), m)))
 
@@ -367,7 +388,7 @@ def create_app(settings: Settings, amp: AmpClient, cf: CurseForge, updates: Upda
                 "reason": r.reason if r else None}
 
     @app.post("/api/instances/{id}/restart")
-    async def restart_post(si=Depends(instance)):
+    async def restart_post(si=Depends(can_restart)):
         try:
             started = await updates.start_restart(si[1], "manual")
         except AmpError as e:  # servisní účet, ne session uživatele: nesmí ji shodit
@@ -377,7 +398,7 @@ def create_app(settings: Settings, amp: AmpClient, cf: CurseForge, updates: Upda
         return {"ok": True}
 
     @app.delete("/api/instances/{id}/restart")
-    async def restart_delete(si=Depends(instance)):
+    async def restart_delete(si=Depends(can_restart)):
         return {"cancelled": updates.cancel_restart(si[1])}
 
     # --- statika ---
@@ -397,6 +418,8 @@ def build_app() -> FastAPI:
         from .fakes import build_fake_app
         return build_fake_app()
     st = Settings.from_env()
+    if missing := st.missing():  # selže hned při startu, ne až za běhu
+        raise SystemExit(f"companion: chybí konfigurace v prostředí: {', '.join(missing)}")
     http = httpx.AsyncClient(timeout=30)
     data = Path(st.data_dir)
     amp = AmpClient(st.amp_url, http)

@@ -213,3 +213,39 @@ async def test_status_stopped(amp, mock, session):
 def test_settings_from_env():
     s = Settings.from_env({"AMP_URL": "http://x/", "AMP_SERVICE_USER": "u", "AMP_SERVICE_PASSWORD": "p", "CURSEFORGE_API_KEY": "k"})
     assert s.amp_url == "http://x" and s.data_dir == "/mnt/storage/ark-companion"
+
+
+async def test_null_message_does_not_crash(amp, mock, session):
+    mock.post("/API/ADSModule/Servers/a1/API/Core/GetSettingsSpec").respond(
+        json={"Title": "Unauthorized Access", "Message": None, "StackTrace": None})
+    with pytest.raises(AmpPermissionError):
+        await amp.get_settings(session, "a1", ["modslist"])
+    mock.post("/API/ADSModule/Servers/a1/API/Core/GetSettingsSpec").respond(json={"Title": "Oops", "Message": None})
+    with pytest.raises(AmpError, match="Oops"):
+        await amp.get_settings(session, "a1", ["modslist"])
+
+
+async def test_list_current_value_joined(amp, mock, session):
+    spec = {"A": [{"Node": "Meta.GenericModule.stacks", "CurrentValue": ["a", "b"]}]}
+    mock.post("/API/ADSModule/Servers/a1/API/Core/GetSettingsSpec").respond(json=spec)
+    assert await amp.get_settings(session, "a1", ["stacks"]) == {"stacks": "a\nb"}
+
+
+PERM = "/API/ADSModule/Servers/a1/API/Core/CurrentSessionHasPermission"
+DENIED = {"Title": "Unauthorized Access", "Message": "requires X", "StackTrace": None}
+
+
+@pytest.mark.parametrize("resp,expected", [
+    ({"json": True}, True), ({"json": False}, False), ({"json": DENIED}, False),
+    ({"json": None}, None), ({"json": UNAVAILABLE}, None), ({"status_code": 404}, None),
+])
+async def test_has_permission(amp, mock, session, resp, expected):
+    r = mock.post(PERM).respond(**resp)
+    assert await amp.has_permission(session, "a1", "Core.AppManagement.RestartApplication") is expected
+    assert body(r.calls.last)["PermissionNode"] == "Core.AppManagement.RestartApplication"
+
+
+async def test_has_permission_expired_session_raises(amp, mock, session):
+    mock.post(PERM).respond(json=EXPIRED)
+    with pytest.raises(AmpAuthError):
+        await amp.has_permission(session, "a1", "x")
