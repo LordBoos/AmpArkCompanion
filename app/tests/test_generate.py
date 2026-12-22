@@ -68,6 +68,7 @@ def test_generated_template_is_consistent(generated, upstream):
     assert fields["stacks"]["Special"] == "listfile:./companion/stacks.txt"
     assert fields["disabledmodslist"]["ParamFieldName"] == "disabledmodslist"
     assert "#/mods" in fields["modslist"]["Description"]
+    assert fields["UseCharacterTracker"]["ParamFieldName"] == "ServerSettings.usecharactertracker"  # ASA's casing
     n = len(json.loads((upstream / "ark-saconfig.json").read_text()))
     assert len(generated.config()) == n + 72 + 6
     assert (generated.d / "ark-sa-companiongame.ini").exists()

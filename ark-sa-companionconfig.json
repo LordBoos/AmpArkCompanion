@@ -4958,7 +4958,7 @@
         "Keywords": "character,tracker,usecharactertracker",
         "FieldName": "UseCharacterTracker",
         "InputType": "checkbox",
-        "ParamFieldName": "ServerSettings.UseCharacterTracker",
+        "ParamFieldName": "ServerSettings.usecharactertracker",
         "ConfigTarget": "GameUserSettings",
         "IncludeInCommandLine": false,
         "DefaultValue": "False",

@@ -65,6 +65,11 @@ def _patch_config(fields: list[dict], companion_url: str) -> list[dict]:
     if not mods:
         raise TemplateAnchorError("config.json: chybí pole modslist")
     mods[0]["Description"] += " " + MODS_LINK.format(url=companion_url.rstrip("/"))
+    for f in fields:
+        # ASA rewrites this key in lowercase on shutdown and AMP merges ini keys case-sensitively,
+        # so the upstream spelling gets appended again on every start (duplicate key)
+        if f.get("ParamFieldName") == "ServerSettings.UseCharacterTracker":
+            f["ParamFieldName"] = "ServerSettings.usecharactertracker"
     return fields + new_fields(companion_url)
 
 

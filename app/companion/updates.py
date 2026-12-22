@@ -3,6 +3,7 @@ import asyncio
 import json
 import logging
 import os
+import unicodedata
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -18,6 +19,17 @@ ModStatus = Literal["current", "pending_restart", "unknown"]
 INTERVALS = (60, 120, 240)
 VERIFY_STEP, VERIFY_POLLS = 10, 30  # 5 min
 DEFAULT_MESSAGE = "Restart serveru za {time} min kvůli aktualizaci módů."
+
+
+def _ascii(text: str) -> str:
+    """AMP sends RCON as ASCII ('?' for anything else) and ASA garbles raw UTF-8, so fold diacritics."""
+    out = []
+    for c in unicodedata.normalize("NFKD", text):
+        if ord(c) < 128:
+            out.append(c)
+        elif unicodedata.category(c) == "Pd":
+            out.append("-")
+    return "".join(out)
 
 
 def _utc(d: datetime | None) -> datetime | None:
@@ -150,19 +162,20 @@ class UpdateService:
             for minutes, wait in steps:
                 if not (await self._amp(self.amp.get_status, iid)).running:
                     return
-                await self._amp(self.amp.send_console, iid, "ServerChat " + message.replace("{time}", str(minutes)))
+                await self._amp(self.amp.send_console, iid, "ServerChat " + _ascii(message.replace("{time}", str(minutes))))
                 await self.sleep(wait * 60)
             if (await self._amp(self.amp.get_status, iid)).running:
                 requested = self.clock()
-                if await self._amp(self.amp.restart, iid) is False:
-                    await self._verify_restart(iid, requested)
+                # Status True only means AMP accepted it: a dead AMP RCON link leaves it stuck in Restarting
+                await self._amp(self.amp.restart, iid)
+                await self._verify_restart(iid, requested)
         except Exception:
             log.exception("Odpočet restartu %s selhal", iid)
         finally:
             self._restarts.pop(iid, None)
 
     async def _verify_restart(self, iid: str, requested: datetime) -> None:
-        """Restart outcome unknown (ADS proxy timeout): wait for a running server with a reset uptime."""
+        """Confirm the restart: wait for a running server with a reset uptime."""
         self._restarts.pop(iid, None)  # the restart was sent: no stale countdown, not cancellable any more
         self._verifying.add(iid)
         try:

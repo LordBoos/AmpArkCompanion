@@ -261,7 +261,7 @@ class AmpClient:
         await self._icall(s, iid, "Core/SendConsoleMessage", {"message": command})
 
     async def restart(self, s: AmpSession, iid: str) -> bool:
-        """True = AMP confirmed the restart; False = requested, outcome unknown (the ADS proxy answers
+        """True = AMP accepted the restart (callers still verify it); False = requested, outcome unknown (the ADS proxy answers
         "Instance Unavailable" after its own 30 s timeout, or our call timed out), verify via get_status."""
         d = await self._icall(s, iid, "Core/Restart", timeout=RESTART_TIMEOUT,
                               unknown=(AmpInstanceUnavailable, AmpTimeout))

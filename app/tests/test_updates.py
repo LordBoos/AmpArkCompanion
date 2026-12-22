@@ -46,6 +46,8 @@ class FakeAmp:
 
     async def restart(self, s, iid):
         self.restarts += 1
+        if self.restart_result:
+            self.started = T0 + timedelta(hours=1)  # AMP really restarted: uptime reset
         return self.restart_result
 
 
@@ -120,9 +122,9 @@ async def test_auto_restart_warns_then_restarts(svc, amp):
     assert await svc.start_restart("inst1", "auto")
     assert svc.restart_state("inst1").reason == "auto"
     await svc.wait_idle("inst1")
-    assert amp.console == [f"ServerChat Restart serveru za {m} min kvůli aktualizaci módů." for m in (15, 10, 5, 1)]
+    assert amp.console == [f"ServerChat Restart serveru za {m} min kvuli aktualizaci modu." for m in (15, 10, 5, 1)]
     assert amp.restarts == 1
-    assert svc.sleeps == [300, 300, 240, 60]
+    assert svc.sleeps == [300, 300, 240, 60, 10]  # last: one verify poll sees the reset uptime
     assert svc.restart_state("inst1") is None
 
 
@@ -299,3 +301,22 @@ async def test_polling_survives_transient_error_and_blocks_cancel(svc, amp, capl
         await svc.start_restart("inst1", "manual")
         await svc.wait_idle("inst1")
     assert n["n"] == 2 and seen == {"state": None, "cancel": False} and "potvrzen" in caplog.text
+
+
+async def test_accepted_restart_still_verified_when_amp_hangs(svc, amp, caplog):
+    """Core/Restart answered Status True but AMP stayed in Restarting (dead RCON link): warn."""
+    async def restart(s, iid):
+        amp.restarts += 1
+        return True  # uptime never resets
+
+    amp.restart = restart
+    with caplog.at_level("INFO"):
+        await svc.start_restart("inst1", "manual")
+        await svc.wait_idle("inst1")
+    assert amp.restarts == 1 and len(svc.sleeps) == 4 + 30
+    assert [r.levelname for r in caplog.records if "not confirmed" in r.getMessage()] == ["WARNING"]
+
+
+def test_chat_message_folded_to_ascii():
+    from companion.updates import _ascii
+    assert _ascii("Restart za 5 min \u2013 kvůli módům ěščřžýáíé ÚŮ") == "Restart za 5 min - kvuli modum escrzyaie UU"
