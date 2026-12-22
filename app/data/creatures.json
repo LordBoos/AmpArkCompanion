@@ -1,0 +1,3246 @@
+{
+ "source": "ark.wiki.gg (CC BY-SA 4.0)",
+ "generated": "2026-12-22",
+ "items": [
+  {
+   "name": "Aberrant Achatina",
+   "class_name": "Achatina_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Anglerfish",
+   "class_name": "Angler_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Ankylosaurus",
+   "class_name": "Ankylo_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Araneo",
+   "class_name": "SpiderS_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Arthropluera",
+   "class_name": "Arthro_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Baryonyx",
+   "class_name": "Baryonyx_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Beelzebufo",
+   "class_name": "Toad_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Carbonemys",
+   "class_name": "Turtle_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Carnotaurus",
+   "class_name": "Carno_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Cnidaria",
+   "class_name": "Cnidaria_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Coelacanth",
+   "class_name": "Coel_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Concavenator",
+   "class_name": "Concavenator_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Dimetrodon",
+   "class_name": "Dimetro_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Dimorphodon",
+   "class_name": "Dimorph_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Diplocaulus",
+   "class_name": "Diplocaulus_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Diplodocus",
+   "class_name": "Diplodocus_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Dire Bear",
+   "class_name": "Direbear_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Dodo",
+   "class_name": "Dodo_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Doedicurus",
+   "class_name": "Doed_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Dung Beetle",
+   "class_name": "DungBeetle_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Electrophorus",
+   "class_name": "Eel_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Equus",
+   "class_name": "Equus_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Gigantopithecus",
+   "class_name": "Bigfoot_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Gigantoraptor",
+   "class_name": "Gigantoraptor_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Iguanodon",
+   "class_name": "Iguanodon_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Lystrosaurus",
+   "class_name": "Lystro_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Manta",
+   "class_name": "Manta_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Megalania",
+   "class_name": "Megalania_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Megalosaurus",
+   "class_name": "Megalosaurus_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Meganeura",
+   "class_name": "Dragonfly_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Moschops",
+   "class_name": "Moschops_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Otter",
+   "class_name": "Otter_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Oviraptor",
+   "class_name": "Oviraptor_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Ovis",
+   "class_name": "Sheep_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Paraceratherium",
+   "class_name": "Paracer_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Parasaur",
+   "class_name": "Para_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Piranha",
+   "class_name": "Piranha_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Pulmonoscorpius",
+   "class_name": "Scorpion_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Purlovia",
+   "class_name": "Purlovia_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Raptor",
+   "class_name": "Raptor_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Salmon",
+   "class_name": "Salmon_Character_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Sarco",
+   "class_name": "Sarco_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Spino",
+   "class_name": "Spino_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Stegosaurus",
+   "class_name": "Stego_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Titanoboa",
+   "class_name": "BoaFrill_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Triceratops",
+   "class_name": "Trike_Character_BP_Aberrant_C"
+  },
+  {
+   "name": "Aberrant Trilobite",
+   "class_name": "Trilobite_Character_Aberrant_C"
+  },
+  {
+   "name": "Abominable Snowman",
+   "class_name": "Yeti_Character_BP_Abominable_C"
+  },
+  {
+   "name": "Abyssal Alpha T-Rex",
+   "class_name": "MegaRex_Character_BP_Abyssal_C"
+  },
+  {
+   "name": "Abyssal Ankylosaurus",
+   "class_name": "Ankylo_Character_BP_Abyssal_C"
+  },
+  {
+   "name": "Abyssal Moschops",
+   "class_name": "Moschops_Character_BP_Abyssal_C"
+  },
+  {
+   "name": "Abyssal Procoptodon",
+   "class_name": "Procoptodon_Character_BP_Abyssal_C"
+  },
+  {
+   "name": "Abyssal Reaper King",
+   "class_name": "Reaper_Character_BP_Male_Abyssal_C"
+  },
+  {
+   "name": "Abyssal Reaper Offspring",
+   "class_name": "Reaper_Character_BP_Offspring_Abyssal_C"
+  },
+  {
+   "name": "Abyssal Reaper Queen",
+   "class_name": "Reaper_Character_BP_Female_Abyssal_C"
+  },
+  {
+   "name": "Abyssal Rex",
+   "class_name": "Rex_Character_BP_Abyssal_C"
+  },
+  {
+   "name": "Abyssal Stegosaurus",
+   "class_name": "Stego_Character_BP_Abyssal_C"
+  },
+  {
+   "name": "Abyssal Therizinosaur",
+   "class_name": "Therizino_Character_BP_Abyssal_C"
+  },
+  {
+   "name": "Abyssal Thylacoleo",
+   "class_name": "Thylacoleo_Character_BP_Abyssal_C"
+  },
+  {
+   "name": "Abyssal Yutyrannus",
+   "class_name": "Yutyrannus_Character_BP_Abyssal_C"
+  },
+  {
+   "name": "Abyssalus",
+   "class_name": "Kraken_Character_BP_C"
+  },
+  {
+   "name": "Abyssalus (Alpha)",
+   "class_name": "Kraken_Character_BP_Alpha_C"
+  },
+  {
+   "name": "Abyssalus (Beta)",
+   "class_name": "Kraken_Character_BP_Beta_C"
+  },
+  {
+   "name": "Abyssalus (Gamma)",
+   "class_name": "Kraken_Character_BP_Gamma_C"
+  },
+  {
+   "name": "Abyssalus Tentacle",
+   "class_name": "KrakenTentacle_Character_BP_C"
+  },
+  {
+   "name": "Abyssalus Tentacle (Alpha)",
+   "class_name": "KrakenTentacle_Character_BP_Alpha_C"
+  },
+  {
+   "name": "Abyssalus Tentacle (Beta)",
+   "class_name": "KrakenTentacle_Character_BP_Beta_C"
+  },
+  {
+   "name": "Abyssalus Tentacle (Gamma)",
+   "class_name": "KrakenTentacle_Character_BP_Gamma_C"
+  },
+  {
+   "name": "Achatina",
+   "class_name": "Achatina_Character_BP_C"
+  },
+  {
+   "name": "Acrocanthosaurus",
+   "class_name": "Acrocanthosaurus_Character_BP_C"
+  },
+  {
+   "name": "Allosaurus",
+   "class_name": "Allo_Character_BP_C"
+  },
+  {
+   "name": "Alpha Basilisk",
+   "class_name": "MegaBasilisk_Character_BP_C"
+  },
+  {
+   "name": "Alpha Blood Crystal Wyvern",
+   "class_name": "CrystalWyvern_Character_BP_Mega_C"
+  },
+  {
+   "name": "Alpha Carnotaurus",
+   "class_name": "MegaCarno_Character_BP_C"
+  },
+  {
+   "name": "Alpha Chrysaora",
+   "class_name": "MegaChrysaora_Character_BP_C"
+  },
+  {
+   "name": "Alpha Dakosaurus",
+   "class_name": "Dakosaurus_Character_BP_Alpha_C"
+  },
+  {
+   "name": "Alpha Deathworm",
+   "class_name": "MegaDeathworm_Character_BP_C"
+  },
+  {
+   "name": "Alpha Fire Wyvern",
+   "class_name": "MegaWyvern_Character_BP_Fire_C"
+  },
+  {
+   "name": "Alpha Hulking Revenant",
+   "class_name": "MegaZombie_Character_BP_Hulking_C"
+  },
+  {
+   "name": "Alpha Ice Wyvern",
+   "class_name": "Alpha_Wyvern_Character_BP_Ice_C"
+  },
+  {
+   "name": "Alpha Karkinos",
+   "class_name": "MegaCrab_Character_BP_C"
+  },
+  {
+   "name": "Alpha King Titan",
+   "class_name": "KingKaiju_Character_BP_Alpha_C"
+  },
+  {
+   "name": "Alpha Leedsichthys",
+   "class_name": "Alpha_Leedsichthys_Character_BP_C"
+  },
+  {
+   "name": "Alpha Lightning Wyvern",
+   "class_name": "Alpha_Wyvern_Character_BP_Lightning_C"
+  },
+  {
+   "name": "Alpha Malleocephalus",
+   "class_name": "MegaMalleocephalus_Character_BP_C"
+  },
+  {
+   "name": "Alpha Megalodon",
+   "class_name": "MegaMegalodon_Character_BP_C"
+  },
+  {
+   "name": "Alpha Mosasaur",
+   "class_name": "Mosa_Character_BP_Mega_C"
+  },
+  {
+   "name": "Alpha Ossidon",
+   "class_name": "MegaSnowMonster_Character_BP_C"
+  },
+  {
+   "name": "Alpha Palaeoctopus",
+   "class_name": "MegaPalaeoctopus_Character_BP_C"
+  },
+  {
+   "name": "Alpha Poison Wyvern",
+   "class_name": "Alpha_Wyvern_Character_BP_Poison_C"
+  },
+  {
+   "name": "Alpha Raptor",
+   "class_name": "MegaRaptor_Character_BP_C"
+  },
+  {
+   "name": "Alpha Surface Reaper King",
+   "class_name": "MegaXenomorph_Character_BP_Male_surface_C"
+  },
+  {
+   "name": "Alpha T-Rex",
+   "class_name": "MegaRex_Character_BP_C"
+  },
+  {
+   "name": "Alpha Tridacna",
+   "class_name": "AlphaCorruptTridacna_Character_BP_C"
+  },
+  {
+   "name": "Alpha Tusoteuthis",
+   "class_name": "Mega_Tusoteuthis_Character_BP_C"
+  },
+  {
+   "name": "Alpha Water Wyvern",
+   "class_name": "MegaWyvern_Character_BP_Water_C"
+  },
+  {
+   "name": "Alpha X-Triceratops",
+   "class_name": "Volcano_Trike_Character_BP_Retrieve_Alpha_C"
+  },
+  {
+   "name": "Ammonite",
+   "class_name": "Ammonite_Character_C"
+  },
+  {
+   "name": "Anglerfish",
+   "class_name": "Angler_Character_BP_C"
+  },
+  {
+   "name": "Anglerfish Ghost",
+   "class_name": "Ghost_Angler_Character_BP_C"
+  },
+  {
+   "name": "Ankylosaurus",
+   "class_name": "Ankylo_Character_BP_C"
+  },
+  {
+   "name": "Ankylosaurus Ghost",
+   "class_name": "Ghost_Ankylo_Character_BP_C"
+  },
+  {
+   "name": "Araneo",
+   "class_name": "SpiderS_Character_BP_C"
+  },
+  {
+   "name": "Archaeopteryx",
+   "class_name": "Archa_Character_BP_C"
+  },
+  {
+   "name": "Archelon",
+   "class_name": "Archelon_Character_BP_ASA_C"
+  },
+  {
+   "name": "Argentavis",
+   "class_name": "Argent_Character_BP_C"
+  },
+  {
+   "name": "Argentavis Ghost",
+   "class_name": "Ghost_Argent_Character_BP_C"
+  },
+  {
+   "name": "Armadoggo",
+   "class_name": "Doggo_Character_BP_C"
+  },
+  {
+   "name": "Arthropluera",
+   "class_name": "Arthro_Character_BP_C"
+  },
+  {
+   "name": "Astral Argentavis",
+   "class_name": "AstralArgent_Character_BP_C"
+  },
+  {
+   "name": "Astral Boaratos",
+   "class_name": "MegaBoaratos_Character_BP_C"
+  },
+  {
+   "name": "Astral Carnotaurus",
+   "class_name": "AstralCarno_Character_BP_C"
+  },
+  {
+   "name": "Astral Deinosuchus",
+   "class_name": "AstralDeinosuchusASA_Character_BP_C"
+  },
+  {
+   "name": "Astral Direwolf",
+   "class_name": "AstralDirewolf_Character_BP_C"
+  },
+  {
+   "name": "Astral Mammoth",
+   "class_name": "AstralMammoth_Character_BP_C"
+  },
+  {
+   "name": "Astral Megalodon",
+   "class_name": "AstralMegalodon_Character_BP_C"
+  },
+  {
+   "name": "Astral Mosasaur",
+   "class_name": "Astral_Mosa_Character_BP_C"
+  },
+  {
+   "name": "Astral Pulmonoscorpius Monarch",
+   "class_name": "AstralScorpionKing_Character_BP_C"
+  },
+  {
+   "name": "Astral Raptor",
+   "class_name": "AstralRaptor_Character_BP_C"
+  },
+  {
+   "name": "Astral Rock Drake",
+   "class_name": "AstralRockDrake_Character_BP_C"
+  },
+  {
+   "name": "Astral T-Rex",
+   "class_name": "AstralRex_Character_BP_C"
+  },
+  {
+   "name": "Astral Tusoteuthis",
+   "class_name": "Astral_Tusoteuthis_Character_BP_C"
+  },
+  {
+   "name": "Astrocetus",
+   "class_name": "SpaceWhale_Character_BP_C"
+  },
+  {
+   "name": "Astrodelphis",
+   "class_name": "SpaceDolphin_Character_BP_C"
+  },
+  {
+   "name": "Attack Drone",
+   "class_name": "EndDrone_Character_BP_C"
+  },
+  {
+   "name": "Aureliax",
+   "class_name": "SnowDragon_Character_BP_C"
+  },
+  {
+   "name": "Autumn Drakeling",
+   "class_name": "ShoulderDragon_Character_BP_Autumn_C"
+  },
+  {
+   "name": "Autumn Drakeling Ghost",
+   "class_name": "Ghost_ShoulderDragon_Character_BP_Autumn_C"
+  },
+  {
+   "name": "Baryonyx",
+   "class_name": "Baryonyx_Character_BP_C"
+  },
+  {
+   "name": "Basilisk",
+   "class_name": "Basilisk_Character_BP_C"
+  },
+  {
+   "name": "Basilisk Ghost",
+   "class_name": "Ghost_Basilisk_Character_BP_C"
+  },
+  {
+   "name": "Basilosaurus",
+   "class_name": "Basilosaurus_Character_BP_C"
+  },
+  {
+   "name": "Beelzebufo",
+   "class_name": "Toad_Character_BP_C"
+  },
+  {
+   "name": "Beta King Titan",
+   "class_name": "KingKaiju_Character_BP_Beta_C"
+  },
+  {
+   "name": "Beyla",
+   "class_name": "Beyla_Character_BP_C"
+  },
+  {
+   "name": "Beyla Spawn",
+   "class_name": "BeylaMinion_Character_BP_C"
+  },
+  {
+   "name": "Bison",
+   "class_name": "Bison_Character_BP_C"
+  },
+  {
+   "name": "Bloated Revenant",
+   "class_name": "Zombie_Character_BP_Bloated_C"
+  },
+  {
+   "name": "Blood Crystal Wyvern",
+   "class_name": "CrystalWyvern_Character_BP_Blood_C"
+  },
+  {
+   "name": "Bloodstalker",
+   "class_name": "BogSpider_Character_BP_C"
+  },
+  {
+   "name": "Bloodstalker Ghost",
+   "class_name": "Ghost_BogSpider_Character_BP_C"
+  },
+  {
+   "name": "Boaratos",
+   "class_name": "Boaratos_Character_BP_C"
+  },
+  {
+   "name": "Brontosaurus",
+   "class_name": "Sauropod_Character_BP_C"
+  },
+  {
+   "name": "Broodmother Lysrix",
+   "class_name": "SpiderL_Character_BP_C"
+  },
+  {
+   "name": "Broodmother Lysrix (Alpha)",
+   "class_name": "SpiderL_Character_BP_Hard_C"
+  },
+  {
+   "name": "Broodmother Lysrix (Beta)",
+   "class_name": "SpiderL_Character_BP_Medium_C"
+  },
+  {
+   "name": "Broodmother Lysrix (Gamma)",
+   "class_name": "SpiderL_Character_BP_Easy_C"
+  },
+  {
+   "name": "Brute Araneo",
+   "class_name": "SpiderS_Character_BP_Hunt_C"
+  },
+  {
+   "name": "Brute Astrocetus",
+   "class_name": "SpaceWhale_Character_BP_Brute_C"
+  },
+  {
+   "name": "Brute Basilosaurus",
+   "class_name": "Basilosaurus_Character_BP_Hunt_C"
+  },
+  {
+   "name": "Brute Bloodstalker",
+   "class_name": "BogSpider_Character_BP_Hunt_C"
+  },
+  {
+   "name": "Brute Ferox",
+   "class_name": "Shapeshifter_Large_Character_BP_Hunt_C"
+  },
+  {
+   "name": "Brute Fire Wyvern",
+   "class_name": "Wyvern_Character_BP_Fire_GauntletBoss_C"
+  },
+  {
+   "name": "Brute Leedsichthys",
+   "class_name": "Leedsichthys_Character_BP_Hunt_C"
+  },
+  {
+   "name": "Brute Magmasaur",
+   "class_name": "Cherufe_Character_BP_Hunt_C"
+  },
+  {
+   "name": "Brute Malfunctioned Tek Giganotosaurus",
+   "class_name": "BionicGigant_Character_BP_Malfunctioned_Hunt_C"
+  },
+  {
+   "name": "Brute Malfunctioned Tek Rex",
+   "class_name": "BionicRex_Character_BP_Malfunctioned_Hunt_C"
+  },
+  {
+   "name": "Brute Mammoth",
+   "class_name": "Mammoth_Character_BP_Hunt_C"
+  },
+  {
+   "name": "Brute Megaloceros",
+   "class_name": "Stag_Character_BP_Hunt_C"
+  },
+  {
+   "name": "Brute Plesiosaur",
+   "class_name": "Plesiosaur_Character_BP_Hunt_C"
+  },
+  {
+   "name": "Brute Reaper King",
+   "class_name": "Xenomorph_Character_BP_Male_InitialBuryOnly_Hunt_C"
+  },
+  {
+   "name": "Brute Sarco",
+   "class_name": "Sarco_Character_BP_Hunt_C"
+  },
+  {
+   "name": "Brute Seeker",
+   "class_name": "Pteroteuthis_Char_BP_HuntFollower_C"
+  },
+  {
+   "name": "Brute Tusoteuthis",
+   "class_name": "Tusoteuthis_Character_BP_Hunt_C"
+  },
+  {
+   "name": "Brute X-Allosaurus",
+   "class_name": "Volcano_Allo_Character_BP_Hunt_C"
+  },
+  {
+   "name": "Brute X-Megalodon",
+   "class_name": "Ocean_Megalodon_Character_BP_Hunt_C"
+  },
+  {
+   "name": "Brute X-Mosasaurus",
+   "class_name": "Ocean_Mosa_Character_BP_Hunt_C"
+  },
+  {
+   "name": "Brute X-Raptor",
+   "class_name": "Bog_Raptor_Character_BP_Hunt_C"
+  },
+  {
+   "name": "Brute X-Rex",
+   "class_name": "Volcano_Rex_Character_BP_Hunt_C"
+  },
+  {
+   "name": "Brute X-Rock Elemental",
+   "class_name": "Volcano_Golem_Character_BP_Hunt_C"
+  },
+  {
+   "name": "Brute X-Spino",
+   "class_name": "Bog_Spino_Character_BP_Hunt_C"
+  },
+  {
+   "name": "Brute X-Yutyrannus",
+   "class_name": "Snow_Yutyrannus_Character_BP_Hunt_C"
+  },
+  {
+   "name": "Bulbdog",
+   "class_name": "LanternPug_Character_BP_C"
+  },
+  {
+   "name": "Bulbdog Ghost",
+   "class_name": "Ghost_LanternPug_Character_BP_C"
+  },
+  {
+   "name": "Bunny Dodo",
+   "class_name": "Dodo_Character_BP_Bunny_C"
+  },
+  {
+   "name": "Bunny Oviraptor",
+   "class_name": "BunnyOviraptor_Character_BP_C"
+  },
+  {
+   "name": "Burrowbuck",
+   "class_name": "Jackalope_Character_BP_C"
+  },
+  {
+   "name": "Burrowbuck Ghost",
+   "class_name": "Ghost_Jackalope_Character_BP_C"
+  },
+  {
+   "name": "Carbonemys",
+   "class_name": "Turtle_Character_BP_C"
+  },
+  {
+   "name": "Carnotaurus",
+   "class_name": "Carno_Character_BP_C"
+  },
+  {
+   "name": "Castoroides",
+   "class_name": "Beaver_Character_BP_C"
+  },
+  {
+   "name": "Cat",
+   "class_name": "Cat_Character_BP_C"
+  },
+  {
+   "name": "Cat (Feline Form Skill)",
+   "class_name": "Direwolf_Character_BP_FelineForm_C"
+  },
+  {
+   "name": "Cat Ghost",
+   "class_name": "Ghost_Cat_Character_BP_C"
+  },
+  {
+   "name": "Ceratosaurus",
+   "class_name": "Ceratosaurus_Character_BP_ASA_C"
+  },
+  {
+   "name": "Ceratosaurus Ghost",
+   "class_name": "Ghost_Ceratosaurus_Character_BP_ASA_C"
+  },
+  {
+   "name": "Cerberax",
+   "class_name": "Cerberus_Character_BP_C"
+  },
+  {
+   "name": "Chalicotherium",
+   "class_name": "Chalico_Character_BP_C"
+  },
+  {
+   "name": "Chrysaora",
+   "class_name": "Chrysaora_Character_BP_C"
+  },
+  {
+   "name": "Cnidaria",
+   "class_name": "Cnidaria_Character_BP_C"
+  },
+  {
+   "name": "Coelacanth",
+   "class_name": "Coel_Character_BP_C"
+  },
+  {
+   "name": "Colossus",
+   "class_name": "Coloss_Character_BP_Big_C"
+  },
+  {
+   "name": "Compy",
+   "class_name": "Compy_Character_BP_C"
+  },
+  {
+   "name": "Concavenator",
+   "class_name": "Concavenator_Character_BP_C"
+  },
+  {
+   "name": "Corrupted Arthropluera",
+   "class_name": "Arthro_Character_BP_Corrupt_C"
+  },
+  {
+   "name": "Corrupted Avatar",
+   "class_name": "Bot_Character_BP_C"
+  },
+  {
+   "name": "Corrupted Carnotaurus",
+   "class_name": "Carno_Character_BP_Corrupt_C"
+  },
+  {
+   "name": "Corrupted Chalicotherium",
+   "class_name": "Chalico_Character_BP_Corrupt_C"
+  },
+  {
+   "name": "Corrupted Dilophosaur",
+   "class_name": "Dilo_Character_BP_Corrupt_C"
+  },
+  {
+   "name": "Corrupted Dimorphodon",
+   "class_name": "Dimorph_Character_BP_Corrupt_C"
+  },
+  {
+   "name": "Corrupted Giganotosaurus",
+   "class_name": "Gigant_Character_BP_Corrupt_C"
+  },
+  {
+   "name": "Corrupted Master Controller",
+   "class_name": "VRMainBoss_Character_Easy_C"
+  },
+  {
+   "name": "Corrupted Master Controller",
+   "class_name": "VRMainBoss_Character_Hard_C"
+  },
+  {
+   "name": "Corrupted Master Controller",
+   "class_name": "VRMainBoss_Character_Medium_C"
+  },
+  {
+   "name": "Corrupted Master Controller",
+   "class_name": "VRMainBoss_Character_C"
+  },
+  {
+   "name": "Corrupted Paraceratherium",
+   "class_name": "Paracer_Character_BP_Corrupt_C"
+  },
+  {
+   "name": "Corrupted Pteranodon",
+   "class_name": "Ptero_Character_BP_Corrupt_C"
+  },
+  {
+   "name": "Corrupted Raptor",
+   "class_name": "Raptor_Character_BP_Corrupt_C"
+  },
+  {
+   "name": "Corrupted Reaper King",
+   "class_name": "Xenomorph_Character_BP_Male_Tamed_Corrupt_C"
+  },
+  {
+   "name": "Corrupted Rex",
+   "class_name": "Rex_Character_BP_Corrupt_C"
+  },
+  {
+   "name": "Corrupted Rock Drake",
+   "class_name": "RockDrake_Character_BP_Corrupt_C"
+  },
+  {
+   "name": "Corrupted Spino",
+   "class_name": "Spino_Character_BP_Corrupt_C"
+  },
+  {
+   "name": "Corrupted Stegosaurus",
+   "class_name": "Stego_Character_BP_Corrupt_C"
+  },
+  {
+   "name": "Corrupted Survivor",
+   "class_name": "CorruptHuman_Character_BP_BASE_C"
+  },
+  {
+   "name": "Corrupted Triceratops",
+   "class_name": "Trike_Character_BP_Corrupt_C"
+  },
+  {
+   "name": "Corrupted Wyvern",
+   "class_name": "Wyvern_Character_BP_Fire_Corrupt_C"
+  },
+  {
+   "name": "Cosmo",
+   "class_name": "JumpingSpider_Character_BP_C"
+  },
+  {
+   "name": "Cryolophosaurus",
+   "class_name": "Cryolophosaurus_Character_BP_C"
+  },
+  {
+   "name": "Crystal Wyvern",
+   "class_name": "CrystalWyvern_Character_BP_C"
+  },
+  {
+   "name": "Crystal Wyvern Queen",
+   "class_name": "CrystalWyvern_Character_BP_Boss_C"
+  },
+  {
+   "name": "Crystal Wyvern Queen (Alpha)",
+   "class_name": "CrystalWyvern_Character_BP_Boss_Hard_C"
+  },
+  {
+   "name": "Crystal Wyvern Queen (Beta)",
+   "class_name": "CrystalWyvern_Character_BP_Boss_Medium_C"
+  },
+  {
+   "name": "Crystal Wyvern Queen (Gamma)",
+   "class_name": "CrystalWyvern_Character_BP_Boss_Easy_C"
+  },
+  {
+   "name": "Cymathoa",
+   "class_name": "Cymathoa_Character_BP_C"
+  },
+  {
+   "name": "Cymathoa (Alpha)",
+   "class_name": "Cymathoa_Character_BP_Hard_C"
+  },
+  {
+   "name": "Cymathoa (Beta)",
+   "class_name": "Cymathoa_Character_BP_Medium_C"
+  },
+  {
+   "name": "Cymathoa (Gamma)",
+   "class_name": "Cymathoa_Character_BP_Easy_C"
+  },
+  {
+   "name": "Daeodon",
+   "class_name": "Daeodon_Character_BP_C"
+  },
+  {
+   "name": "Dakosaurus",
+   "class_name": "Dakosaurus_Character_BP_C"
+  },
+  {
+   "name": "Deathworm",
+   "class_name": "Deathworm_Character_BP_C"
+  },
+  {
+   "name": "Defense Unit",
+   "class_name": "EndTank_Character_BP_C"
+  },
+  {
+   "name": "Deinonychus",
+   "class_name": "Deinonychus_Character_BP_C"
+  },
+  {
+   "name": "Deinonychus Ghost",
+   "class_name": "Ghost_Deinonychus_Character_BP_C"
+  },
+  {
+   "name": "Deinosuchus",
+   "class_name": "DeinosuchusASA_Character_BP_C"
+  },
+  {
+   "name": "Deinotherium",
+   "class_name": "DeinotheriumASA_Character_BP_C"
+  },
+  {
+   "name": "Desert Titan",
+   "class_name": "DesertKaiju_Character_BP_C"
+  },
+  {
+   "name": "Desert Titan Flock",
+   "class_name": "DesertKaiju_FirstFlockChar_BP_C"
+  },
+  {
+   "name": "Dilophosaur",
+   "class_name": "Dilo_Character_BP_C"
+  },
+  {
+   "name": "Dimetrodon",
+   "class_name": "Dimetro_Character_BP_C"
+  },
+  {
+   "name": "Dimorphodon",
+   "class_name": "Dimorph_Character_BP_C"
+  },
+  {
+   "name": "Dinopithecus King",
+   "class_name": "BossDinopithecus_Character_BP_C"
+  },
+  {
+   "name": "Diplocaulus",
+   "class_name": "Diplocaulus_Character_BP_C"
+  },
+  {
+   "name": "Diplodocus",
+   "class_name": "Diplodocus_Character_BP_C"
+  },
+  {
+   "name": "Dire Bear",
+   "class_name": "Direbear_LL_Character_BP_C"
+  },
+  {
+   "name": "Dire Bear",
+   "class_name": "Direbear_Character_BP_C"
+  },
+  {
+   "name": "Dire Polar Bear",
+   "class_name": "Polar_Bear_C"
+  },
+  {
+   "name": "Direwolf",
+   "class_name": "Direwolf_LL_Character_BP_C"
+  },
+  {
+   "name": "Direwolf",
+   "class_name": "Direwolf_Character_BP_C"
+  },
+  {
+   "name": "Direwolf Ghost",
+   "class_name": "Ghost_Direwolf_Character_BP_C"
+  },
+  {
+   "name": "Dodo",
+   "class_name": "Dodo_Character_BP_C"
+  },
+  {
+   "name": "Dodo Wyvern",
+   "class_name": "DodoWyvern_Character_BP_C"
+  },
+  {
+   "name": "DodoRex",
+   "class_name": "DodoRex_Character_BP_C"
+  },
+  {
+   "name": "Doedicurus",
+   "class_name": "Doed_Character_BP_C"
+  },
+  {
+   "name": "Dragon",
+   "class_name": "Dragon_Character_BP_Bos_C"
+  },
+  {
+   "name": "Dragon (Alpha)",
+   "class_name": "Dragon_Character_BP_Boss_Hard_C"
+  },
+  {
+   "name": "Dragon (Beta)",
+   "class_name": "Dragon_Character_BP_Boss_Medium_C"
+  },
+  {
+   "name": "Dragon (Gamma)",
+   "class_name": "Dragon_Character_BP_Boss_Easy_C"
+  },
+  {
+   "name": "Drakeling",
+   "class_name": "ShoulderDragon_Character_BP_C"
+  },
+  {
+   "name": "Drathorak",
+   "class_name": "TitanDragon_Character_BP_C"
+  },
+  {
+   "name": "Drathorak (Alpha)",
+   "class_name": "TitanDragon_Alpha_Character_BP_C"
+  },
+  {
+   "name": "Drathorak (Beta)",
+   "class_name": "TitanDragon_Beta_Character_BP_C"
+  },
+  {
+   "name": "Drathorak (Gamma)",
+   "class_name": "TitanDragon_Gamma_Character_BP_C"
+  },
+  {
+   "name": "Dreadmare",
+   "class_name": "DarkPegasus_Character_BP_C"
+  },
+  {
+   "name": "Dreadnoughtus",
+   "class_name": "Dreadnoughtus_Character_BP_C"
+  },
+  {
+   "name": "Dung Beetle",
+   "class_name": "DungBeetle_Character_BP_C"
+  },
+  {
+   "name": "Dunkleosteus",
+   "class_name": "Dunkle_Character_BP_C"
+  },
+  {
+   "name": "Eel Minion",
+   "class_name": "EelBoss_Character_BP_C"
+  },
+  {
+   "name": "Elderclaw",
+   "class_name": "SpiritBear_Character_BP_C"
+  },
+  {
+   "name": "Electrophorus",
+   "class_name": "Eel_Character_BP_C"
+  },
+  {
+   "name": "Elemental Reaper King",
+   "class_name": "Xenomorph_Character_BP_Male_Minion_C"
+  },
+  {
+   "name": "Ember Crystal Wyvern",
+   "class_name": "CrystalWyvern_Character_BP_Ember_C"
+  },
+  {
+   "name": "Enforcer",
+   "class_name": "Enforcer_Character_BP_C"
+  },
+  {
+   "name": "Enigmasaur",
+   "class_name": "Chameleon_Character_BP_C"
+  },
+  {
+   "name": "Enraged Corrupted Rex",
+   "class_name": "MegaRex_Character_BP_Corrupt_C"
+  },
+  {
+   "name": "Enraged Lightning Rex",
+   "class_name": "MegaRex_Character_BP_Lightning_C"
+  },
+  {
+   "name": "Enraged Lightning Triceratops",
+   "class_name": "MegaTrike_Character_BP_Lightning_C"
+  },
+  {
+   "name": "Enraged Triceratops",
+   "class_name": "MegaTrike_Character_BP_Corrupt_C"
+  },
+  {
+   "name": "Equus",
+   "class_name": "Equus_Character_BP_C"
+  },
+  {
+   "name": "Erymanthian & Kalydonios",
+   "class_name": "Daeodon_Character_BP_Fire_C"
+  },
+  {
+   "name": "Eurypterid",
+   "class_name": "Euryp_Character_C"
+  },
+  {
+   "name": "Experimental Giganotosaurus",
+   "class_name": "Gigant_Character_BP_ExpG_C"
+  },
+  {
+   "name": "Fasolasuchus",
+   "class_name": "Fasola_Character_BP_C"
+  },
+  {
+   "name": "Featherlight",
+   "class_name": "LanternBird_Character_BP_C"
+  },
+  {
+   "name": "Ferox",
+   "class_name": "Shapeshifter_Large_Character_BP_C"
+  },
+  {
+   "name": "Ferox",
+   "class_name": "Shapeshifter_Small_Character_BP_C"
+  },
+  {
+   "name": "Flovis",
+   "class_name": "Sheep_Character_BP_Easter_C"
+  },
+  {
+   "name": "Forest Titan",
+   "class_name": "ForestKaiju_Character_BP_C"
+  },
+  {
+   "name": "Forest Wyvern",
+   "class_name": "Wyvern_Character_BP_Fire_Minion_C"
+  },
+  {
+   "name": "Fractalis",
+   "class_name": "Fractalis_Character_BP_C"
+  },
+  {
+   "name": "Fractalis (Alpha)",
+   "class_name": "Fractalis_Character_BP_Hard_C"
+  },
+  {
+   "name": "Fractalis (Beta)",
+   "class_name": "Fractalis_Character_BP_Medium_C"
+  },
+  {
+   "name": "Fractalis (Gamma)",
+   "class_name": "Fractalis_Character_BP_Easy_C"
+  },
+  {
+   "name": "Gacha",
+   "class_name": "Gacha_Character_BP_C"
+  },
+  {
+   "name": "GachaClaus",
+   "class_name": "Gacha_Claus_Character_BP_C"
+  },
+  {
+   "name": "Gallimimus",
+   "class_name": "Galli_Character_BP_C"
+  },
+  {
+   "name": "Gamma King Titan",
+   "class_name": "KingKaiju_Character_BP_C"
+  },
+  {
+   "name": "Gargantar",
+   "class_name": "Gargantar_Character_BP_C"
+  },
+  {
+   "name": "Gargantar Ghost",
+   "class_name": "Ghost_Gargantar_Character_BP_C"
+  },
+  {
+   "name": "Gasbags",
+   "class_name": "GasBags_Character_BP_C"
+  },
+  {
+   "name": "Ghost Anglerfish (Summon Ghost Fish Skill)",
+   "class_name": "Angler_Character_BP_ShipSkills_GhostFish_C"
+  },
+  {
+   "name": "Giant Bee",
+   "class_name": "Bee_Character_BP_C"
+  },
+  {
+   "name": "Giant Queen Bee",
+   "class_name": "Bee_Queen_Character_BP_C"
+  },
+  {
+   "name": "Giant Worker Bee",
+   "class_name": "HoneyBee_Character_BP_C"
+  },
+  {
+   "name": "Gigadesmodus",
+   "class_name": "BossBat_Character_BP_C"
+  },
+  {
+   "name": "Giganotosaurus",
+   "class_name": "Gigant_Character_BP_C"
+  },
+  {
+   "name": "Gigantopithecus",
+   "class_name": "Bigfoot_Character_BP_C"
+  },
+  {
+   "name": "Gigantoraptor",
+   "class_name": "Gigantoraptor_Character_BP_C"
+  },
+  {
+   "name": "Gigantoraptor Ghost",
+   "class_name": "Ghost_Gigantoraptor_Character_BP_C"
+  },
+  {
+   "name": "Gloon",
+   "class_name": "LostCharge_LanternPet_Char_BP_C"
+  },
+  {
+   "name": "Glowbug",
+   "class_name": "Lightbug_Character_BaseBP_C"
+  },
+  {
+   "name": "Glowtail",
+   "class_name": "LanternLizard_Character_BP_C"
+  },
+  {
+   "name": "Golden Striped Brute Megalodon",
+   "class_name": "Ocean_Megalodon_Character_BP_Retrieve_Brute_C"
+  },
+  {
+   "name": "Golden Striped Megalodon",
+   "class_name": "Ocean_Megalodon_Character_BP_Retrieve_C"
+  },
+  {
+   "name": "Grand Tortugar",
+   "class_name": "GrandTortugar_Character_BP_C"
+  },
+  {
+   "name": "Grendel",
+   "class_name": "ValMegaraptor_Character_BP_Boss_C"
+  },
+  {
+   "name": "Grendel (Alpha)",
+   "class_name": "ValMegaraptor_Character_BP_Boss_Hard_C"
+  },
+  {
+   "name": "Grendel (Beta)",
+   "class_name": "ValMegaraptor_Character_BP_Boss_Medium_C"
+  },
+  {
+   "name": "Grendel (Gamma)",
+   "class_name": "ValMegaraptor_Character_BP_Boss_Easy_C"
+  },
+  {
+   "name": "Griffin",
+   "class_name": "Griffin_Character_BP_C"
+  },
+  {
+   "name": "Helicoprion",
+   "class_name": "Helicoprion_Character_BP_C"
+  },
+  {
+   "name": "Helper Wisp (Wisp of Industry Skill)",
+   "class_name": "HelperWisp_Character_BP_C"
+  },
+  {
+   "name": "Hesperornis",
+   "class_name": "Hesperornis_Character_BP_C"
+  },
+  {
+   "name": "Homarus",
+   "class_name": "Homarus_Character_BP_C"
+  },
+  {
+   "name": "Hulking Revenant",
+   "class_name": "Zombie_Character_BP_Hulking_C"
+  },
+  {
+   "name": "Human",
+   "class_name": "PlayerPawnTest_Male_C"
+  },
+  {
+   "name": "Hyaenodon",
+   "class_name": "Hyaenodon_Character_BP_C"
+  },
+  {
+   "name": "Hydraskos",
+   "class_name": "Hydra_Character_BP_Boss_C"
+  },
+  {
+   "name": "Hydraskos (Alpha)",
+   "class_name": "Hydra_Character_BP_Boss_Hard_C"
+  },
+  {
+   "name": "Hydraskos (Beta)",
+   "class_name": "Hydra_Character_BP_Boss_Medium_C"
+  },
+  {
+   "name": "Hydraskos (Gamma)",
+   "class_name": "Hydra_Character_BP_Boss_Easy_C"
+  },
+  {
+   "name": "Ice Titan",
+   "class_name": "IceKaiju_Character_BP_C"
+  },
+  {
+   "name": "Iceworm Male",
+   "class_name": "Iceworm_Character_Minion_BP_smaller_C"
+  },
+  {
+   "name": "Iceworm Queen",
+   "class_name": "Iceworm_Queen_Character_BP_C"
+  },
+  {
+   "name": "Ichthyornis",
+   "class_name": "Ichthyornis_Character_BP_C"
+  },
+  {
+   "name": "Ichthyosaurus",
+   "class_name": "Dolphin_Character_BP_C"
+  },
+  {
+   "name": "Iguanodon",
+   "class_name": "Iguanodon_Character_BP_C"
+  },
+  {
+   "name": "Injured Brute Reaper King",
+   "class_name": "Xenomorph_Character_BP_Male_InitialBuryOnly_Brute_Retrieve_C"
+  },
+  {
+   "name": "Insect Swarm",
+   "class_name": "InsectSwarmChar_BP_C"
+  },
+  {
+   "name": "Istiophorus",
+   "class_name": "Istiophorus_Character_BP_C"
+  },
+  {
+   "name": "Jerboa",
+   "class_name": "Jerboa_Character_BP_C"
+  },
+  {
+   "name": "Jerboa Elf",
+   "class_name": "JerboaElf_Character_BP_C"
+  },
+  {
+   "name": "Jug Bug",
+   "class_name": "Jugbug_Character_BaseBP_C"
+  },
+  {
+   "name": "Jug Bug",
+   "class_name": "Jugbug_Oil_Character_BP_C"
+  },
+  {
+   "name": "Jug Bug",
+   "class_name": "Jugbug_Water_Character_BP_C"
+  },
+  {
+   "name": "Kairuku",
+   "class_name": "Kairuku_Character_BP_C"
+  },
+  {
+   "name": "Kaprosuchus",
+   "class_name": "Kaprosuchus_Character_BP_C"
+  },
+  {
+   "name": "Karkinos",
+   "class_name": "Crab_Character_BP_C"
+  },
+  {
+   "name": "Kathreptis",
+   "class_name": "Kathreptis_Character_BP_C"
+  },
+  {
+   "name": "Kentrosaurus",
+   "class_name": "Kentro_Character_BP_C"
+  },
+  {
+   "name": "Khoron",
+   "class_name": "DracoHydra_Character_BP_C"
+  },
+  {
+   "name": "Kirayli",
+   "class_name": "Kirayli_Character_BP_C"
+  },
+  {
+   "name": "Kroaratos",
+   "class_name": "Boaratos_Character_BP_BOSS_C"
+  },
+  {
+   "name": "Lamprey",
+   "class_name": "Lamprey_Character_C"
+  },
+  {
+   "name": "Lava Elemental",
+   "class_name": "LavaGolem_Character_BP_C"
+  },
+  {
+   "name": "Leech",
+   "class_name": "Leech_Character_Diseased_C"
+  },
+  {
+   "name": "Leech",
+   "class_name": "Leech_Character_C"
+  },
+  {
+   "name": "Leedsichthys",
+   "class_name": "Leedsichthys_Character_BP_C"
+  },
+  {
+   "name": "Lightning Arthropluera",
+   "class_name": "Arthro_Character_BP_Lightning_C"
+  },
+  {
+   "name": "Lightning Carnotaurus",
+   "class_name": "Carno_Character_BP_Lightning_C"
+  },
+  {
+   "name": "Lightning Chalicotherium",
+   "class_name": "Chalico_Character_BP_Lightning_C"
+  },
+  {
+   "name": "Lightning Deathworm",
+   "class_name": "Deathworm_Character_BP_Lightning_C"
+  },
+  {
+   "name": "Lightning Dilophosaur",
+   "class_name": "Dilo_Character_BP_Lightning_C"
+  },
+  {
+   "name": "Lightning Dimorphodon",
+   "class_name": "Dimorph_Character_BP_Lightning_C"
+  },
+  {
+   "name": "Lightning Fire Wyvern",
+   "class_name": "Wyvern_Character_BP_Fire_Lightning_C"
+  },
+  {
+   "name": "Lightning Giganotosaurus",
+   "class_name": "Gigant_Character_BP_Lightning_C"
+  },
+  {
+   "name": "Lightning Infused Rex",
+   "class_name": "Rex_Character_BP_Lightning_C"
+  },
+  {
+   "name": "Lightning Paraceratherium",
+   "class_name": "Paracer_Character_BP_Lightning_C"
+  },
+  {
+   "name": "Lightning Pteranodon",
+   "class_name": "Ptero_Character_BP_Lightning_C"
+  },
+  {
+   "name": "Lightning Raptor",
+   "class_name": "Raptor_Character_BP_Lightning_C"
+  },
+  {
+   "name": "Lightning Reaper King",
+   "class_name": "Xenomorph_Character_BP_Male_Tamed_Lightning_C"
+  },
+  {
+   "name": "Lightning Rock Drake",
+   "class_name": "RockDrake_Character_BP_Lightning_C"
+  },
+  {
+   "name": "Lightning Spino",
+   "class_name": "Spino_Character_BP_Lightning_C"
+  },
+  {
+   "name": "Lightning Stegosaurus",
+   "class_name": "Stego_Character_BP_Lightning_C"
+  },
+  {
+   "name": "Liopleurodon",
+   "class_name": "Liopleurodon_Character_BP_C"
+  },
+  {
+   "name": "Lost Carnotaurus",
+   "class_name": "Carno_Character_BP_Thrall_C"
+  },
+  {
+   "name": "Lost Ceratosaurus",
+   "class_name": "Ceratosaurus_Character_BP_Thrall_C"
+  },
+  {
+   "name": "Lost Cryolophosaurus",
+   "class_name": "Cryolophosaurus_Character_BP_Thrall_C"
+  },
+  {
+   "name": "Lost Desmodus",
+   "class_name": "Desmodus_Character_BP_Thrall_C"
+  },
+  {
+   "name": "Lost Dire Bear",
+   "class_name": "Direbear_Character_BP_Thrall_C"
+  },
+  {
+   "name": "Lost King",
+   "class_name": "BossBat_Character_BP_LostKing_C"
+  },
+  {
+   "name": "Lost Malwyn",
+   "class_name": "DevilFox_Character_BP_Thrall_C"
+  },
+  {
+   "name": "Lost Megatherium",
+   "class_name": "Megatherium_Character_BP_Thrall_C"
+  },
+  {
+   "name": "Lost Ossidon",
+   "class_name": "SnowMonster_Character_BP_Thrall_C"
+  },
+  {
+   "name": "Lost Pulmonoscorpius",
+   "class_name": "Scorpion_Character_BP_Thrall_C"
+  },
+  {
+   "name": "Lost Queen",
+   "class_name": "LostQueen_Character_BP_C"
+  },
+  {
+   "name": "Lost Queen (Alpha)",
+   "class_name": "LostQueen_Character_BP_Alpha_C"
+  },
+  {
+   "name": "Lost Queen (Beta)",
+   "class_name": "LostQueen_Character_BP_Beta_C"
+  },
+  {
+   "name": "Lost Queen (Gamma)",
+   "class_name": "LostQueen_Character_BP_Gamma_C"
+  },
+  {
+   "name": "Lost Raptor",
+   "class_name": "Raptor_Character_BP_Thrall_C"
+  },
+  {
+   "name": "Lost Rex",
+   "class_name": "Rex_Character_BP_Thrall_C"
+  },
+  {
+   "name": "Lost Sabertooth",
+   "class_name": "Saber_Character_BP_Thrall_C"
+  },
+  {
+   "name": "Lost Spino",
+   "class_name": "Spino_Character_BP_Thrall_C"
+  },
+  {
+   "name": "Lost Therizinosaur",
+   "class_name": "Therizino_Character_BP_Thrall_C"
+  },
+  {
+   "name": "Lost Thylacoleo",
+   "class_name": "Thylacoleo_Character_BP_Thrall_C"
+  },
+  {
+   "name": "Lost Woolly Rhino",
+   "class_name": "Rhino_Character_BP_Thrall_C"
+  },
+  {
+   "name": "Lost Yutyrannus",
+   "class_name": "Yutyrannus_Character_BP_Thrall_C"
+  },
+  {
+   "name": "Love Bird",
+   "class_name": "LanternBird_Character_BP_LoveBird_C"
+  },
+  {
+   "name": "Love Bug",
+   "class_name": "Rhynio_Character_BP_LoveBug_C"
+  },
+  {
+   "name": "Lumina",
+   "class_name": "Lumina_Character_BP_C"
+  },
+  {
+   "name": "Lymantria",
+   "class_name": "Moth_Character_BP_C"
+  },
+  {
+   "name": "Lystrosaurus",
+   "class_name": "Lystro_Character_BP_C"
+  },
+  {
+   "name": "Macro-Summoner",
+   "class_name": "Summoner_Character_BP_CorruptedMaze_C"
+  },
+  {
+   "name": "Macrophage",
+   "class_name": "Macrophage_Swarm_Character_C"
+  },
+  {
+   "name": "Maeguana",
+   "class_name": "Maelizard_Character_BP_C"
+  },
+  {
+   "name": "Maewing",
+   "class_name": "MilkGlider_Character_BP_C"
+  },
+  {
+   "name": "Magmasaur",
+   "class_name": "Cherufe_Character_BP_C"
+  },
+  {
+   "name": "Malfunctioned Attack Drone",
+   "class_name": "EndDrone_Character_BP_Malfunctioned_LifeSupport_C"
+  },
+  {
+   "name": "Malfunctioned Defense Unit",
+   "class_name": "EndTank_Character_BP_LifeSupport_C"
+  },
+  {
+   "name": "Malfunctioned Enforcer",
+   "class_name": "Enforcer_Character_BP_Malfunctioned_LifeSupport_C"
+  },
+  {
+   "name": "Malfunctioned Tek Giganotosaurus",
+   "class_name": "BionicGigant_Character_BP_Malfunctioned_C"
+  },
+  {
+   "name": "Malfunctioned Tek Parasaur",
+   "class_name": "BionicPara_Character_BP_Malfunctioned_C"
+  },
+  {
+   "name": "Malfunctioned Tek Quetzal",
+   "class_name": "BionicQuetz_Character_BP_Malfunctioned_C"
+  },
+  {
+   "name": "Malfunctioned Tek Raptor",
+   "class_name": "BionicRaptor_Character_BP_Malfunctioned_C"
+  },
+  {
+   "name": "Malfunctioned Tek Rex",
+   "class_name": "BionicRex_Character_BP_Malfunctioned_C"
+  },
+  {
+   "name": "Malfunctioned Tek Stegosaurus",
+   "class_name": "BionicStego_Character_BP_Malfunctioned_C"
+  },
+  {
+   "name": "Malfunctioned Tek Stryder",
+   "class_name": "TekStrider_Character_BP_LifeSupport_C"
+  },
+  {
+   "name": "Malfunctioned Tek Triceratops",
+   "class_name": "BionicTrike_Character_BP_Malfunctioned_C"
+  },
+  {
+   "name": "Malleocephalus",
+   "class_name": "Malleocephalus_Character_BP_C"
+  },
+  {
+   "name": "Malwyn",
+   "class_name": "DevilFox_Character_BP_C"
+  },
+  {
+   "name": "Mammoth",
+   "class_name": "Mammoth_Character_BP_C"
+  },
+  {
+   "name": "Managarmr",
+   "class_name": "IceJumper_Character_BP_C"
+  },
+  {
+   "name": "Manta",
+   "class_name": "Manta_Character_BP_C"
+  },
+  {
+   "name": "Manticore",
+   "class_name": "Manticore_Character_BP_C"
+  },
+  {
+   "name": "Manticore (Alpha)",
+   "class_name": "Manticore_Character_BP_Hard_C"
+  },
+  {
+   "name": "Manticore (Beta)",
+   "class_name": "Manticore_Character_BP_Medium_C"
+  },
+  {
+   "name": "Manticore (Gamma)",
+   "class_name": "Manticore_Character_BP_Easy_C"
+  },
+  {
+   "name": "Mantis",
+   "class_name": "Mantis_Character_BP_C"
+  },
+  {
+   "name": "Mantis Ghost",
+   "class_name": "Ghost_Mantis_Character_BP_C"
+  },
+  {
+   "name": "Mantis Shrimp",
+   "class_name": "MantisShrimp_Character_BP_C"
+  },
+  {
+   "name": "Megachelon",
+   "class_name": "GiantTurtle_Character_BP_C"
+  },
+  {
+   "name": "Megalania",
+   "class_name": "Megalania_Character_BP_C"
+  },
+  {
+   "name": "Megaloceros",
+   "class_name": "Stag_Character_BP_C"
+  },
+  {
+   "name": "Megalodon",
+   "class_name": "Shark_Character_BP_C"
+  },
+  {
+   "name": "Megalodon",
+   "class_name": "Megalodon_Character_BP_C"
+  },
+  {
+   "name": "Megalodon Ghost",
+   "class_name": "Ghost_Megalodon_Character_BP_C"
+  },
+  {
+   "name": "Megalosaurus",
+   "class_name": "Megalosaurus_Character_BP_C"
+  },
+  {
+   "name": "Meganeura",
+   "class_name": "Dragonfly_Character_BP_C"
+  },
+  {
+   "name": "Megapithecus",
+   "class_name": "Gorilla_Character_BP_C"
+  },
+  {
+   "name": "Megapithecus (Alpha)",
+   "class_name": "Gorilla_Character_BP_Hard_C"
+  },
+  {
+   "name": "Megapithecus (Beta)",
+   "class_name": "Gorilla_Character_BP_Medium_C"
+  },
+  {
+   "name": "Megapithecus (Gamma)",
+   "class_name": "Gorilla_Character_BP_Easy_C"
+  },
+  {
+   "name": "Megaraptor",
+   "class_name": "ValMegaraptor_Character_BP_C"
+  },
+  {
+   "name": "Megaraptor Ghost",
+   "class_name": "Ghost_ValMegaraptor_Character_BP_C"
+  },
+  {
+   "name": "Megatherium",
+   "class_name": "Megatherium_Character_BP_C"
+  },
+  {
+   "name": "Mesopithecus",
+   "class_name": "Monkey_Character_BP_C"
+  },
+  {
+   "name": "Microraptor",
+   "class_name": "Microraptor_Character_BP_C"
+  },
+  {
+   "name": "Minotarchos",
+   "class_name": "MinotaurTempleBoss_Character_BP_C"
+  },
+  {
+   "name": "Minotaur",
+   "class_name": "CaveMinotaur_Character_BP_New_C"
+  },
+  {
+   "name": "Moeder, Master of the Ocean",
+   "class_name": "EelBoss_Character_BP_Hard_C"
+  },
+  {
+   "name": "Moeder, Master of the Ocean",
+   "class_name": "EelBoss_Character_BP_Medium_C"
+  },
+  {
+   "name": "Monodon",
+   "class_name": "Monodon_Character_BP_C"
+  },
+  {
+   "name": "Morellatops",
+   "class_name": "camelsaurus_Character_BP_C"
+  },
+  {
+   "name": "Mosasaurus",
+   "class_name": "Mosa_Character_BP_C"
+  },
+  {
+   "name": "Moschops",
+   "class_name": "Moschops_Character_BP_C"
+  },
+  {
+   "name": "Mouser",
+   "class_name": "Dodo_Character_BP_Mouser_C"
+  },
+  {
+   "name": "Mudpuppy",
+   "class_name": "Mudpuppy_Character_BP_C"
+  },
+  {
+   "name": "Nameless",
+   "class_name": "ChupaCabra_Character_BP_C"
+  },
+  {
+   "name": "Nanuqo",
+   "class_name": "ClassicDragon_Ice_Character_BP_C"
+  },
+  {
+   "name": "Natrix",
+   "class_name": "Boss_Gorgon_Character_BP_Base_C"
+  },
+  {
+   "name": "Natrix (Alpha)",
+   "class_name": "Boss_Gorgon_Character_BP_Alpha_C"
+  },
+  {
+   "name": "Natrix (Beta)",
+   "class_name": "Boss_Gorgon_Character_BP_Beta_C"
+  },
+  {
+   "name": "Natrix (Gamma)",
+   "class_name": "Boss_Gorgon_Character_BP_Gamma_C"
+  },
+  {
+   "name": "Neophyte",
+   "class_name": "Neophyte_Character_BP_C"
+  },
+  {
+   "name": "Noglin",
+   "class_name": "BrainSlug_Character_BP_C"
+  },
+  {
+   "name": "Nunatak",
+   "class_name": "RagWyvBoss_Character_BP_C"
+  },
+  {
+   "name": "Nunatak (Alpha)",
+   "class_name": "RagWyvBoss_Character_BP_Hard_C"
+  },
+  {
+   "name": "Nunatak (Beta)",
+   "class_name": "RagWyvBoss_Character_BP_Medium_C"
+  },
+  {
+   "name": "Nunatak (Gamma)",
+   "class_name": "RagWyvBoss_Character_BP_Easy_C"
+  },
+  {
+   "name": "Oasisaur",
+   "class_name": "Oasisaur_Character_BP_C"
+  },
+  {
+   "name": "Ocepechelon",
+   "class_name": "Ocepechelon_Character_BP_C"
+  },
+  {
+   "name": "Onchopristis",
+   "class_name": "Onchopristis_Character_BP_C"
+  },
+  {
+   "name": "Onyc",
+   "class_name": "Bat_Character_BP_C"
+  },
+  {
+   "name": "Ossidon",
+   "class_name": "SnowMonster_Character_BP_C"
+  },
+  {
+   "name": "Otter",
+   "class_name": "Otter_Character_BP_C"
+  },
+  {
+   "name": "Otter Ghost",
+   "class_name": "Ghost_Otter_Character_BP_C"
+  },
+  {
+   "name": "Overseer",
+   "class_name": "EndBoss_Character_C"
+  },
+  {
+   "name": "Overseer (Alpha)",
+   "class_name": "EndBoss_Character_Hard_C"
+  },
+  {
+   "name": "Overseer (Beta)",
+   "class_name": "EndBoss_Character_Medium_C"
+  },
+  {
+   "name": "Overseer (Gamma)",
+   "class_name": "EndBoss_Character_Easy_C"
+  },
+  {
+   "name": "Oviraptor",
+   "class_name": "Oviraptor_Character_BP_C"
+  },
+  {
+   "name": "Ovis",
+   "class_name": "Sheep_Character_BP_C"
+  },
+  {
+   "name": "Pachy",
+   "class_name": "Pachy_Character_BP_C"
+  },
+  {
+   "name": "Pachyrhinosaurus",
+   "class_name": "Pachyrhino_Character_BP_C"
+  },
+  {
+   "name": "Palaeoctopus",
+   "class_name": "Palaeoctopus_Character_BP_C"
+  },
+  {
+   "name": "Paraceratherium",
+   "class_name": "Paracer_Character_BP_C"
+  },
+  {
+   "name": "Parakeet Fish School",
+   "class_name": "MicrobeSwarmChar_BP_C"
+  },
+  {
+   "name": "Parasaur",
+   "class_name": "Para_Character_BP_C"
+  },
+  {
+   "name": "Parrot",
+   "class_name": "Parrot_Character_BP_C"
+  },
+  {
+   "name": "Party Dodo",
+   "class_name": "Dodo_Character_BP_Birthday_C"
+  },
+  {
+   "name": "Pegomastax",
+   "class_name": "Pegomastax_Character_BP_C"
+  },
+  {
+   "name": "Pegomastax Grouch",
+   "class_name": "Pegomastax_Character_BP_Grouch_C"
+  },
+  {
+   "name": "Pelagornis",
+   "class_name": "Pela_Character_BP_C"
+  },
+  {
+   "name": "Phiomia",
+   "class_name": "Phiomia_Character_BP_C"
+  },
+  {
+   "name": "Phoenix",
+   "class_name": "Phoenix_Character_BP_C"
+  },
+  {
+   "name": "Piranha",
+   "class_name": "Piranha_Character_BP_C"
+  },
+  {
+   "name": "Pirate",
+   "class_name": "Pirate_Character_BP_Base_C"
+  },
+  {
+   "name": "Pirate Captain",
+   "class_name": "Pirate_Character_BP_MiniBoss_Captain_C"
+  },
+  {
+   "name": "Pirate Dodo",
+   "class_name": "Dodo_Character_BP_Gen_Outpost_Market_C"
+  },
+  {
+   "name": "Pirate Lookout",
+   "class_name": "Pirate_Character_BP_Longneck_C"
+  },
+  {
+   "name": "Pirate Mesopithecus",
+   "class_name": "Monkey_Character_BP_Gen_Outpost_Market_C"
+  },
+  {
+   "name": "Pirate Pegomastax",
+   "class_name": "Pegomastax_Character_BP_PirateMiniBoss_C"
+  },
+  {
+   "name": "Pirate Pistoleer",
+   "class_name": "Pirate_Character_BP_Pistol_C"
+  },
+  {
+   "name": "Pirate Sibling",
+   "class_name": "Pirate_Character_BP_MiniBoss_Sibling_C"
+  },
+  {
+   "name": "Pirate Swashbuckler",
+   "class_name": "Pirate_Character_BP_SwordAndShield_C"
+  },
+  {
+   "name": "Pirate Sweeper",
+   "class_name": "Pirate_Character_BP_MiniBoss_Sweeper_C"
+  },
+  {
+   "name": "Pirate Trapshooter",
+   "class_name": "Pirate_Character_BP_MiniBoss_Sibling_Shotgun_C"
+  },
+  {
+   "name": "Pirate Wrangler",
+   "class_name": "Pirate_Character_BP_BolaAndClub_C"
+  },
+  {
+   "name": "Plesiosaur",
+   "class_name": "Plesiosaur_Character_BP_C"
+  },
+  {
+   "name": "Polar Bear",
+   "class_name": "Direbear_Character_Polar_C"
+  },
+  {
+   "name": "Procoptodon",
+   "class_name": "Procoptodon_Character_BP_C"
+  },
+  {
+   "name": "Pteranodon",
+   "class_name": "Ptero_Character_BP_C"
+  },
+  {
+   "name": "Pulmonoscorpius",
+   "class_name": "Scorpion_Character_BP_C"
+  },
+  {
+   "name": "Pulmonoscorpius Monarch",
+   "class_name": "ScorpionKing_Character_BP_C"
+  },
+  {
+   "name": "Purlovia",
+   "class_name": "Purlovia_Character_BP_Polar_C"
+  },
+  {
+   "name": "Purlovia",
+   "class_name": "Purlovia_Character_BP_C"
+  },
+  {
+   "name": "Pygocentrus",
+   "class_name": "Pygocentrus_Character_BP_C"
+  },
+  {
+   "name": "Pygocentrus (Alpha)",
+   "class_name": "Pygocentrus_Character_BP_Hard_C"
+  },
+  {
+   "name": "Pygocentrus (Beta)",
+   "class_name": "Pygocentrus_Character_BP_Medium_C"
+  },
+  {
+   "name": "Pygocentrus (Gamma)",
+   "class_name": "Pygocentrus_Character_BP_Easy_C"
+  },
+  {
+   "name": "Pyraxus",
+   "class_name": "ClassicDragon_Fire_Character_BP_C"
+  },
+  {
+   "name": "Pyromane",
+   "class_name": "FireLion_Character_BP_C"
+  },
+  {
+   "name": "Qarmoutus",
+   "class_name": "Qarmoutus_Character_BP_C"
+  },
+  {
+   "name": "Qilin",
+   "class_name": "Qilin_Character_BP_C"
+  },
+  {
+   "name": "Quetzal",
+   "class_name": "Quetz_Character_BP_C"
+  },
+  {
+   "name": "R-Allosaurus",
+   "class_name": "Allo_Character_BP_Rockwell_C"
+  },
+  {
+   "name": "R-Brontosaurus",
+   "class_name": "Sauropod_Character_BP_Rockwell_C"
+  },
+  {
+   "name": "R-Carbonemys",
+   "class_name": "Turtle_Character_BP_Rockwell_C"
+  },
+  {
+   "name": "R-Carnotaurus",
+   "class_name": "Carno_Character_BP_Rockwell_C"
+  },
+  {
+   "name": "R-Daeodon",
+   "class_name": "Daeodon_Character_BP_Eden_C"
+  },
+  {
+   "name": "R-Dilophosaur",
+   "class_name": "Dilo_Character_BP_Rockwell_C"
+  },
+  {
+   "name": "R-Dire Bear",
+   "class_name": "Direbear_Character_BP_Rockwell_C"
+  },
+  {
+   "name": "R-Direwolf",
+   "class_name": "Direwolf_Character_BP_Eden_C"
+  },
+  {
+   "name": "R-Equus",
+   "class_name": "Equus_Character_BP_Eden_C"
+  },
+  {
+   "name": "R-Gasbags",
+   "class_name": "GasBags_Character_BP_Eden_C"
+  },
+  {
+   "name": "R-Giganotosaurus",
+   "class_name": "Gigant_Character_BP_Rockwell_C"
+  },
+  {
+   "name": "R-Megatherium",
+   "class_name": "Megatherium_Character_BP_Eden_C"
+  },
+  {
+   "name": "R-Parasaur",
+   "class_name": "Para_Character_BP_Eden_C"
+  },
+  {
+   "name": "R-Procoptodon",
+   "class_name": "Procoptodon_Character_BP_Eden_C"
+  },
+  {
+   "name": "R-Quetzal",
+   "class_name": "Quetz_Character_BP_Rockwell_C"
+  },
+  {
+   "name": "R-Reaper King",
+   "class_name": "Xenomorph_Character_BP_Male_Gen2_C"
+  },
+  {
+   "name": "R-Reaper Queen",
+   "class_name": "Xenomorph_Character_BP_Female_Gen2_C"
+  },
+  {
+   "name": "R-Snow Owl",
+   "class_name": "Owl_Character_BP_Eden_C"
+  },
+  {
+   "name": "R-Thylacoleo",
+   "class_name": "Thylacoleo_Character_BP_Eden_C"
+  },
+  {
+   "name": "R-Velonasaur",
+   "class_name": "Spindles_Character_BP_Rockwell_C"
+  },
+  {
+   "name": "Raptor",
+   "class_name": "Raptor_Character_BP_C"
+  },
+  {
+   "name": "Rare X-Sabertooth Salmon",
+   "class_name": "Rare_Lunar_Salmon_Character_BP_C"
+  },
+  {
+   "name": "Ravager",
+   "class_name": "CaveWolf_Character_BP_C"
+  },
+  {
+   "name": "Reaper",
+   "class_name": "Xenomorph_Character_BP_Male_C"
+  },
+  {
+   "name": "Reaper King",
+   "class_name": "Xenomorph_Character_BP_Male_Tamed_C"
+  },
+  {
+   "name": "Reaper Prince",
+   "class_name": "Xenomorph_Character_BP_Male_InitialBuryOnly_Adolescent_C"
+  },
+  {
+   "name": "Reaper Queen",
+   "class_name": "Xenomorph_Character_BP_Female_C"
+  },
+  {
+   "name": "Reindeer",
+   "class_name": "Reindeer_Character_BP_C"
+  },
+  {
+   "name": "Revenant",
+   "class_name": "Zombie_Character_BP_Skinny_C"
+  },
+  {
+   "name": "Revenant Brontosaurus",
+   "class_name": "Sauropod_Character_BP_Corrupt_Zombie_C"
+  },
+  {
+   "name": "Revenant Carnotaurus",
+   "class_name": "Carno_Character_BP_Child_Corrupt_Zombie_C"
+  },
+  {
+   "name": "Revenant Dilophosaur",
+   "class_name": "Dilo_Character_BP_Corrupt_Zombie_C"
+  },
+  {
+   "name": "Revenant Dimorphodon",
+   "class_name": "Dimorph_Character_BP_Corrupted_Zombie_C"
+  },
+  {
+   "name": "Revenant Direwolf",
+   "class_name": "Direwolf_Character_BP_Corrupted_Zombie_C"
+  },
+  {
+   "name": "Revenant Iguanodon",
+   "class_name": "Iguanodon_Character_BP_Corrupted_Zombie_C"
+  },
+  {
+   "name": "Revenant Malwyn",
+   "class_name": "DevilFox_Character_BP_Corrupt_Zombie_C"
+  },
+  {
+   "name": "Revenant Mammoth",
+   "class_name": "Mammoth_Character_BP_Corrupted_Zombie_C"
+  },
+  {
+   "name": "Revenant Ossidon",
+   "class_name": "SnowMonster_Character_BP_Corrupt_Zombie_C"
+  },
+  {
+   "name": "Revenant Parasaur",
+   "class_name": "Para_Character_BP_Corrupted_Zombie_C"
+  },
+  {
+   "name": "Revenant Pteranodon",
+   "class_name": "Ptero_Character_BP_Corrupted_Zombie_C"
+  },
+  {
+   "name": "Revenant Raptor",
+   "class_name": "Raptor_Character_BP_Corrupted_Zombie_C"
+  },
+  {
+   "name": "Revenant Rex",
+   "class_name": "Rex_Character_BP_Corrupted_Zombie_C"
+  },
+  {
+   "name": "Revenant Sabertooth",
+   "class_name": "Saber_Character_BP_Corrupted_Zombie_C"
+  },
+  {
+   "name": "Revenant Spino",
+   "class_name": "Spino_Character_BP_Corrupted_Zombie_C"
+  },
+  {
+   "name": "Revenant Stegosaurus",
+   "class_name": "Stego_Character_BP_Corrupted_Zombie_C"
+  },
+  {
+   "name": "Revenant Therizinosaur",
+   "class_name": "Therizino_Character_BP_Corrupted_Zombie_C"
+  },
+  {
+   "name": "Revenant Troodon",
+   "class_name": "Troodon_Character_BP_Corrupted_Zombie_C"
+  },
+  {
+   "name": "Revenant Veilwyn",
+   "class_name": "YoungIceFox_Character_BP_Corrupted_Zombie_C"
+  },
+  {
+   "name": "Revenant Yutyrannus",
+   "class_name": "Yutyrannus_Character_BP_Corrupted_Zombie_C"
+  },
+  {
+   "name": "Rex",
+   "class_name": "Rex_Character_BP_C"
+  },
+  {
+   "name": "Rex Ghost",
+   "class_name": "Ghost_Rex_Character_BP_C"
+  },
+  {
+   "name": "Rhyniognatha",
+   "class_name": "Rhynio_Character_BP_C"
+  },
+  {
+   "name": "Rhyniognatha Drone",
+   "class_name": "RhynioDrone_Character_BP_C"
+  },
+  {
+   "name": "Riftcrawler",
+   "class_name": "RiftCrawler_Character_BP_C"
+  },
+  {
+   "name": "Riftwalker",
+   "class_name": "Riftwalker_BP_C"
+  },
+  {
+   "name": "Rock Drake",
+   "class_name": "RockDrake_Character_BP_C"
+  },
+  {
+   "name": "Rock Elemental",
+   "class_name": "ChalkGolem_Character_BP_C"
+  },
+  {
+   "name": "Rock Elemental",
+   "class_name": "IceGolem_Character_BP_C"
+  },
+  {
+   "name": "Rock Elemental",
+   "class_name": "RockGolem_Character_BP_C"
+  },
+  {
+   "name": "Rock Elemental",
+   "class_name": "RubbleGolem_Character_BP_C"
+  },
+  {
+   "name": "Rockwell",
+   "class_name": "Rockwell_Character_BP_C"
+  },
+  {
+   "name": "Rockwell (Alpha)",
+   "class_name": "Rockwell_Character_BP_Har_C"
+  },
+  {
+   "name": "Rockwell (Beta)",
+   "class_name": "Rockwell_Character_BP_Medium_C"
+  },
+  {
+   "name": "Rockwell (Gamma)",
+   "class_name": "Rockwell_Character_BP_Easy_C"
+  },
+  {
+   "name": "Rockwell Node",
+   "class_name": "RockwellNode_Character_BP_FinalFight_C"
+  },
+  {
+   "name": "Rockwell Node (Alpha)",
+   "class_name": "RockwellNode_Character_BP_FinalFight_Alph_C"
+  },
+  {
+   "name": "Rockwell Node (Beta)",
+   "class_name": "RockwellNode_Character_BP_FinalFight_Beta_C"
+  },
+  {
+   "name": "Rockwell Node (Gamma)",
+   "class_name": "RockwellNode_Character_BP_FinalFight_Gamma_C"
+  },
+  {
+   "name": "Rockwell Prime",
+   "class_name": "RockwellNode_Character_BP_Boss_C"
+  },
+  {
+   "name": "Rockwell Prime (Alpha)",
+   "class_name": "RockwellNode_Character_BP_Boss_Alph_C"
+  },
+  {
+   "name": "Rockwell Prime (Beta)",
+   "class_name": "RockwellNode_Character_BP_Boss_Beta_C"
+  },
+  {
+   "name": "Rockwell Prime (Gamma)",
+   "class_name": "RockwellNode_Character_BP_Boss_Gamma_C"
+  },
+  {
+   "name": "RockwellTentacle",
+   "class_name": "RockwellTentacle_Character_BP_C"
+  },
+  {
+   "name": "RockwellTentacle (Alpha)",
+   "class_name": "RockwellTentacle_Character_BP_Alpha_C"
+  },
+  {
+   "name": "RockwellTentacle (Beta)",
+   "class_name": "RockwellTentacle_Character_BP_Beta_C"
+  },
+  {
+   "name": "RockwellTentacle (Gamma)",
+   "class_name": "RockwellTentacle_Character_BP_Gamma_C"
+  },
+  {
+   "name": "Roll Rat",
+   "class_name": "MoleRat_Character_BP_C"
+  },
+  {
+   "name": "Rubble Bear",
+   "class_name": "Direbear_Character_BP_SteinbjornMinion_C"
+  },
+  {
+   "name": "Sabertooth",
+   "class_name": "Saber_Character_BP_C"
+  },
+  {
+   "name": "Sabertooth Salmon",
+   "class_name": "Salmon_Character_BP_C"
+  },
+  {
+   "name": "Santa's Big Helper",
+   "class_name": "Yeti_Character_BP_Santa_C"
+  },
+  {
+   "name": "Sarco",
+   "class_name": "Sarco_Character_BP_C"
+  },
+  {
+   "name": "Scout",
+   "class_name": "Scout_Character_BP_C"
+  },
+  {
+   "name": "Scrap Golem",
+   "class_name": "ScrapGolem_Character_BP_ClubARK_C"
+  },
+  {
+   "name": "Seahorse",
+   "class_name": "Seahorse_Character_BP_C"
+  },
+  {
+   "name": "Seeker",
+   "class_name": "Pteroteuthis_Char_BP_C"
+  },
+  {
+   "name": "Shadowmane",
+   "class_name": "LionfishLion_Character_BP_C"
+  },
+  {
+   "name": "Shallocis",
+   "class_name": "Kraken_Character_BP_AboveWater_C"
+  },
+  {
+   "name": "Shallocis (Alpha)",
+   "class_name": "Kraken_Character_BP_AboveWater_Alpha_C"
+  },
+  {
+   "name": "Shallocis (Beta)",
+   "class_name": "Kraken_Character_BP_AboveWater_Beta_C"
+  },
+  {
+   "name": "Shallocis (Gamma)",
+   "class_name": "Kraken_Character_BP_AboveWater_Gamma_C"
+  },
+  {
+   "name": "Shallocis Tentacle",
+   "class_name": "KrakenTentacle_Character_BP_AboveWater_C"
+  },
+  {
+   "name": "Shallocis Tentacle (Alpha)",
+   "class_name": "KrakenTentacle_Character_BP_AboveWater_Alpha_C"
+  },
+  {
+   "name": "Shallocis Tentacle (Beta)",
+   "class_name": "KrakenTentacle_Character_BP_AboveWater_Beta_C"
+  },
+  {
+   "name": "Shallocis Tentacle (Gamma)",
+   "class_name": "KrakenTentacle_Character_BP_AboveWater_Gamma_C"
+  },
+  {
+   "name": "Shastasaurus",
+   "class_name": "Shastasaurus_Character_BP_C"
+  },
+  {
+   "name": "Shinehorn",
+   "class_name": "LanternGoat_Character_BP_C"
+  },
+  {
+   "name": "Silvanor",
+   "class_name": "ClassicDragon_Grass_Character_BP_C"
+  },
+  {
+   "name": "Sir-5rM8",
+   "class_name": "HelperBot_Character_B_C"
+  },
+  {
+   "name": "Skeletal Bronto",
+   "class_name": "Bone_Sauropod_Character_BP_C"
+  },
+  {
+   "name": "Skeletal Carnotaurus",
+   "class_name": "Bone_MegaCarno_Character_BP_C"
+  },
+  {
+   "name": "Skeletal Fire Wyvern",
+   "class_name": "Bone_MegaWyvern_Character_BP_Fire_C"
+  },
+  {
+   "name": "Skeletal Giganotosaurus",
+   "class_name": "Bone_Gigant_Character_BP_C"
+  },
+  {
+   "name": "Skeletal Jerboa",
+   "class_name": "Bone_Jerboa_Character_BP_C"
+  },
+  {
+   "name": "Skeletal Quetzal",
+   "class_name": "Bone_Quetz_Character_BP_C"
+  },
+  {
+   "name": "Skeletal Raptor",
+   "class_name": "Bone_MegaRaptor_Character_BP_C"
+  },
+  {
+   "name": "Skeletal Rex",
+   "class_name": "Bone_MegaRex_Character_BP_C"
+  },
+  {
+   "name": "Skeletal Stego",
+   "class_name": "Bone_Stego_Character_BP_C"
+  },
+  {
+   "name": "Skeletal Trike",
+   "class_name": "Bone_Trike_Character_BP_C"
+  },
+  {
+   "name": "Skeleton",
+   "class_name": "Skeleton_Character_BP_WithCrossbow_C"
+  },
+  {
+   "name": "Skeleton Snarer",
+   "class_name": "Skeleton_Character_BP_WithBola_C"
+  },
+  {
+   "name": "Skeleton Warden",
+   "class_name": "Skeleton_Character_BP_Fighter_C"
+  },
+  {
+   "name": "Slidy 'N Slippery Kairuku",
+   "class_name": "Kairuku_Character_BP_SummerBash_C"
+  },
+  {
+   "name": "Snow Owl",
+   "class_name": "Owl_Character_BP_C"
+  },
+  {
+   "name": "Snow Owl Ghost",
+   "class_name": "Ghost_Owl_Character_BP_C"
+  },
+  {
+   "name": "Solwyn",
+   "class_name": "AngelFox_Character_BP_C"
+  },
+  {
+   "name": "Spino",
+   "class_name": "Spino_Character_BP_C"
+  },
+  {
+   "name": "Spino Ghost",
+   "class_name": "Ghost_Spino_Character_BP_C"
+  },
+  {
+   "name": "Spirit Direwolf (Spirit Beasts Skill)",
+   "class_name": "Direwolf_Character_BP_SpiritBeasts_C"
+  },
+  {
+   "name": "Spring Drakeling",
+   "class_name": "ShoulderDragon_Character_BP_Spring_C"
+  },
+  {
+   "name": "Spring Drakeling Ghost",
+   "class_name": "Ghost_ShoulderDragon_Character_BP_Spring_C"
+  },
+  {
+   "name": "Stegosaurus",
+   "class_name": "Stego_Character_BP_C"
+  },
+  {
+   "name": "Steinbjörn",
+   "class_name": "Steinbjorn_Character_BP_C"
+  },
+  {
+   "name": "Stereolepis",
+   "class_name": "Stereolepis_Character_BP_C"
+  },
+  {
+   "name": "Stone Construct",
+   "class_name": "StoneConstruct_Character_BP_Base_C"
+  },
+  {
+   "name": "Stone Husk",
+   "class_name": "StoneConstruct_Character_BP_Light_C"
+  },
+  {
+   "name": "Stone Juggernaut",
+   "class_name": "StoneConstruct_Character_BP_Armored_C"
+  },
+  {
+   "name": "Stone Sentinel",
+   "class_name": "StoneConstruct_Character_BP_Armored_Flying_C"
+  },
+  {
+   "name": "Subterranean Reaper King",
+   "class_name": "Xenomorph_Character_BP_Male_Chupa_C"
+  },
+  {
+   "name": "Succumbed Revenant Rex",
+   "class_name": "Rex_Character_BP_Corrupt_Zombie_Boss_C"
+  },
+  {
+   "name": "Succumbed Revenant Therizinosaur",
+   "class_name": "Therizino_Character_BP_Corrupt_Zombie_Boss_C"
+  },
+  {
+   "name": "Summer Drakeling",
+   "class_name": "ShoulderDragon_Character_BP_Summer_C"
+  },
+  {
+   "name": "Summer Drakeling Ghost",
+   "class_name": "Ghost_ShoulderDragon_Character_BP_Summer_C"
+  },
+  {
+   "name": "Summoner",
+   "class_name": "Summoner_Character_BP_C"
+  },
+  {
+   "name": "Super Turkey",
+   "class_name": "Turkey_Character_BP_C"
+  },
+  {
+   "name": "Surface Reaper King",
+   "class_name": "Xenomorph_Character_BP_Male_Surface_C"
+  },
+  {
+   "name": "Surface Reaper King Ghost",
+   "class_name": "Ghost_Xenomorph_Character_BP_Male_Surface_C"
+  },
+  {
+   "name": "Takifugu",
+   "class_name": "Takifugu_Character_BP_C"
+  },
+  {
+   "name": "Tapejara",
+   "class_name": "Tapejara_Character_BP_C"
+  },
+  {
+   "name": "Tek Giganotosaurus",
+   "class_name": "BionicGigant_Character_BP_C"
+  },
+  {
+   "name": "Tek Parasaur",
+   "class_name": "BionicPara_Character_BP_C"
+  },
+  {
+   "name": "Tek Quetzal",
+   "class_name": "BionicQuetz_Character_BP_C"
+  },
+  {
+   "name": "Tek Raptor",
+   "class_name": "BionicRaptor_Character_BP_C"
+  },
+  {
+   "name": "Tek Rex",
+   "class_name": "BionicRex_Character_BP_C"
+  },
+  {
+   "name": "Tek Stegosaurus",
+   "class_name": "BionicStego_Character_BP_C"
+  },
+  {
+   "name": "Tek Stryder",
+   "class_name": "TekStrider_Character_BP_C"
+  },
+  {
+   "name": "Tek Triceratops",
+   "class_name": "BionicTrike_Character_BP_C"
+  },
+  {
+   "name": "Terror Bird",
+   "class_name": "TerrorBird_Character_BP_C"
+  },
+  {
+   "name": "Thanatos",
+   "class_name": "KingKaiju_Character_BP_WorldBoss_Astraeos_C"
+  },
+  {
+   "name": "Therizinosaur",
+   "class_name": "Therizino_Character_BP_C"
+  },
+  {
+   "name": "Therizinosaur Ghost",
+   "class_name": "Ghost_Therizino_Character_BP_C"
+  },
+  {
+   "name": "Thodes",
+   "class_name": "Boss_Cyclops_Character_BP_Base_C"
+  },
+  {
+   "name": "Thodes (Alpha)",
+   "class_name": "Boss_Cyclops_Character_BP_Hard_C"
+  },
+  {
+   "name": "Thodes (Beta)",
+   "class_name": "Boss_Cyclops_Character_BP_Medium_C"
+  },
+  {
+   "name": "Thodes (Gamma)",
+   "class_name": "Boss_Cyclops_Character_BP_Easy_C"
+  },
+  {
+   "name": "Thorny Dragon",
+   "class_name": "SpineyLizard_Character_BP_C"
+  },
+  {
+   "name": "Thrall",
+   "class_name": "Thrall_Character_BP_Base_C"
+  },
+  {
+   "name": "Thrall Archer",
+   "class_name": "Thrall_Character_BP_Tamer_C"
+  },
+  {
+   "name": "Thrall Bounty Hunter",
+   "class_name": "Thrall_Character_BP_MiniBoss_Tamer_C"
+  },
+  {
+   "name": "Thrall Cavalry Commander",
+   "class_name": "Thrall_Character_BP_MiniBoss_Training_C"
+  },
+  {
+   "name": "Thrall Deadeye",
+   "class_name": "Thrall_Character_BP_WithSniperRifle_C"
+  },
+  {
+   "name": "Thrall Demolisher",
+   "class_name": "Thrall_Character_BP_WithRocketLauncher_C"
+  },
+  {
+   "name": "Thrall Enforcer",
+   "class_name": "Thrall_Character_BP_Cultist_C"
+  },
+  {
+   "name": "Thrall Forgemaster",
+   "class_name": "Thrall_Character_BP_MiniBoss_Industrial_C"
+  },
+  {
+   "name": "Thrall Gunslinger",
+   "class_name": "Thrall_Character_BP_SoldierWithPistol_C"
+  },
+  {
+   "name": "Thrall Herald",
+   "class_name": "Thrall_Character_BP_WithFlamethrower_C"
+  },
+  {
+   "name": "Thrall Marauder",
+   "class_name": "Thrall_Character_BP_Soldier_C"
+  },
+  {
+   "name": "Thrall Marksman",
+   "class_name": "Thrall_Character_BP_MiniBoss_Ranged_C"
+  },
+  {
+   "name": "Thrall Piercer",
+   "class_name": "Thrall_Character_BP_WithCrossbow_C"
+  },
+  {
+   "name": "Thrall Scattershot",
+   "class_name": "Thrall_Character_BP_WithShotgun_C"
+  },
+  {
+   "name": "Thrall Snarer",
+   "class_name": "Thrall_Character_BP_WithBola_C"
+  },
+  {
+   "name": "Thrall Subjugator",
+   "class_name": "Thrall_Character_BP_WithWhip_C"
+  },
+  {
+   "name": "Thrall Warden",
+   "class_name": "Thrall_Character_BP_Fighter_C"
+  },
+  {
+   "name": "Thunnus",
+   "class_name": "Thunnus_Character_BP_C"
+  },
+  {
+   "name": "Thylacoleo",
+   "class_name": "Thylacoleo_Character_BP_C"
+  },
+  {
+   "name": "Tidepup",
+   "class_name": "Axolotl_Character_BP_C"
+  },
+  {
+   "name": "Tidepup Ghost",
+   "class_name": "Ghost_Axolotl_Small_Character_BP_C"
+  },
+  {
+   "name": "Tiktaalik",
+   "class_name": "Tiktaalik_Character_BP_C"
+  },
+  {
+   "name": "Titanoboa",
+   "class_name": "BoaFrill_Character_BP_C"
+  },
+  {
+   "name": "Titanomyrma",
+   "class_name": "Ant_Character_BP_C"
+  },
+  {
+   "name": "Titanomyrma",
+   "class_name": "FlyingAnt_Character_BP_C"
+  },
+  {
+   "name": "Titanosaur",
+   "class_name": "Titanosaur_Character_BP_C"
+  },
+  {
+   "name": "Triceratops",
+   "class_name": "Trike_Character_BP_C"
+  },
+  {
+   "name": "Tridacna",
+   "class_name": "Tridacna_Character_BP_C"
+  },
+  {
+   "name": "Trilobite",
+   "class_name": "Trilobite_Character_C"
+  },
+  {
+   "name": "Troodon",
+   "class_name": "Troodon_Character_BP_C"
+  },
+  {
+   "name": "Tropeognathus",
+   "class_name": "Tropeognathus_Character_BP_C"
+  },
+  {
+   "name": "Tropical Crystal Wyvern",
+   "class_name": "CrystalWyvern_Character_BP_WS_C"
+  },
+  {
+   "name": "Tusoteuthis",
+   "class_name": "Squid_Character_BP_C"
+  },
+  {
+   "name": "Tusoteuthis",
+   "class_name": "Tusoteuthis_Character_BP_C"
+  },
+  {
+   "name": "Umbra",
+   "class_name": "Umbra_Character_BP_C"
+  },
+  {
+   "name": "Unicorn",
+   "class_name": "Equus_Character_BP_Unicorn_C"
+  },
+  {
+   "name": "Valentines Coelacanth",
+   "class_name": "Coel_Character_BP_Vday_C"
+  },
+  {
+   "name": "Veilwyn",
+   "class_name": "YoungIceFox_DinoCompanion_Character_BP_C"
+  },
+  {
+   "name": "Veilwyn Ghost",
+   "class_name": "Ghost_YoungIceFox_DinoCompanion_Character_BP_C"
+  },
+  {
+   "name": "Velonasaur",
+   "class_name": "Spindles_Character_BP_C"
+  },
+  {
+   "name": "Vitryon",
+   "class_name": "ClassicDragon_Crystal_Character_BP_C"
+  },
+  {
+   "name": "Voidwyrm",
+   "class_name": "TekWyvern_Character_BP_C"
+  },
+  {
+   "name": "VR Allosaurus",
+   "class_name": "Allo_Character_BP_TameSTA_C"
+  },
+  {
+   "name": "VR Araneo",
+   "class_name": "SpiderS_Character_BP_ExpG_C"
+  },
+  {
+   "name": "VR Argentavis",
+   "class_name": "Argent_Character_BP_LifeSupport_C"
+  },
+  {
+   "name": "VR Arthropluera",
+   "class_name": "Arthro_Character_BP_STA_C"
+  },
+  {
+   "name": "VR Astrodelphis",
+   "class_name": "SpaceDolphin_Character_BP_TameSTA_C"
+  },
+  {
+   "name": "VR Bloodstalker",
+   "class_name": "BogSpider_Character_TameSTA_C"
+  },
+  {
+   "name": "VR Carnotaurus",
+   "class_name": "Carno_Character_BP_ExpG_C"
+  },
+  {
+   "name": "VR Chalicotherium",
+   "class_name": "Chalico_Character_BP_ExpG_C"
+  },
+  {
+   "name": "VR Dilophosaur",
+   "class_name": "Dilo_Character_BP_CorrMaze_C"
+  },
+  {
+   "name": "VR Dimorphodon",
+   "class_name": "Dimorph_Character_BP_TameSTA_C"
+  },
+  {
+   "name": "VR Enforcer",
+   "class_name": "Enforcer_Character_BP_TameSTA_C"
+  },
+  {
+   "name": "VR Ferox",
+   "class_name": "Shapeshifter_Large_Character_BP_TameSTA_C"
+  },
+  {
+   "name": "VR Kaprosuchus",
+   "class_name": "Kaprosuchus_Character_BP_TameSTA_C"
+  },
+  {
+   "name": "VR Karkinos",
+   "class_name": "Crab_Character_BP_TameSTA_C"
+  },
+  {
+   "name": "VR Lymantria",
+   "class_name": "Moth_Character_BP_TameSTA_C"
+  },
+  {
+   "name": "VR Mantis",
+   "class_name": "Mantis_Character_BP_TameSTA_C"
+  },
+  {
+   "name": "VR Megalania",
+   "class_name": "Megalania_Character_BP_CorrMaze_C"
+  },
+  {
+   "name": "VR Megatherium",
+   "class_name": "Megatherium_Character_BP_ExpG_C"
+  },
+  {
+   "name": "VR Onyc",
+   "class_name": "Bat_Character_BP_LifeSupport_C"
+  },
+  {
+   "name": "VR Pachy",
+   "class_name": "Pachy_Character_BP_ExpG_C"
+  },
+  {
+   "name": "VR Parasaur",
+   "class_name": "Para_Character_BP_LifeSupport_C"
+  },
+  {
+   "name": "VR Pulmonoscorpius",
+   "class_name": "Scorpion_Character_BP_ExpG_C"
+  },
+  {
+   "name": "VR Raptor",
+   "class_name": "Raptor_Character_BP_TameSTA_C"
+  },
+  {
+   "name": "VR Ravager",
+   "class_name": "CaveWolf_Character_BP_TameSTA_C"
+  },
+  {
+   "name": "VR Rex",
+   "class_name": "Rex_Character_BP_LifeSupport_C"
+  },
+  {
+   "name": "VR Shadowmane",
+   "class_name": "LionfishLion_Character_BP_TameSTA_C"
+  },
+  {
+   "name": "VR Stegosaurus",
+   "class_name": "Stego_Character_BP_TameSTA_C"
+  },
+  {
+   "name": "VR Tapejara",
+   "class_name": "Tapejara_Character_BP_ExpG_C"
+  },
+  {
+   "name": "VR Terror Bird",
+   "class_name": "TerrorBird_Character_BP_ExpG_C"
+  },
+  {
+   "name": "VR Titanoboa",
+   "class_name": "BoaFrill_Character_BP_CorrMaze_C"
+  },
+  {
+   "name": "VR Triceratops",
+   "class_name": "Trike_Character_BP_TameSTA_C"
+  },
+  {
+   "name": "VR Velonasaur",
+   "class_name": "Spindles_Character_BP_TameSTA_C"
+  },
+  {
+   "name": "Vulcanite",
+   "class_name": "Vulcanite_Character_BP_C"
+  },
+  {
+   "name": "Vulcanithys",
+   "class_name": "Vulcanithys_Character_BP_C"
+  },
+  {
+   "name": "Vulcanithys (Alpha)",
+   "class_name": "Vulcanithys_Character_BP_Hard_C"
+  },
+  {
+   "name": "Vulcanithys (Beta)",
+   "class_name": "Vulcanithys_Character_BP_Medium_C"
+  },
+  {
+   "name": "Vulcanithys (Gamma)",
+   "class_name": "Vulcanithys_Character_BP_Easy_C"
+  },
+  {
+   "name": "Vulture",
+   "class_name": "Vulture_Character_BP_C"
+  },
+  {
+   "name": "Wandering King Titan",
+   "class_name": "KingKaiju_Character_BP_WorldBoss_C"
+  },
+  {
+   "name": "Water Wyvern",
+   "class_name": "Wyvern_Character_BP_Water_C"
+  },
+  {
+   "name": "Winter Drakeling",
+   "class_name": "ShoulderDragon_Character_BP_Winter_C"
+  },
+  {
+   "name": "Winter Drakeling Ghost",
+   "class_name": "Ghost_ShoulderDragon_Character_BP_Winter_C"
+  },
+  {
+   "name": "Woolly Rhino",
+   "class_name": "Rhino_Character_BP_C"
+  },
+  {
+   "name": "Wyvern",
+   "class_name": "Ragnarok_Wyvern_Override_Ice_C"
+  },
+  {
+   "name": "Wyvern",
+   "class_name": "Wyvern_Character_BP_Base_C"
+  },
+  {
+   "name": "Wyvern",
+   "class_name": "Wyvern_Character_BP_Fire_C"
+  },
+  {
+   "name": "Wyvern",
+   "class_name": "Wyvern_Character_BP_Lightning_C"
+  },
+  {
+   "name": "Wyvern",
+   "class_name": "Wyvern_Character_BP_Poison_C"
+  },
+  {
+   "name": "X-Acrocanthosaurus",
+   "class_name": "Bog_Acrocanthosaurus_Character_BP_C"
+  },
+  {
+   "name": "X-Allosaurus",
+   "class_name": "Volcano_Allo_Character_BP_C"
+  },
+  {
+   "name": "X-Ankylosaurus",
+   "class_name": "Volcano_Ankylo_Character_BP_C"
+  },
+  {
+   "name": "X-Archelon",
+   "class_name": "Ocean_Archelon_Character_BP_C"
+  },
+  {
+   "name": "X-Argentavis",
+   "class_name": "Snow_Argent_Character_BP_C"
+  },
+  {
+   "name": "X-Basilosaurus",
+   "class_name": "Ocean_Basilosaurus_Character_BP_C"
+  },
+  {
+   "name": "X-Concavenator",
+   "class_name": "Volcano_Concavenator_Character_BP_C"
+  },
+  {
+   "name": "X-Cryolophosaurus",
+   "class_name": "Snow_Cryolophosaurus_Character_BP_C"
+  },
+  {
+   "name": "X-Deinosuchus",
+   "class_name": "Bog_Deinosuchus_Character_BP_C"
+  },
+  {
+   "name": "X-Dunkeosteus",
+   "class_name": "Ocean_Dunkle_Character_BP_C"
+  },
+  {
+   "name": "X-Helicoprion",
+   "class_name": "Ocean_Helicoprion_Character_BP_C"
+  },
+  {
+   "name": "X-Ichthyosaurus",
+   "class_name": "Ocean_Dolphin_Character_BP_C"
+  },
+  {
+   "name": "X-Megalodon",
+   "class_name": "Ocean_Megalodon_Character_BP_C"
+  },
+  {
+   "name": "X-Mosasaurus",
+   "class_name": "Ocean_Mosa_Character_BP_C"
+  },
+  {
+   "name": "X-Otter",
+   "class_name": "Snow_Otter_Character_BP_C"
+  },
+  {
+   "name": "X-Paraceratherium",
+   "class_name": "Bog_Paracer_Character_BP_C"
+  },
+  {
+   "name": "X-Parasaur",
+   "class_name": "Bog_Para_Character_BP_C"
+  },
+  {
+   "name": "X-Raptor",
+   "class_name": "Bog_Raptor_Character_BP_C"
+  },
+  {
+   "name": "X-Rex",
+   "class_name": "Volcano_Rex_Character_BP_C"
+  },
+  {
+   "name": "X-Rock Elemental",
+   "class_name": "Volcano_Golem_Character_BP_C"
+  },
+  {
+   "name": "X-Sabertooth",
+   "class_name": "Snow_Saber_Character_BP_C"
+  },
+  {
+   "name": "X-Sabertooth Salmon",
+   "class_name": "Lunar_Salmon_Character_BP_C"
+  },
+  {
+   "name": "X-Spino",
+   "class_name": "Bog_Spino_Character_BP_C"
+  },
+  {
+   "name": "X-Tapejara",
+   "class_name": "Bog_Tapejara_Character_BP_C"
+  },
+  {
+   "name": "X-Triceratops",
+   "class_name": "Volcano_Trike_Character_BP_C"
+  },
+  {
+   "name": "X-Woolly Rhino",
+   "class_name": "Snow_Rhino_Character_BP_C"
+  },
+  {
+   "name": "X-Xiphactinus",
+   "class_name": "Ocean_Xiphactinus_Character_BP_C"
+  },
+  {
+   "name": "X-Yutyrannus",
+   "class_name": "Snow_Yutyrannus_Character_BP_C"
+  },
+  {
+   "name": "Xeranox",
+   "class_name": "XWing_Character_BP_C"
+  },
+  {
+   "name": "Xiphactinus",
+   "class_name": "Xiphactinus_Character_BP_ASA_C"
+  },
+  {
+   "name": "Yeti",
+   "class_name": "Yeti_Character_BP_C"
+  },
+  {
+   "name": "Yi Ling",
+   "class_name": "YiLing_Character_BP_C"
+  },
+  {
+   "name": "Yi Ling Ghost",
+   "class_name": "Ghost_YiLing_Character_BP_C"
+  },
+  {
+   "name": "Yutyrannus",
+   "class_name": "Yutyrannus_Character_BP_C"
+  },
+  {
+   "name": "Zombie Fire Wyvern",
+   "class_name": "Wyvern_Character_BP_ZombieFire_C"
+  },
+  {
+   "name": "Zombie Lightning Wyvern",
+   "class_name": "Wyvern_Character_BP_ZombieLightning_C"
+  },
+  {
+   "name": "Zombie Poison Wyvern",
+   "class_name": "Wyvern_Character_BP_ZombiePoison_C"
+  },
+  {
+   "name": "Zombie Wyvern",
+   "class_name": "Wyvern_Character_BP_ZombieBase_C"
+  },
+  {
+   "name": "Zomdodo",
+   "class_name": "ZombieDodo_Character_BP_C"
+  },
+  {
+   "name": "Zuffin",
+   "class_name": "DracoPorcupine_Character_BP_C"
+  }
+ ]
+}

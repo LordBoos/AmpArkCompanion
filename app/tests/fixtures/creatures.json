@@ -1,0 +1,7 @@
+{"source": "fixture", "generated": "2026-12-22", "items": [
+ {"name": "Dodo", "class_name": "Dodo_Character_BP_C"},
+ {"name": "Rex", "class_name": "Rex_Character_BP_C"},
+ {"name": "Dodorex", "class_name": "DodoRex_Character_BP_C"},
+ {"name": "Pegomastax", "class_name": "Pegomastax_Character_BP_C"},
+ {"name": "Ptera\u00f1odon", "class_name": "Ptera_Character_BP_C"}
+]}

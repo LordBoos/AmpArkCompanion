@@ -1,0 +1,7 @@
+{"source": "fixture", "generated": "2026-12-22", "items": [
+ {"name": "Stone", "class_name": "PrimalItemResource_Stone_C", "category": "Resources", "stack_size": 100},
+ {"name": "Stone Hatchet", "class_name": "PrimalItem_WeaponStoneHatchet_C", "category": "Tools", "stack_size": 1},
+ {"name": "Flint", "class_name": "PrimalItemResource_Flint_C", "category": "Resources", "stack_size": null},
+ {"name": "Blue Gem", "class_name": "PrimalItemResource_Gemstone_Stonelike_C", "category": "Resources", "stack_size": 100},
+ {"name": "Cementing Paste", "class_name": "PrimalItemResource_ChitinPaste_C", "category": "Resources", "stack_size": 100}
+]}
