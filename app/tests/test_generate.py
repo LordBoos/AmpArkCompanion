@@ -107,3 +107,9 @@ def test_missing_anchor_fails_loudly(upstream_copy, tmp_path):
     kvp.write_text("\n".join(lines))
     with pytest.raises(TemplateAnchorError, match="LinuxCommandLineArgs"):
         generate(upstream_copy, tmp_path / "o", "http://x", "http://y")
+
+
+def test_repository_manifest():
+    # bez manifest.json ADS repo naklonuje, ale šablonu do katalogu nezařadí
+    m = json.loads((Path(__file__).resolve().parents[2] / "manifest.json").read_text())
+    assert m["repotype"] == "AppTemplates" and m["id"] != "ec280171-c67b-4cf8-923f-dc27fea91ee1"
