@@ -5,3 +5,91 @@ Aplikace spravuje módy z CurseForge, Game.ini overrides (stacky, crafting, náh
 kontrolu aktualizací a statistiky tvorů. Kód aplikace je v `app/`, návrh v `docs/`.
 
 Seznamy itemů a tvorů (`app/data/`) pocházejí z ark.wiki.gg, licence CC BY-SA 4.0; import: `python tools/import_wiki.py` v `app/`.
+Seznamy mohou obsahovat položky jen z ARK: Survival Evolved (ASE), které v ASA neexistují.
+
+## 1. Šablona v AMP (ADS)
+
+1. V ADS otevři Configuration – Instance Deployment a v seznamu repozitářů šablon přidej `LordBoos/amp-ark-companion:main`.
+2. Klikni na "Fetch latest".
+3. Založ instanci ze šablony "ARK: Survival Ascended (Companion)" (Instances – New Instance), nastav porty a nech proběhnout instalaci (SteamCMD, desítky GB).
+
+Šablona se generuje z oficiální `ark-sa` (`CubeCoders/AMPTemplates`):
+
+```
+python template/generate.py --upstream <cesta k ark-sa> --out . --companion-url https://ark.example.cz --raw-base <raw URL repa>
+```
+
+`--companion-url` je adresa, na které je aplikace dostupná z AMP hostitele (viz reverzní proxy níže). Po změně vygenerované soubory pushni, AMP je stáhne při aktualizaci šablon.
+
+Poznámky ke chování šablony:
+
+- Stage "Companion Prestart Download" má `SkipOnFailure=false`: výpadek GitHubu zablokuje aktualizaci i start instance. Je to záměr (bez aktuálních skriptů by se start neměl provést).
+- Overrides a nastavení módů slučuje do `Game.ini` / `GameUserSettings.ini` pouze linuxový prestart skript. Windows hostitelé AMP se nesloučí.
+
+## 2. Servisní uživatel a role v AMP
+
+Úlohy na pozadí (kontrola aktualizací, automatický restart) běží pod servisním uživatelem; interaktivní akce pod přihlášeným uživatelem, ten tedy potřebuje stejná oprávnění.
+
+1. V AMP vytvoř roli (např. `ark-companion`) a uživatele `ark-companion` s touto rolí; heslo uložíš do `companion.env`.
+2. Oprávnění role (odvozeno z volání v `app/companion/amp.py` a `docs/amp-api-notes.md`; přesné názvy uzlů dohledej v seznamu oprávnění role, případně v `Core/GetAPISpec`):
+
+| Potřeba | Volání | Oprávnění |
+| --- | --- | --- |
+| Výpis instancí | `ADSModule/GetInstances` | ADS: zobrazení instancí (název uzlu NEOVĚŘENO) |
+| Přístup k instancím přes ADS | `ADSModule/Servers/<id>/API/...` | Instance Management / přístup k instanci (NEOVĚŘENO) |
+| Čtení a zápis nastavení | `Core/GetSettingsSpec`, `Core/SetConfigs` | nastavení aplikace, čtení i zápis (NEOVĚŘENO) |
+| Konzole (varování do chatu) | `Core/SendConsoleMessage` | `Core.AppManagement.SendConsoleInput` |
+| Restart | `Core/Restart` | `Core.AppManagement.RestartApplication` |
+| Stav a uptime | `Core/GetStatus` | stav aplikace (NEOVĚŘENO) |
+| Čtení souborů | `FileManagerPlugin/ReadFileChunk` | správce souborů, čtení (NEOVĚŘENO) |
+
+Role musí mít přístup ke všem ARK instancím z této šablony. Chybějící oprávnění aplikace hlásí jako chybu oprávnění (bez opakování). Neověřené uzly se potvrdí na testovací instanci.
+
+## 3. Klíč CurseForge
+
+Klíč se zakládá na https://console.curseforge.com (API keys). Aplikace volá jen metadata (`gameId` 83374); módy se stahují výhradně na straně ASA serveru. Klíč patří jen do `companion.env`, nikdy do repa.
+
+## 4. Nasazení aplikace (rootless podman, quadlet)
+
+Na hostiteli (VM 103) pod uživatelem `lordboos`:
+
+```
+git clone https://github.com/LordBoos/amp-ark-companion && cd amp-ark-companion
+podman build -f Containerfile -t localhost/ark-companion:latest .
+
+mkdir -p /mnt/storage/ark-companion
+podman unshare chown 10001:10001 /mnt/storage/ark-companion   # vlastník /data pro uživatele v kontejneru
+cp deploy/companion.env.example /mnt/storage/ark-companion/companion.env
+chmod 600 /mnt/storage/ark-companion/companion.env
+$EDITOR /mnt/storage/ark-companion/companion.env      # heslo, CurseForge klíč
+
+mkdir -p ~/.config/containers/systemd
+cp deploy/ark-companion.container ~/.config/containers/systemd/
+loginctl enable-linger lordboos                        # start po bootu bez přihlášení (jednou, jako root nebo lordboos)
+systemctl --user daemon-reload
+systemctl --user start ark-companion
+curl -s -o /dev/null -w '%{http_code}\n' http://192.168.0.103:8090/   # 200
+```
+
+- `AMP_URL`: z rootless kontejneru ukazuje `127.0.0.1` na samotný kontejner. Použij IP hostitele (`http://192.168.0.103:8080`) nebo `http://host.containers.internal:8080`.
+- Práva na `/data`: kontejner běží jako uživatel UID 10001, proto `podman unshare chown` výše (nerekurzivně, jednou). Záměrně bez `:U` ve `Volume=`: ten by rekurzivně změnil vlastníka i `companion.env` a `lordboos` by ho přestal číst. Soubor `companion.env` zůstává vlastněný `lordboos` s právy 600 (čte ho podman, ne aplikace).
+- Logy: `journalctl --user -u ark-companion`.
+- Aplikace musí běžet s jediným workerem uvicornu (zámky a session jsou jen v procesu); neškáluj ani nepřidávej `--workers`.
+
+## 5. Aktualizace aplikace
+
+```
+cd amp-ark-companion && git pull
+podman build -f Containerfile -t localhost/ark-companion:latest .
+systemctl --user restart ark-companion
+```
+
+Data v `/mnt/storage/ark-companion` zůstávají.
+
+## 6. Reverzní proxy
+
+Aplikace poslouchá na HTTP `:8090`. Pro přístup zvenku (a pro `--companion-url` šablony) přidej v proxy manageru proxy host s HTTPS na `192.168.0.103:8090`. Přihlašování je přes AMP účty, proto nikdy nevystavuj aplikaci bez HTTPS.
+
+## Licence dat
+
+`app/data/` pochází z ark.wiki.gg, CC BY-SA 4.0.
