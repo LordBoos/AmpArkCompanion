@@ -1,65 +1,65 @@
 # AMP ARK Companion
 
-Upravená AMP šablona pro ARK: Survival Ascended a webová aplikace (FastAPI) vedle AMP.
-Aplikace spravuje módy z CurseForge, Game.ini overrides (stacky, crafting, náhrady NPC),
-kontrolu aktualizací a statistiky tvorů. Kód aplikace je v `app/`, poznámky k AMP API v `docs/amp-api-notes.md`.
+A modified AMP template for ARK: Survival Ascended, plus a web application (FastAPI) that runs next to AMP.
+The app manages CurseForge mods, Game.ini overrides (stack sizes, crafting, NPC replacements),
+update checks and creature stats. The application code is in `app/`; notes on the AMP API are in `docs/amp-api-notes.md`.
 
-Seznamy itemů a tvorů (`app/data/`) pocházejí z ark.wiki.gg, licence CC BY-SA 4.0; import: `python tools/import_wiki.py` v `app/`.
-Seznamy mohou obsahovat položky jen z ARK: Survival Evolved (ASE), které v ASA neexistují.
+The item and creature lists (`app/data/`) come from ark.wiki.gg, license CC BY-SA 4.0; import with `python tools/import_wiki.py` in `app/`.
+The lists may contain items that exist only in ARK: Survival Evolved (ASE) and not in ASA.
 
-## 1. Šablona v AMP (ADS)
+## 1. Template in AMP (ADS)
 
-1. V ADS otevři Configuration – Instance Deployment a v seznamu repozitářů šablon přidej `LordBoos/amp-ark-companion:main`.
-2. Klikni na "Fetch latest".
-3. Založ instanci ze šablony "ARK: Survival Ascended (Companion)" (Instances – New Instance), nastav porty a nech proběhnout instalaci (SteamCMD, desítky GB).
+1. In ADS open Configuration – Instance Deployment and add `LordBoos/amp-ark-companion:main` to the template repository list.
+2. Click "Fetch latest".
+3. Create an instance from the "ARK: Survival Ascended (Companion)" template (Instances – New Instance), set the ports and let the installation finish (SteamCMD, tens of GB).
 
-Šablona se generuje z oficiální `ark-sa` (`CubeCoders/AMPTemplates`):
+The template is generated from the official `ark-sa` (`CubeCoders/AMPTemplates`):
 
 ```
-python template/generate.py --upstream <cesta k ark-sa> --out . --companion-url https://ark.example.cz --raw-base <raw URL repa>
+python template/generate.py --upstream <path to ark-sa> --out . --companion-url https://ark.example.cz --raw-base <raw URL of the repo>
 ```
 
-`--companion-url` je adresa, na které je aplikace dostupná z AMP hostitele (viz reverzní proxy níže). Po změně vygenerované soubory pushni, AMP je stáhne při aktualizaci šablon.
+`--companion-url` is the address at which the app is reachable from the AMP host (see the reverse proxy section below). After a change, push the generated files; AMP pulls them when it updates templates.
 
-Poznámky ke chování šablony:
+Notes on template behavior:
 
-- Stage "Companion Prestart Download" má `SkipOnFailure=false`: výpadek GitHubu zablokuje aktualizaci i start instance. Je to záměr (bez aktuálních skriptů by se start neměl provést).
-- Overrides a nastavení módů slučuje do `Game.ini` / `GameUserSettings.ini` pouze linuxový prestart skript. Windows hostitelé AMP se nesloučí.
-- Z polí overrides bere prestart jen řádky `ConfigOverrideItemMaxQuantity`, `ConfigOverrideItemCraftingCosts` a `NPCReplacements`, ostatní ignoruje. Sekce módů, které vložil, si pamatuje v `companion/.merged-gus` a `companion/.merged-game` instance a po odebrání z pole je při dalším startu z ini smaže. Sekce spravované AMP (`[ServerSettings]`, `[SessionSettings]`, `[/Script/ShooterGame.ShooterGameMode]` ...) z polí módů nikdy nepřevezme.
-- Výchozí hodnoty polí statistik (`DefaultValue`) jsou podle ark.wiki.gg (tabulka `STAT_DEFAULTS` v `app/companion/overrides.py`): ochočení tvorové mají u zdraví a útoku za level 0.2 / 0.17, `_Add` 0.14 a `_Affinity` 0.44, ostatní (včetně všech `PlayerBaseStatMultipliers`) 1. Násobiče za level mají minimum 0.01 (0 hra bere jako 1.0).
-- Nastavení módu: když necháš název sekce prázdný a první řádek textu je `[Název]`, aplikace název převezme z něj.
+- The "Companion Prestart Download" stage has `SkipOnFailure=false`: a GitHub outage blocks both the update and the instance start. This is intentional (without current scripts the start should not proceed).
+- Only the Linux prestart script merges overrides and mod settings into `Game.ini` / `GameUserSettings.ini`. Windows AMP hosts are not merged.
+- From the overrides fields the prestart script takes only the lines `ConfigOverrideItemMaxQuantity`, `ConfigOverrideItemCraftingCosts` and `NPCReplacements`; everything else is ignored. It remembers the mod sections it inserted in `companion/.merged-gus` and `companion/.merged-game` of the instance and removes them from the ini on the next start once they are gone from the field. It never takes over sections managed by AMP (`[ServerSettings]`, `[SessionSettings]`, `[/Script/ShooterGame.ShooterGameMode]` ...) from the mod fields.
+- Default values of the stat fields (`DefaultValue`) follow ark.wiki.gg (the `STAT_DEFAULTS` table in `app/companion/overrides.py`): tamed creatures have 0.2 / 0.17 per level for health and melee damage, `_Add` 0.14 and `_Affinity` 0.44; everything else (including all `PlayerBaseStatMultipliers`) is 1. Per-level multipliers have a minimum of 0.01 (the game treats 0 as 1.0).
+- Mod settings: if you leave the section name empty and the first line of the text is `[Name]`, the app takes the name from it.
 
-## 2. Servisní uživatel a role v AMP
+## 2. Service user and role in AMP
 
-Úlohy na pozadí (kontrola aktualizací, automatický restart) běží pod servisním uživatelem; interaktivní akce pod přihlášeným uživatelem, ten tedy potřebuje stejná oprávnění.
+Background jobs (update checks, automatic restart) run as a service user; interactive actions run as the logged-in user, who therefore needs the same permissions.
 
-1. V AMP vytvoř roli (např. `ark-companion`) a uživatele `ark-companion` s touto rolí; heslo uložíš do `companion.env`.
-2. Oprávnění role (odvozeno z volání v `app/companion/amp.py` a `docs/amp-api-notes.md`; přesné názvy uzlů dohledej v seznamu oprávnění role, případně v `Core/GetAPISpec`):
+1. In AMP create a role (e.g. `ark-companion`) and a user `ark-companion` with that role; store the password in `companion.env`.
+2. Role permissions (derived from the calls in `app/companion/amp.py` and `docs/amp-api-notes.md`; look up the exact node names in the role's permission list, or in `Core/GetAPISpec`):
 
-| Potřeba | Volání | Oprávnění |
+| Need | Call | Permission |
 | --- | --- | --- |
-| Výpis instancí | `ADSModule/GetInstances` | `Instances.<InstanceId>.Manage` (verified: without it the instance is not listed) |
-| Přístup k instancím přes ADS | `ADSModule/ManageInstance`, `ADSModule/Servers/<id>/API/...` | `Instances.<InstanceId>.Manage` (verified) |
-| Čtení a zápis nastavení | `Core/GetSettingsSpec`, `Core/SetConfigs` | `<InstanceId>.Settings.Meta.GenericModule.<FieldName>` for each field the app uses: `modslist`, `passivemodslist`, `disabledmodslist`, `mods`, `passivemods`, `modsettingsgus`, `modsettingsgame`, `stacks`, `crafting`, `npc` and the 72 stat fields (`PlayerBaseStatMultipliers[0..11]`, `PerLevelStatsMultiplier_*[0..11]`) (verified) |
-| Konzole (varování do chatu) | `Core/SendConsoleMessage` | `<InstanceId>.Core.AppManagement.SendConsoleInput` |
+| List instances | `ADSModule/GetInstances` | `Instances.<InstanceId>.Manage` (verified: without it the instance is not listed) |
+| Access instances through ADS | `ADSModule/ManageInstance`, `ADSModule/Servers/<id>/API/...` | `Instances.<InstanceId>.Manage` (verified) |
+| Read and write settings | `Core/GetSettingsSpec`, `Core/SetConfigs` | `<InstanceId>.Settings.Meta.GenericModule.<FieldName>` for each field the app uses: `modslist`, `passivemodslist`, `disabledmodslist`, `mods`, `passivemods`, `modsettingsgus`, `modsettingsgame`, `stacks`, `crafting`, `npc` and the 72 stat fields (`PlayerBaseStatMultipliers[0..11]`, `PerLevelStatsMultiplier_*[0..11]`) (verified) |
+| Console (warnings to chat) | `Core/SendConsoleMessage` | `<InstanceId>.Core.AppManagement.SendConsoleInput` |
 | Restart | `Core/Restart` | `<InstanceId>.Core.AppManagement.RestartApplication` |
-| Kontrola práva na restart | `Core/CurrentSessionHasPermission` | none (verified) |
-| Stav a uptime | `Core/GetStatus` | none (verified) |
-| Čtení souborů | `FileManagerPlugin/ReadFileChunk` | `<InstanceId>.FileManager.FileManager.DownloadFiles` (verified) |
+| Check the right to restart | `Core/CurrentSessionHasPermission` | none (verified) |
+| Status and uptime | `Core/GetStatus` | none (verified) |
+| Read files | `FileManagerPlugin/ReadFileChunk` | `<InstanceId>.FileManager.FileManager.DownloadFiles` (verified) |
 
-Restart, jeho zrušení a změnu nastavení aktualizací provádí servisní uživatel, aplikace ale předem ověří, že přihlášený uživatel má na instanci `Core.AppManagement.RestartApplication` (jinak 403). Když AMP odpověď nedá, akce se povolí a zapíše se varování do logu.
+The service user performs the restart, its cancellation and the change of update settings, but the app first checks that the logged-in user has `Core.AppManagement.RestartApplication` on the instance (otherwise 403). If AMP gives no answer, the action is allowed and a warning is written to the log.
 
-Role musí mít přístup ke všem ARK instancím z této šablony. Chybějící oprávnění aplikace hlásí jako chybu oprávnění (bez opakování).
+The role must have access to all ARK instances from this template. The app reports missing permissions as a permission error (no retry).
 
 Verified on AMP 2.8.0.12: instance permissions are stored in the ADS role prefixed with the instance ID (`<InstanceId>.<node>`), so every new ARK instance needs its own set of nodes. A wildcard such as `<InstanceId>.Settings.Meta.GenericModule.*` should work as well (not tested), but it covers every ARK setting, passwords included.
 
-## 3. Klíč CurseForge
+## 3. CurseForge key
 
-Klíč se zakládá na https://console.curseforge.com (API keys). Aplikace volá jen metadata (`gameId` 83374); módy se stahují výhradně na straně ASA serveru. Klíč patří jen do `companion.env`, nikdy do repa.
+Create the key at https://console.curseforge.com (API keys). The app only calls the metadata API (`gameId` 83374); mods are downloaded exclusively by the ASA server itself. The key belongs only in `companion.env`, never in the repo.
 
-## 4. Nasazení aplikace (rootless podman, quadlet)
+## 4. Deploying the app (rootless podman, quadlet)
 
-Na hostiteli (VM 103) pod uživatelem `lordboos`:
+On the host (VM 103) as user `lordboos`:
 
 ```
 git clone https://github.com/LordBoos/amp-ark-companion && cd amp-ark-companion
@@ -68,24 +68,24 @@ podman build -f Containerfile -t localhost/ark-companion:latest .
 mkdir -p /mnt/storage/ark-companion/data
 cp deploy/companion.env.example /mnt/storage/ark-companion/companion.env
 chmod 600 /mnt/storage/ark-companion/companion.env
-podman unshare chown 10001:10001 /mnt/storage/ark-companion/data   # jen data/, vlastník pro uživatele v kontejneru
-$EDITOR /mnt/storage/ark-companion/companion.env      # heslo, CurseForge klíč
+podman unshare chown 10001:10001 /mnt/storage/ark-companion/data   # data/ only, owned by the user inside the container
+$EDITOR /mnt/storage/ark-companion/companion.env      # password, CurseForge key
 
 mkdir -p ~/.config/containers/systemd
 cp deploy/ark-companion.container ~/.config/containers/systemd/
-loginctl enable-linger lordboos                        # start po bootu bez přihlášení (jednou, jako root nebo lordboos)
+loginctl enable-linger lordboos                        # start at boot without a login (once, as root or lordboos)
 systemctl --user daemon-reload
 systemctl --user start ark-companion
 curl -s -o /dev/null -w '%{http_code}\n' http://192.168.0.103:8090/   # 200
 ```
 
-- `AMP_URL`: z rootless kontejneru ukazuje `127.0.0.1` na samotný kontejner. Použij IP hostitele (`http://192.168.0.103:8080`) nebo `http://host.containers.internal:8080`.
-- Rozložení: `/mnt/storage/ark-companion/companion.env` (vlastník `lordboos`, 600) a `/mnt/storage/ark-companion/data/` (mountuje se jako `/data`, vlastník UID 10001 přes `podman unshare chown`, jednou). Env soubor je mimo mountovaný adresář, takže ho `lordboos` dál čte i upravuje. Bez `:U` ani `:Z` ve `Volume=` (Debian, bez SELinuxu).
-- Logy: `journalctl --user -u ark-companion`.
-- Bez `AMP_URL`, `AMP_SERVICE_USER`, `AMP_SERVICE_PASSWORD` nebo `CURSEFORGE_API_KEY` aplikace hned při startu skončí s chybou (vypíše, co chybí).
-- Aplikace musí běžet s jediným workerem uvicornu (zámky a session jsou jen v procesu); neškáluj ani nepřidávej `--workers`.
+- `AMP_URL`: inside a rootless container `127.0.0.1` points to the container itself. Use the host IP (`http://192.168.0.103:8080`) or `http://host.containers.internal:8080`.
+- Layout: `/mnt/storage/ark-companion/companion.env` (owned by `lordboos`, 600) and `/mnt/storage/ark-companion/data/` (mounted as `/data`, owned by UID 10001 via `podman unshare chown`, once). The env file sits outside the mounted directory, so `lordboos` can still read and edit it. No `:U` or `:Z` in `Volume=` (Debian, no SELinux).
+- Logs: `journalctl --user -u ark-companion`.
+- Without `AMP_URL`, `AMP_SERVICE_USER`, `AMP_SERVICE_PASSWORD` or `CURSEFORGE_API_KEY` the app exits at startup with an error (listing what is missing).
+- The app must run with a single uvicorn worker (locks and sessions are in-process only); do not scale it or add `--workers`.
 
-## 5. Aktualizace aplikace
+## 5. Updating the app
 
 ```
 cd amp-ark-companion && git pull
@@ -93,14 +93,14 @@ podman build -f Containerfile -t localhost/ark-companion:latest .
 systemctl --user restart ark-companion
 ```
 
-Data v `/mnt/storage/ark-companion/data` zůstávají.
+The data in `/mnt/storage/ark-companion/data` is kept.
 
-## 6. Reverzní proxy
+## 6. Reverse proxy
 
-Aplikace poslouchá na HTTP `:8090`. Pro přístup zvenku (a pro `--companion-url` šablony) přidej v proxy manageru proxy host s HTTPS na `192.168.0.103:8090`. Přihlašování je přes AMP účty, proto nikdy nevystavuj aplikaci bez HTTPS.
+The app listens on HTTP `:8090`. For access from outside (and for the template's `--companion-url`), add a proxy host with HTTPS pointing to `192.168.0.103:8090` in your proxy manager. Login uses AMP accounts, so never expose the app without HTTPS.
 
-Kontejner spouští uvicorn s `--proxy-headers --forwarded-allow-ips=*`: proxy musí posílat `X-Forwarded-Proto: https` (Nginx Proxy Manager to dělá sám) a session cookie pak dostane příznak `Secure`. Při přímém přístupu přes HTTP `:8090` cookie `Secure` nemá.
+The container runs uvicorn with `--proxy-headers --forwarded-allow-ips=*`: the proxy must send `X-Forwarded-Proto: https` (Nginx Proxy Manager does this on its own), and the session cookie then gets the `Secure` flag. With direct HTTP access on `:8090` the cookie has no `Secure` flag.
 
-## Licence dat
+## Data license
 
-`app/data/` pochází z ark.wiki.gg, CC BY-SA 4.0.
+`app/data/` comes from ark.wiki.gg, CC BY-SA 4.0.

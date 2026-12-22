@@ -1,4 +1,4 @@
-# Rootless quadlet: ~/.config/containers/systemd/ark-companion.container (uživatel lordboos na VM 103)
+# Rootless quadlet: ~/.config/containers/systemd/ark-companion.container (user lordboos on VM 103)
 [Unit]
 Description=AMP ARK Companion
 After=network-online.target
@@ -8,8 +8,8 @@ Wants=network-online.target
 Image=localhost/ark-companion:latest
 ContainerName=ark-companion
 PublishPort=8090:8090
-# Data v podadresáři data/ (vlastník UID 10001 přes `podman unshare chown`, viz README); companion.env zůstává vedle, vlastněný lordboos.
-# Bez :U (zasáhlo by rekurzivně) a bez :Z (Debian, bez SELinuxu).
+# Data in the data/ subdirectory (owned by UID 10001 via `podman unshare chown`, see README); companion.env stays next to it, owned by lordboos.
+# No :U (it would apply recursively) and no :Z (Debian, no SELinux).
 Volume=/mnt/storage/ark-companion/data:/data
 EnvironmentFile=/mnt/storage/ark-companion/companion.env
 

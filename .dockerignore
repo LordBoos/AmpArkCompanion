@@ -1,4 +1,4 @@
-# Zrcadlí .containerignore (docker čte .dockerignore, podman .containerignore); měň obě společně.
+# Mirrors .containerignore (docker reads .dockerignore, podman reads .containerignore); change both together.
 .git
 .superpowers
 .wiki-cache
