@@ -5,6 +5,7 @@ from companion.config import Settings
 from companion.fakes import FakeAmp, FakeCF, FakeUpdates, fake_gamedata
 from companion.web import create_app
 
+FULL = {"stacks": [], "crafting": [], "npc": [], "stats": {}}
 STACK = 'ConfigOverrideItemMaxQuantity=(ItemClassString="A_C",Quantity=(MaxItemQuantity=5,bIgnoreMultiplier=true))'
 INI = "ShooterGame/Saved/Config/WindowsServer/GameUserSettings.ini"
 
@@ -155,14 +156,19 @@ def test_overrides_unparsed_deletion_and_stats(logged_client, fake_amp):
 
 @pytest.mark.parametrize("patch", [
     {"stats": {"PlayerBaseStatMultipliers[0]": "-1"}}, {"stats": {"PlayerBaseStatMultipliers[0]": "nan"}},
-    {"stats": {"PlayerBaseStatMultipliers[0]": "abc"}}, {"stats": {"Neznamy[0]": "1"}},
+    {"stats": {"PlayerBaseStatMultipliers[0]": "abc"}}, {"stats": {"PlayerBaseStatMultipliers[0]": "1_0"}},
+    {"stats": {"PlayerBaseStatMultipliers[0]": "\u0661"}},
+    {"npc": [{"from_class": "A", "to_class": "B\n[Evil]"}]},
+    {"crafting": [{"item_class": "A", "resources": [{"resource_class": "R\nX", "amount": 1, "exact_type": False}]}]},
+    {"stacks": [{"item_class": "A\n[/Script/Engine.GameSession]\nMaxPlayers=999\nX", "max_quantity": 1,
+                 "ignore_multiplier": True}]}, {"stats": {"Neznamy[0]": "1"}},
     {"stacks": [{"item_class": 'A"', "max_quantity": 1, "ignore_multiplier": True}]},
     {"stacks": [{"item_class": "A", "max_quantity": "x", "ignore_multiplier": True}]},
     {"crafting": [{"item_class": "A"}]}, {"stacks": ["x"]},
 ])
 def test_overrides_put_validation(logged_client, patch):
-    r = logged_client.put("/api/instances/inst1/overrides", json=patch)
-    assert r.status_code == 400 and r.json()["detail"]
+    r = logged_client.put("/api/instances/inst1/overrides", json={**FULL, **patch})
+    assert r.status_code == 400 and "Neplatn" in r.json()["detail"]
 
 
 def test_curseforge_down_returns_502(logged_client, fake_cf):
@@ -204,5 +210,37 @@ def test_restart_endpoints(logged_client, fake_updates):
     assert logged_client.post(url).status_code == 409
 
 
-def test_index_placeholder_or_404(client):
-    assert client.get("/").status_code in (200, 404)
+def test_index_404_without_file_and_served_with_it(client, monkeypatch, tmp_path):
+    from companion import web
+    monkeypatch.setattr(web, "STATIC_DIR", tmp_path)
+    assert client.get("/").status_code == 404
+    (tmp_path / "index.html").write_text("<p>ok</p>")
+    assert client.get("/").text == "<p>ok</p>"
+
+
+def test_overrides_put_requires_all_keys(logged_client, fake_amp):
+    fake_amp.settings["inst1"]["stacks"] = STACK
+    assert logged_client.put("/api/instances/inst1/overrides", json={"stacks": []}).status_code == 400
+    assert "inst1" not in fake_amp.written
+
+
+def test_validation_errors_are_czech(logged_client):
+    r = logged_client.put("/api/instances/inst1/mods/order", json={"mod_ids": "x"})
+    assert r.status_code == 422 and r.json() == {"detail": "Neplatná data požadavku"}
+    assert logged_client.post("/api/instances/inst1/mods", json={"mod_id": 0}).status_code == 422
+
+
+def test_service_account_failure_keeps_user_session(logged_client, fake_updates):
+    from companion.amp import AmpAuthError
+    fake_updates.start_error = AmpAuthError("login")
+    r = logged_client.post("/api/instances/inst1/restart")
+    assert r.status_code == 502 and "Servisní účet" in r.json()["detail"]
+    assert logged_client.get("/api/instances").status_code == 200
+
+
+def test_restart_get_active(logged_client, fake_updates):
+    from datetime import datetime, timezone
+    from companion.updates import RestartState
+    fake_updates.state = RestartState(datetime(2026, 1, 1, tzinfo=timezone.utc), "manual")
+    r = logged_client.get("/api/instances/inst1/restart").json()
+    assert r == {"active": True, "ends_at": "2026-01-01T00:00:00+00:00", "reason": "manual"}

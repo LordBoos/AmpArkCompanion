@@ -90,6 +90,8 @@ class FakeUpdates:
         self.policies: dict[str, object] = {}
         self.restarts: dict[str, object] = {}
         self.can_start = True
+        self.start_error = None
+        self.state = None
 
     def last_status(self, iid):
         return self.statuses.get(iid)
@@ -103,6 +105,8 @@ class FakeUpdates:
         return p
 
     async def start_restart(self, iid, reason):
+        if self.start_error:
+            raise self.start_error
         if not self.can_start:
             return False
         self.restarts[iid] = reason
@@ -112,7 +116,7 @@ class FakeUpdates:
         return self.restarts.pop(iid, None) is not None
 
     def restart_state(self, iid):
-        return None
+        return self.state
 
     async def run_forever(self):
         pass

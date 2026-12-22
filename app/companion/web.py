@@ -10,15 +10,16 @@ from pathlib import Path
 from typing import Literal
 
 import httpx
+from fastapi.exceptions import RequestValidationError
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from . import api_overrides, modsettings, modstate
 from .amp import (AmpAuthError, AmpClient, AmpError, AmpInstanceUnavailable, AmpPermissionError, AmpSession)
 from .config import Settings
-from .curseforge import SORT_FIELDS, CurseForge, CurseForgeError
+from .curseforge import CurseForge, CurseForgeError
 from .gamedata import GameData
 from .updates import INTERVALS, InstancePolicy, UpdateService
 
@@ -41,7 +42,7 @@ class Login(BaseModel):
 
 
 class ModAdd(BaseModel):
-    mod_id: int
+    mod_id: int = Field(gt=0)
 
 
 class ModState(BaseModel):
@@ -73,9 +74,14 @@ def _section_name(name: str) -> str:
 
 
 def create_app(settings: Settings, amp: AmpClient, cf: CurseForge, updates: UpdateService, gamedata: GameData,
-               *, start_background: bool = True) -> FastAPI:
+               *, start_background: bool = True, closers=()) -> FastAPI:
     sessions: dict[str, AmpSession] = {}
     inst_cache: dict[str, tuple[float, set[str]]] = {}
+    locks: dict[str, asyncio.Lock] = {}
+
+    def lock(iid: str) -> asyncio.Lock:  # zamezí ztraceným aktualizacím při read-modify-write
+        return locks.setdefault(iid, asyncio.Lock())
+
     sections_file = Path(settings.data_dir) / "modsections.json"
 
     @contextlib.asynccontextmanager
@@ -85,6 +91,8 @@ def create_app(settings: Settings, amp: AmpClient, cf: CurseForge, updates: Upda
         if task:
             task.cancel()
             await asyncio.gather(task, return_exceptions=True)
+        for c in closers:
+            await c()
 
     app = FastAPI(lifespan=lifespan)
 
@@ -99,6 +107,10 @@ def create_app(settings: Settings, amp: AmpClient, cf: CurseForge, updates: Upda
         r = err(401, "Přihlášení vypršelo, přihlas se znovu")
         r.delete_cookie(COOKIE, path="/")
         return r
+
+    @app.exception_handler(RequestValidationError)
+    async def _invalid(request, exc):
+        return err(422, "Neplatná data požadavku")
 
     @app.exception_handler(AmpPermissionError)
     async def _perm(request, exc):
@@ -181,28 +193,31 @@ def create_app(settings: Settings, amp: AmpClient, cf: CurseForge, updates: Upda
     @app.post("/api/instances/{id}/mods")
     async def mods_add(body: ModAdd, si=Depends(instance)):
         s, iid = si
-        entries = modstate.add_mod(await read_entries(s, iid), body.mod_id)
-        await amp.set_settings(s, iid, modstate.write_mods(entries))
-        return {"ok": True}
+        async with lock(iid):
+            entries = modstate.add_mod(await read_entries(s, iid), body.mod_id)
+            await amp.set_settings(s, iid, modstate.write_mods(entries))
+            return {"ok": True}
 
     @app.put("/api/instances/{id}/mods/order")
     async def mods_order(body: ModOrder, si=Depends(instance)):
         s, iid = si
-        entries = await read_entries(s, iid)
-        by_id = {e.mod_id: e for e in entries}
-        if sorted(body.mod_ids) != sorted(by_id):
-            raise _bad("Pořadí musí obsahovat přesně všechny nainstalované módy")
-        await amp.set_settings(s, iid, modstate.write_mods([by_id[i] for i in body.mod_ids]))
-        return {"ok": True}
+        async with lock(iid):
+            entries = await read_entries(s, iid)
+            by_id = {e.mod_id: e for e in entries}
+            if sorted(body.mod_ids) != sorted(by_id):
+                raise _bad("Pořadí musí obsahovat přesně všechny nainstalované módy")
+            await amp.set_settings(s, iid, modstate.write_mods([by_id[i] for i in body.mod_ids]))
+            return {"ok": True}
 
     @app.put("/api/instances/{id}/mods/{mod_id}")
     async def mods_state(mod_id: int, body: ModState, si=Depends(instance)):
         s, iid = si
-        entries = await read_entries(s, iid)
-        if mod_id not in {e.mod_id for e in entries}:
-            raise HTTPException(404, "Mód není na instanci")
-        await amp.set_settings(s, iid, modstate.write_mods(modstate.set_state(entries, mod_id, body.state)))
-        return {"ok": True}
+        async with lock(iid):
+            entries = await read_entries(s, iid)
+            if mod_id not in {e.mod_id for e in entries}:
+                raise HTTPException(404, "Mód není na instanci")
+            await amp.set_settings(s, iid, modstate.write_mods(modstate.set_state(entries, mod_id, body.state)))
+            return {"ok": True}
 
     def load_sections() -> dict:
         try:
@@ -220,24 +235,25 @@ def create_app(settings: Settings, amp: AmpClient, cf: CurseForge, updates: Upda
     @app.delete("/api/instances/{id}/mods/{mod_id}")
     async def mods_delete(mod_id: int, delete_settings: bool = False, si=Depends(instance)):
         s, iid = si
-        entries = await read_entries(s, iid)
-        if mod_id not in {e.mod_id for e in entries}:
-            raise HTTPException(404, "Mód není na instanci")
-        values = modstate.write_mods(modstate.remove_mod(entries, mod_id))
-        mem = load_sections()
-        if delete_settings:
-            rec = mem.get(iid, {}).get(str(mod_id), {})
-            for key, (field, _) in INI_FILES.items():
-                names = rec.get(key) or []
-                if names:
-                    text = (await amp.get_settings(s, iid, [field])).get(field, "")
-                    for n in names:
-                        text = modsettings.delete_section(text, n)
-                    values[field] = text
-        await amp.set_settings(s, iid, values)
-        if delete_settings and mem.get(iid, {}).pop(str(mod_id), None) is not None:
-            save_sections(mem)
-        return {"ok": True}
+        async with lock(iid):
+            entries = await read_entries(s, iid)
+            if mod_id not in {e.mod_id for e in entries}:
+                raise HTTPException(404, "Mód není na instanci")
+            values = modstate.write_mods(modstate.remove_mod(entries, mod_id))
+            mem = load_sections()
+            if delete_settings:
+                rec = mem.get(iid, {}).get(str(mod_id), {})
+                for key, (field, _) in INI_FILES.items():
+                    names = rec.get(key) or []
+                    if names:
+                        text = (await amp.get_settings(s, iid, [field])).get(field, "")
+                        for n in names:
+                            text = modsettings.delete_section(text, n)
+                        values[field] = text
+            await amp.set_settings(s, iid, values)
+            if delete_settings and mem.get(iid, {}).pop(str(mod_id), None) is not None:
+                save_sections(mem)
+            return {"ok": True}
 
     # --- nastavení módů ---
     def ini_choice(file: str):
@@ -266,19 +282,20 @@ def create_app(settings: Settings, amp: AmpClient, cf: CurseForge, updates: Upda
     @app.put("/api/instances/{id}/modsettings/{mod_id}")
     async def modsettings_put(mod_id: int, body: SectionBody, file: str = "gus", si=Depends(instance)):
         s, iid = si
-        key, field, _ = ini_choice(file)
-        name = _section_name(body.section)
-        for l in body.lines:
-            if "\n" in l or "\r" in l or l.strip().startswith("["):
-                raise _bad("Řádek nesmí obsahovat zalomení ani začínat znakem [")
-        text = (await amp.get_settings(s, iid, [field])).get(field, "")
-        await amp.set_settings(s, iid, {field: modsettings.put_section(text, name, body.lines)})
-        mem = load_sections()
-        known = mem.setdefault(iid, {}).setdefault(str(mod_id), {}).setdefault(key, [])
-        if name.lower() not in {k.lower() for k in known}:
-            known.append(name)
-            save_sections(mem)
-        return {"ok": True}
+        async with lock(iid):
+            key, field, _ = ini_choice(file)
+            name = _section_name(body.section)
+            for l in body.lines:
+                if "\n" in l or "\r" in l or l.strip().startswith("["):
+                    raise _bad("Řádek nesmí obsahovat zalomení ani začínat znakem [")
+            text = (await amp.get_settings(s, iid, [field])).get(field, "")
+            await amp.set_settings(s, iid, {field: modsettings.put_section(text, name, body.lines)})
+            mem = load_sections()
+            known = mem.setdefault(iid, {}).setdefault(str(mod_id), {}).setdefault(key, [])
+            if name.lower() not in {k.lower() for k in known}:
+                known.append(name)
+                save_sections(mem)
+            return {"ok": True}
 
     # --- overrides ---
     @app.get("/api/instances/{id}/overrides")
@@ -289,14 +306,15 @@ def create_app(settings: Settings, amp: AmpClient, cf: CurseForge, updates: Upda
     @app.put("/api/instances/{id}/overrides")
     async def overrides_put(body: dict, si=Depends(instance)):
         s, iid = si
-        current = await amp.get_settings(s, iid, api_overrides.ALL_FIELDS)
-        try:
-            changes = api_overrides.plan_put(current, body)
-        except ValueError as e:
-            raise _bad(str(e)) from e
-        if changes:
-            await amp.set_settings(s, iid, changes)
-        return {"ok": True}
+        async with lock(iid):
+            current = await amp.get_settings(s, iid, api_overrides.ALL_FIELDS)
+            try:
+                changes = api_overrides.plan_put(current, body)
+            except ValueError as e:
+                raise _bad(str(e)) from e
+            if changes:
+                await amp.set_settings(s, iid, changes)
+            return {"ok": True}
 
     # --- CurseForge ---
     @app.get("/api/curseforge/search")
@@ -350,7 +368,11 @@ def create_app(settings: Settings, amp: AmpClient, cf: CurseForge, updates: Upda
 
     @app.post("/api/instances/{id}/restart")
     async def restart_post(si=Depends(instance)):
-        if not await updates.start_restart(si[1], "manual"):
+        try:
+            started = await updates.start_restart(si[1], "manual")
+        except AmpError as e:  # servisní účet, ne session uživatele: nesmí ji shodit
+            raise HTTPException(502, f"Servisní účet AMP selhal: {e}") from e
+        if not started:
             raise HTTPException(409, "Restart nelze spustit (instance neběží nebo odpočet už probíhá)")
         return {"ok": True}
 
@@ -378,7 +400,7 @@ def build_app() -> FastAPI:
     cf = CurseForge(st.curseforge_api_key, http, data / "cf-cache")
     upd = UpdateService(amp, cf, lambda: amp.login(st.amp_service_user, st.amp_service_password),
                         data / "policies.json")
-    return create_app(st, amp, cf, upd, GameData.load(DATA_DIR))
+    return create_app(st, amp, cf, upd, GameData.load(DATA_DIR), closers=[http.aclose])
 
 
 def __getattr__(name):  # `uvicorn companion.web:app` staví z env až při prvním přístupu
