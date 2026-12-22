@@ -307,7 +307,8 @@ async def test_accepted_restart_still_verified_when_amp_hangs(svc, amp, caplog):
     """Core/Restart answered Status True but AMP stayed in Restarting (dead RCON link): warn."""
     async def restart(s, iid):
         amp.restarts += 1
-        return True  # uptime never resets
+        amp.running, amp.started = False, None  # as observed: State 30 (not running), Uptime 0:00:00:00
+        return True
 
     amp.restart = restart
     with caplog.at_level("INFO"):

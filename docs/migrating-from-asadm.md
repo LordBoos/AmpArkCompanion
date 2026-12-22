@@ -2,8 +2,10 @@
 
 How to move an existing ARK: Survival Ascended server managed by ASA Dedicated Manager (ASADM, Windows)
 into an AMP instance created from the "ARK: Survival Ascended (Companion)" template on a Linux AMP host,
-without losing settings, the world, players, tribes or cluster data. Verified on AMP 2.8.0.12 with one
-real server (about 330 settings, 30 mods, a cluster); the traps below were all hit in practice.
+without losing settings, the world, players, tribes or cluster data. Done once on AMP 2.8.0.12 with a real
+server (about 330 settings, 30 mods, a cluster). Verified: every setting and the command line by a key-by-key
+diff, the copied files by hash, and one full boot (world, profiles and tribes loaded, world saved, RCON with the
+original admin password). Not verified: players joining, cluster transfers. The traps below were all hit in practice.
 
 ## 0. What you need from the old server
 
@@ -29,7 +31,8 @@ Copy everything to a staging directory and compare hashes before you work with i
    If players connect by IP and port, either reuse the old game port or change the router forwarding at cutover.
 3. Set the container memory limit (MemoryPolicy Restrict) with headroom. ASA under Wine needs noticeably more than
    on Windows: a modded map that used about 17.5 GB on Windows was OOM-killed at a 20 GiB container limit while
-   still loading the world. Plan for roughly 1.5x the Windows usage and make sure the host has it.
+   still loading the world; with a higher limit it reported 20.5 GB at "completed startup" and settled at about
+   19 GB with no players. Leave several GB above that for players and saves, and make sure the host has it.
 4. Let the installation finish (SteamCMD, about 15 GB). Do **not** start ASA yet (see trap 4).
 
 ## 2. Field mapping
@@ -106,8 +109,9 @@ there, and restore the session name.
    `noTributeDownloads`. AMP does not recognize them and appends its own key, so the ini ends up with duplicate
    keys and the game may read the old value. Normalize the seeded files to the template's spelling.
 2. **ASA rewrites some keys on shutdown**, e.g. `UseCharacterTracker` → `usecharactertracker`. Combined with
-   trap 1 the template key was appended again on every start; the template now uses ASA's spelling. An ini
-   written before that fix may still hold a stale `UseCharacterTracker` line; remove it.
+   trap 1 the template key was appended again on every start; the template now uses ASA's spelling (verified:
+   no new line after a full start/stop cycle). An ini written before that fix keeps the extra
+   `usecharactertracker` lines; with the instance stopped, remove all but one.
 3. **Quoted targets** double the quotes if you copy quoted values (section 2).
 4. **A "short" test start saves a fresh world.** `Core/Start` through the ADS proxy blocks about 30 s, and ASA
    gets far enough in about 90 s to create and save a new `<Map>.ark` and mod SaveGames; the stop then saves
@@ -117,13 +121,13 @@ there, and restore the session name.
 6. **Memory under Wine** is well above the Windows figure (section 1). The container limit kills the whole
    server (`CONSTRAINT_MEMCG` in the kernel log), so do the first boot with a watchdog on the host's free memory.
 7. **Non-ASCII chat.** AMP sends RCON commands as ASCII (anything else becomes `?`) and ASA garbles raw UTF-8,
-   so diacritics in `ServerChat` or the MOTD sent over RCON do not survive. The companion app folds its restart
-   warnings to ASCII.
+   so diacritics in `ServerChat` do not survive (verified; other text sent over RCON most likely behaves the
+   same). The companion app folds its restart warnings to ASCII.
 8. **Restart and stop can hang.** If AMP's RCON connection is silently dead, `Core/Restart` / `Core/Stop` send
    `DoExit` nowhere: AMP logs `RCON is not connected` and stays in Restarting / Stopping, and earlier
-   `ServerChat` warnings were never delivered either. In the failing runs AMP had not reconnected RCON since the
-   start; in the working runs it had logged `Source RCON failed to login` and reconnected (cause not confirmed,
-   AMP's RCON plugin is closed source). Recover with `Core/Kill` (no world save) or by sending `DoExit` over your own RCON client (saves).
+   `ServerChat` warnings were never delivered either. It happened in about half of the runs, on both a small and
+   the migrated server, with no reliable predictor found (cause not confirmed, AMP's RCON plugin is closed
+   source). Recover with `Core/Kill` (no world save) or by sending `DoExit` over your own RCON client (saves).
    The companion app verifies every restart by the uptime reset and logs a warning when it does not happen.
 9. **The companion's service account** sees only instances its role covers: add `Instances.<id>.Manage` and the
    per-instance nodes (README, section 2) for the new instance, otherwise update checks and automatic restarts skip it.
