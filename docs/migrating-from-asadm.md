@@ -59,7 +59,7 @@ them back with `Core/GetSettingsSpec` (`CurrentValue`).
 | passive mods | `passivemods`, `passivemodslist` |
 | `-NoBattlEye` | `BattlEye` |
 | `-ForceRespawnDinos`, `-ForceAllowCaveFlyers`, `-ServerPlatform=...`, `-WinLiveMaxPlayers=...` | the field of the same name |
-| `-clusterid=...` / `-ClusterDirOverride=...` | `EnableCluster=True`, `clusterID`, `ClusterDirOverride=Z:\AMP\cluster` |
+| `-clusterid=...` / `-ClusterDirOverride=...` | `EnableCluster=True`, `clusterID`, `ClusterDirOverride=Z:\AMP\ark-sa\2430930\ShooterGame\Saved\Cluster` (inside the backup origin, section 7) |
 | `-NoGameAnalytics` (absent) | `NoGameAnalytics=False` (the template default differs) |
 | `ConfigOverrideItemMaxQuantity` lines | `stacks` (companion app, one line per item) |
 | `ConfigOverrideItemCraftingCosts` lines | `crafting` |
@@ -94,15 +94,16 @@ Copy into the instance (as the AMP user; directories 755, files 644):
 
 - `SavedArks/<Map>/` → `<instance>/ark-sa/2430930/ShooterGame/Saved/SavedArks/<Map>/`
 - `SaveGames/` → `<instance>/ark-sa/2430930/ShooterGame/Saved/SaveGames/`
-- the cluster's `clusters/` → `<instance>/cluster/clusters/` (inside the container this is `Z:\AMP\cluster`:
-  the container mounts the instance at `/AMP` and Wine maps `Z:` to `/`)
+- the cluster's `clusters/` → `<instance>/ark-sa/2430930/ShooterGame/Saved/Cluster/clusters/` (inside the container
+  this is `Z:\AMP\ark-sa\2430930\ShooterGame\Saved\Cluster`: the container mounts the instance at `/AMP` and Wine
+  maps `Z:` to `/`). A cluster directory at the instance root (`<instance>/cluster`) works too, but is not backed up.
 
 If anything already exists there (trap 4), move it away first. Compare hashes after the copy.
 
 ### A second server in the same cluster
 
-Each AMP container sees only its own instance directory, so `Z:\AMP\cluster` of two instances are two different,
-unconnected cluster directories. Keep the cluster data in one instance and mount it into the other:
+Each AMP container sees only its own instance directory, so the same `ClusterDirOverride` in two instances points at
+two different, unconnected cluster directories. Keep the cluster data in one instance and mount it into the other:
 
 1. Put the cluster directory of the first instance under the game directory, e.g.
    `<instance1>/ark-sa/2430930/ShooterGame/Saved/Cluster` (`ClusterDirOverride=Z:\AMP\ark-sa\2430930\ShooterGame\Saved\Cluster`).
@@ -113,7 +114,9 @@ unconnected cluster directories. Keep the cluster data in one instance and mount
    container (`podman exec AMP_<name> ls ...`) that the files are there. Podman creates the mount point directories
    owned by a sub-UID; give them back to the AMP user (`chown amp:amp`) before the installation writes there.
 3. The second instance's AMP backup does not descend into the mounted directory, so the cluster is backed up once,
-   with the instance that owns it, and restoring the second instance never overwrites it.
+   with the instance that owns it. Not tested: whether restoring the second instance with `DeleteExistingData`
+   touches the mounted directory (the mount is read-write), so stop and check before such a restore.
+   The second instance also cannot start while the first instance's cluster directory is missing or moved.
 
 Copy cluster files from the old server only if they are newer than what is already there.
 
@@ -180,7 +183,9 @@ the game files, and the Wine prefix, SteamCMD and the AMP files are outside the 
 `ShooterGame/Saved` (world, profiles, tribes, SaveGames, ini files, logs, a cluster directory placed there) and the
 downloaded mods (`ShooterGame/Binaries/Win64/ShooterGame/Mods`). For a 140 MB world that was 3.4–3.6 GB
 uncompressed and about 0.6 GB as zip; about 90 % of it are ASA's own timestamped world copies
-(`<Map>_<date>.ark`, `*.arkrbf`). No extra exclusions are needed. Not in the backup: the AMP settings of the
+(`<Map>_<date>.ark`, `*.arkrbf`). ASA keeps a fixed number of them (20 `.ark` and 4 `.arkrbf` in both migrated
+instances after several boots), so the size stays about the same; at that size no extra exclusions are needed.
+Excluding the copies would cut the backup to a fraction but loses them as rollback points. Not in the backup: the AMP settings of the
 instance (`GenericModule.kvp` with all field values, the kvp files of the plugins) and anything else at the
 instance root, such as `companion/` or a cluster directory left at `/AMP/cluster`.
 
