@@ -1,6 +1,8 @@
 """Async klient AMP API (ADS, edice Advanced 2.8). Tvary odpovědí viz docs/amp-api-notes.md."""
+import base64
+import json
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
 import httpx
@@ -33,6 +35,8 @@ class AmpInstanceUnavailable(AmpError):
 class AmpSession:
     session_id: str
     username: str
+    # session instancí (InstanceID -> SESSIONID): ADS session instance přes proxy nepřijímají
+    instances: dict[str, str] = field(default_factory=dict, compare=False, repr=False)
 
 
 @dataclass(frozen=True)
@@ -106,6 +110,34 @@ class AmpClient:
     def _inst(self, iid: str, api: str) -> str:
         return f"ADSModule/Servers/{iid}/API/{api}"
 
+    async def _instance_login(self, s: AmpSession, iid: str) -> str:
+        """Session instance jako v ADS UI: ADSModule/ManageInstance dá token, s ním Core/Login přes proxy."""
+        d = await self._call("ADSModule/ManageInstance", {"InstanceId": iid}, s)
+        if not isinstance(d, dict) or not d.get("Status") or not isinstance(d.get("Result"), str):
+            reason = str(d.get("Reason") if isinstance(d, dict) else d)
+            if "not running" in reason:
+                raise AmpInstanceUnavailable(reason)
+            if "permission" in reason:
+                raise AmpPermissionError(reason)
+            raise AmpError(f"ManageInstance: {reason}")
+        r = await self._call(self._inst(iid, "Core/Login"),
+                             {"username": s.username, "password": "", "token": d["Result"], "rememberMe": False}, s)
+        if not isinstance(r, dict) or not r.get("success") or not r.get("sessionID"):
+            raise AmpPermissionError(f"Přihlášení do instance {iid} selhalo")
+        return r["sessionID"]
+
+    async def _icall(self, s: AmpSession, iid: str, api: str, body: dict | None = None):
+        """Volání instance se session instance; neplatnou (restart procesu instance) obnoví nejvýše jednou."""
+        for retry in (False, True):
+            if iid not in s.instances:
+                s.instances[iid] = await self._instance_login(s, iid)
+            try:
+                return await self._call(self._inst(iid, api), body, AmpSession(s.instances[iid], s.username))
+            except AmpAuthError:
+                s.instances.pop(iid, None)
+                if retry:
+                    raise
+
     async def login(self, username: str, password: str) -> AmpSession:
         d = await self._call("Core/Login", {"username": username, "password": password, "token": "", "rememberMe": False})
         if not d or not d.get("success") or not d.get("sessionID"):
@@ -130,7 +162,7 @@ class AmpClient:
     async def _resolve_nodes(self, s: AmpSession, iid: str, fields: list[str]) -> dict[str, dict]:
         """FieldName -> položka spec (bez pole = chybí). Shoda podle poslední části Node (bez ohledu na velikost
         písmen), při více shodách vyhrává uzel pod Generic/Meta prefixem, jinak AmpError."""
-        spec = await self._call(self._inst(iid, "Core/GetSettingsSpec"), {}, s)
+        spec = await self._icall(s, iid, "Core/GetSettingsSpec")
         items = [it for v in (spec or {}).values() for it in v]
         out = {}
         for f in fields:
@@ -152,30 +184,35 @@ class AmpClient:
         missing = [f for f in values if f not in m]
         if missing:
             raise AmpError(f"Instance nemá nastavení: {', '.join(missing)}")
-        data = {m[f]["Node"]: v for f, v in values.items()}
-        if await self._call(self._inst(iid, "Core/SetConfigs"), {"data": data}, s) is False:
+        # list pole (ValType List<string>) AMP přijme jen jako JSON pole, řetězec s \n odmítne
+        data = {m[f]["Node"]: json.dumps(v.splitlines()) if str(m[f].get("ValType", "")).startswith("List") else v
+                for f, v in values.items()}
+        if await self._icall(s, iid, "Core/SetConfigs", {"data": data}) is False:
             raise AmpError("SetConfigs selhalo")
 
     async def read_file(self, s: AmpSession, iid: str, rel_path: str) -> str | None:
-        out, off = "", 0
+        out, off = b"", 0
         while True:
-            d = await self._call(self._inst(iid, "FileManagerPlugin/ReadFileChunk"),
-                                 {"Filename": rel_path, "Offset": off, "ChunkSize": FILE_CHUNK}, s)
+            d = await self._icall(s, iid, "FileManagerPlugin/ReadFileChunk",
+                                  {"Filename": rel_path, "Offset": off, "ChunkSize": FILE_CHUNK})
             if not isinstance(d, dict) or d.get("Status") is False:
                 if off == 0:
                     return None
                 raise AmpError(f"Čtení souboru {rel_path} selhalo")
-            chunk = d.get("Result") or ""
+            try:  # Result je base64 surových bajtů, Offset/ChunkSize v bajtech
+                chunk = base64.b64decode(d.get("Result") or "", validate=True)
+            except ValueError as e:
+                raise AmpError(f"Čtení souboru {rel_path}: odpověď není base64") from e
             out += chunk
-            if len(chunk.encode()) < FILE_CHUNK:
-                return out
-            off += len(chunk.encode())
+            if len(chunk) < FILE_CHUNK:
+                return out.decode("utf-8-sig", errors="replace")
+            off += len(chunk)
 
     async def has_permission(self, s: AmpSession, iid: str, node: str) -> bool | None:
         """Má session na instanci oprávnění node? None = AMP odpověď nedal (volající rozhodne).
         Wildcardy a záporná oprávnění vyhodnocuje AMP sám (Core/CurrentSessionHasPermission)."""
         try:
-            d = await self._call(self._inst(iid, "Core/CurrentSessionHasPermission"), {"PermissionNode": node}, s)
+            d = await self._icall(s, iid, "Core/CurrentSessionHasPermission", {"PermissionNode": node})
         except AmpAuthError:
             raise  # vypršelá session: 401, ne "povoleno s varováním"
         except AmpPermissionError:
@@ -189,16 +226,16 @@ class AmpClient:
         return None
 
     async def send_console(self, s: AmpSession, iid: str, command: str) -> None:
-        await self._call(self._inst(iid, "Core/SendConsoleMessage"), {"message": command}, s)
+        await self._icall(s, iid, "Core/SendConsoleMessage", {"message": command})
 
     async def restart(self, s: AmpSession, iid: str) -> None:
-        d = await self._call(self._inst(iid, "Core/Restart"), {}, s)
+        d = await self._icall(s, iid, "Core/Restart")
         if isinstance(d, dict) and d.get("Status") is False:
             raise AmpError(f"Restart selhal: {d.get('Reason') or d}")
 
     async def get_status(self, s: AmpSession, iid: str) -> InstanceStatus:
         try:
-            d = await self._call(self._inst(iid, "Core/GetStatus"), {}, s)
+            d = await self._icall(s, iid, "Core/GetStatus")
         except AmpInstanceUnavailable:
             return InstanceStatus(False, None)
         if not isinstance(d, dict):

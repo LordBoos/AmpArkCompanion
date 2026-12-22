@@ -1,3 +1,4 @@
+import base64
 import json
 from datetime import datetime, timedelta, timezone
 
@@ -41,6 +42,9 @@ def mock():
     with respx.mock(base_url=BASE, assert_all_called=False) as m:
         m.post("/API/Core/Login").respond(json={"result": 10, "success": True, "sessionID": "sid-1", "userInfo": {}})
         m.post("/API/ADSModule/GetInstances").respond(json=INSTANCES)
+        m.post("/API/ADSModule/ManageInstance", name="manage").respond(json={"Status": True, "Result": "tok-1"})
+        m.post(url__regex=r"/API/ADSModule/Servers/[^/]+/API/Core/Login$", name="ilogin").respond(
+            json={"result": 10, "success": True, "sessionID": "isid-1"})
         yield m
 
 
@@ -51,6 +55,10 @@ def session():
 
 def body(call):
     return json.loads(call.request.content)
+
+
+def b64(text):
+    return base64.b64encode(text.encode()).decode()
 
 
 async def test_login_and_list_filters_template(amp, mock):
@@ -82,7 +90,7 @@ async def test_set_settings_sends_node_names(amp, mock, session):
     mock.post("/API/ADSModule/Servers/a1/API/Core/GetSettingsSpec").respond(json=SPEC)
     r = mock.post("/API/ADSModule/Servers/a1/API/Core/SetConfigs").respond(json=True)
     await amp.set_settings(session, "a1", {"modslist": "1,2,3"})
-    assert body(r.calls.last) == {"data": {"Meta.GenericModule.modslist": "1,2,3"}, "SESSIONID": "sid-1"}
+    assert body(r.calls.last) == {"data": {"Meta.GenericModule.modslist": "1,2,3"}, "SESSIONID": "isid-1"}
 
 
 async def test_set_unknown_field_raises(amp, mock, session):
@@ -162,18 +170,18 @@ async def test_ambiguous_suffix_raises(amp, mock, session):
 async def test_read_file_multi_chunk_and_exact_boundary(amp, mock, session, monkeypatch):
     monkeypatch.setattr(amp_mod, "FILE_CHUNK", 4)
     r = mock.post("/API/ADSModule/Servers/a1/API/FileManagerPlugin/ReadFileChunk")
-    r.side_effect = [httpx.Response(200, json={"Status": True, "Result": x}) for x in ("abcd", "efgh", "ij")]
+    r.side_effect = [httpx.Response(200, json={"Status": True, "Result": b64(x)}) for x in ("abcd", "efgh", "ij")]
     assert await amp.read_file(session, "a1", "f") == "abcdefghij"
     assert [body(c)["Offset"] for c in r.calls] == [0, 4, 8]
     n = len(r.calls)
-    r.side_effect = [httpx.Response(200, json={"Status": True, "Result": x}) for x in ("abcd", "")]
+    r.side_effect = [httpx.Response(200, json={"Status": True, "Result": b64(x)}) for x in ("abcd", "")]
     assert await amp.read_file(session, "a1", "f") == "abcd"
     assert [body(c)["Offset"] for c in list(r.calls)[n:]] == [0, 4]
 
 
 async def test_read_file(amp, mock, session):
-    r = mock.post("/API/ADSModule/Servers/a1/API/FileManagerPlugin/ReadFileChunk").respond(json={"Status": True, "Result": "[x]\nA=1\n"})
-    assert await amp.read_file(session, "a1", "ShooterGame/Saved/Config/WindowsServer/Game.ini") == "[x]\nA=1\n"
+    r = mock.post("/API/ADSModule/Servers/a1/API/FileManagerPlugin/ReadFileChunk").respond(json={"Status": True, "Result": b64("[x]\nA=ěš\n")})
+    assert await amp.read_file(session, "a1", "ShooterGame/Saved/Config/WindowsServer/Game.ini") == "[x]\nA=ěš\n"
     assert body(r.calls.last)["Filename"].endswith("Game.ini") and body(r.calls.last)["Offset"] == 0
 
 
@@ -249,3 +257,40 @@ async def test_has_permission_expired_session_raises(amp, mock, session):
     mock.post(PERM).respond(json=EXPIRED)
     with pytest.raises(AmpAuthError):
         await amp.has_permission(session, "a1", "x")
+
+
+async def test_instance_session_via_manage_instance(amp, mock, session):
+    st = mock.post("/API/ADSModule/Servers/a1/API/Core/GetStatus").respond(json={"State": 0, "Uptime": "0:00:00:00"})
+    await amp.get_status(session, "a1")
+    await amp.get_status(session, "a1")
+    assert body(mock["manage"].calls.last) == {"InstanceId": "a1", "SESSIONID": "sid-1"}
+    assert body(mock["ilogin"].calls.last) == {"username": "svc", "password": "", "token": "tok-1", "rememberMe": False,
+                                               "SESSIONID": "sid-1"}
+    assert mock["manage"].call_count == 1 and body(st.calls.last)["SESSIONID"] == "isid-1"
+
+
+async def test_instance_session_renewed_once_after_instance_restart(amp, mock, session):
+    st = mock.post("/API/ADSModule/Servers/a1/API/Core/GetStatus")
+    st.side_effect = [httpx.Response(200, json=EXPIRED), httpx.Response(200, json={"State": 0, "Uptime": "0:00:00:00"})]
+    assert not (await amp.get_status(session, "a1")).running
+    assert mock["manage"].call_count == 2
+
+
+@pytest.mark.parametrize("reason,exc", [("The specified instance is not running", AmpInstanceUnavailable),
+                                        ("You do not have permission to manage this instance", AmpPermissionError)])
+async def test_manage_instance_failure(amp, mock, session, reason, exc):
+    mock.post("/API/ADSModule/ManageInstance").respond(json={"Status": False, "Result": None, "Reason": reason})
+    with pytest.raises(exc):
+        await amp.read_file(session, "a1", "x")
+    if exc is AmpInstanceUnavailable:  # zastavená instance = neběží, ne chyba
+        assert not (await amp.get_status(session, "a1")).running
+
+
+async def test_list_field_written_as_json_array(amp, mock, session):
+    spec = {"A": [{"Node": "Meta.GenericModule.stacks", "CurrentValue": [], "ValType": "List<string>"}]}
+    mock.post("/API/ADSModule/Servers/a1/API/Core/GetSettingsSpec").respond(json=spec)
+    r = mock.post("/API/ADSModule/Servers/a1/API/Core/SetConfigs").respond(json=True)
+    await amp.set_settings(session, "a1", {"stacks": "a=1\n\nb=2\n"})
+    assert body(r.calls.last)["data"] == {"Meta.GenericModule.stacks": '["a=1", "", "b=2"]'}
+    await amp.set_settings(session, "a1", {"stacks": ""})
+    assert body(r.calls.last)["data"] == {"Meta.GenericModule.stacks": "[]"}
