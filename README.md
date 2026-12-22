@@ -38,18 +38,20 @@ Poznámky ke chování šablony:
 
 | Potřeba | Volání | Oprávnění |
 | --- | --- | --- |
-| Výpis instancí | `ADSModule/GetInstances` | ADS: zobrazení instancí (název uzlu NEOVĚŘENO) |
-| Přístup k instancím přes ADS | `ADSModule/Servers/<id>/API/...` | Instance Management / přístup k instanci (NEOVĚŘENO) |
-| Čtení a zápis nastavení | `Core/GetSettingsSpec`, `Core/SetConfigs` | nastavení aplikace, čtení i zápis (NEOVĚŘENO) |
-| Konzole (varování do chatu) | `Core/SendConsoleMessage` | `Core.AppManagement.SendConsoleInput` |
-| Restart | `Core/Restart` | `Core.AppManagement.RestartApplication` |
-| Kontrola práva na restart | `Core/CurrentSessionHasPermission` | bez zvláštního oprávnění (NEOVĚŘENO) |
-| Stav a uptime | `Core/GetStatus` | stav aplikace (NEOVĚŘENO) |
-| Čtení souborů | `FileManagerPlugin/ReadFileChunk` | správce souborů, čtení (NEOVĚŘENO) |
+| Výpis instancí | `ADSModule/GetInstances` | `Instances.<InstanceId>.Manage` (verified: without it the instance is not listed) |
+| Přístup k instancím přes ADS | `ADSModule/ManageInstance`, `ADSModule/Servers/<id>/API/...` | `Instances.<InstanceId>.Manage` (verified) |
+| Čtení a zápis nastavení | `Core/GetSettingsSpec`, `Core/SetConfigs` | `<InstanceId>.Settings.Meta.GenericModule.<FieldName>` for each field the app uses: `modslist`, `passivemodslist`, `disabledmodslist`, `mods`, `passivemods`, `modsettingsgus`, `modsettingsgame`, `stacks`, `crafting`, `npc` and the 72 stat fields (`PlayerBaseStatMultipliers[0..11]`, `PerLevelStatsMultiplier_*[0..11]`) (verified) |
+| Konzole (varování do chatu) | `Core/SendConsoleMessage` | `<InstanceId>.Core.AppManagement.SendConsoleInput` |
+| Restart | `Core/Restart` | `<InstanceId>.Core.AppManagement.RestartApplication` |
+| Kontrola práva na restart | `Core/CurrentSessionHasPermission` | none (verified) |
+| Stav a uptime | `Core/GetStatus` | none (verified) |
+| Čtení souborů | `FileManagerPlugin/ReadFileChunk` | `<InstanceId>.FileManager.FileManager.DownloadFiles` (verified) |
 
 Restart, jeho zrušení a změnu nastavení aktualizací provádí servisní uživatel, aplikace ale předem ověří, že přihlášený uživatel má na instanci `Core.AppManagement.RestartApplication` (jinak 403). Když AMP odpověď nedá, akce se povolí a zapíše se varování do logu.
 
-Role musí mít přístup ke všem ARK instancím z této šablony. Chybějící oprávnění aplikace hlásí jako chybu oprávnění (bez opakování). Neověřené uzly se potvrdí na testovací instanci.
+Role musí mít přístup ke všem ARK instancím z této šablony. Chybějící oprávnění aplikace hlásí jako chybu oprávnění (bez opakování).
+
+Verified on AMP 2.8.0.12: instance permissions are stored in the ADS role prefixed with the instance ID (`<InstanceId>.<node>`), so every new ARK instance needs its own set of nodes. A wildcard such as `<InstanceId>.Settings.Meta.GenericModule.*` should work as well (not tested), but it covers every ARK setting, passwords included.
 
 ## 3. Klíč CurseForge
 
