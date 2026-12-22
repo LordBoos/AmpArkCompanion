@@ -21,7 +21,7 @@ from pathlib import Path
 import httpx
 
 API = "https://ark.wiki.gg/api.php"
-UA = "amp-ark-companion/0.1 (+https://github.com/LordBoos/amp-ark-companion)"
+UA = "AmpArkCompanion/0.1 (+https://github.com/LordBoos/AmpArkCompanion)"
 SOURCE = "ark.wiki.gg (CC BY-SA 4.0)"
 PAGE = 500
 ROOT = Path(__file__).resolve().parent.parent

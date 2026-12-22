@@ -71,7 +71,7 @@
         "UpdateStageName": "Companion Prestart Download",
         "UpdateSourcePlatform": "All",
         "UpdateSource": "FetchURL",
-        "UpdateSourceData": "https://raw.githubusercontent.com/LordBoos/amp-ark-companion/main/template/companion-prestart.sh",
+        "UpdateSourceData": "https://raw.githubusercontent.com/LordBoos/AmpArkCompanion/main/template/companion-prestart.sh",
         "UpdateSourceArgs": "companion-prestart.sh",
         "UpdateSourceTarget": "{{$FullInstanceDir}}",
         "OverwriteExistingFiles": true,

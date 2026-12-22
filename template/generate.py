@@ -41,7 +41,7 @@ def _patch_kvp(text: str, companion_url: str) -> str:
         elif key == "Meta.Author":
             val += ", LordBoos"
         elif key == "Meta.URL":
-            val = "https://github.com/LordBoos/amp-ark-companion"
+            val = "https://github.com/LordBoos/AmpArkCompanion"
         elif key == "Meta.Description":
             val += " – s mod browserem a overrides (AMP ARK Companion)"
         elif key == "App.LinuxCommandLineArgs":

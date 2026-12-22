@@ -9,7 +9,7 @@ The lists may contain items that exist only in ARK: Survival Evolved (ASE) and n
 
 ## 1. Template in AMP (ADS)
 
-1. In ADS open Configuration – Instance Deployment and add `LordBoos/amp-ark-companion:main` to the template repository list.
+1. In ADS open Configuration – Instance Deployment and add `LordBoos/AmpArkCompanion:main` to the template repository list.
 2. Click "Fetch latest".
 3. Create an instance from the "ARK: Survival Ascended (Companion)" template (Instances – New Instance), set the ports and let the installation finish (SteamCMD, tens of GB).
 
@@ -62,7 +62,7 @@ Create the key at https://console.curseforge.com (API keys). The app only calls 
 On the host (VM 103) as user `lordboos`:
 
 ```
-git clone https://github.com/LordBoos/amp-ark-companion && cd amp-ark-companion
+git clone https://github.com/LordBoos/AmpArkCompanion && cd AmpArkCompanion
 podman build -f Containerfile -t localhost/ark-companion:latest .
 
 mkdir -p /mnt/storage/ark-companion/data
@@ -88,7 +88,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://192.168.0.103:8090/   # 200
 ## 5. Updating the app
 
 ```
-cd amp-ark-companion && git pull
+cd AmpArkCompanion && git pull
 podman build -f Containerfile -t localhost/ark-companion:latest .
 systemctl --user restart ark-companion
 ```
