@@ -1,0 +1,103 @@
+"""Převod mezi poli AMP šablony a JSON tvarem overrides (bez I/O)."""
+import math
+from dataclasses import asdict
+
+from .overrides import (STAT_FIELD_PREFIXES, STAT_NAMES, CraftingOverride, CraftingResource, NpcReplacement,
+                        StackOverride, format_line, parse_line, stat_field_name)
+
+LIST_FIELDS = {"stacks": StackOverride, "crafting": CraftingOverride, "npc": NpcReplacement}
+STAT_FIELDS = [stat_field_name(p, i) for p in STAT_FIELD_PREFIXES for i in range(len(STAT_NAMES))]
+ALL_FIELDS = [*LIST_FIELDS, *STAT_FIELDS]
+
+
+def _lines(text: str) -> list[str]:
+    return [l.strip() for l in (text or "").replace("\r", "").split("\n") if l.strip()]
+
+
+def to_body(settings: dict[str, str]) -> dict:
+    body: dict = {"stacks": [], "crafting": [], "npc": [], "unparsed": []}
+    for name, cls in LIST_FIELDS.items():
+        for line in _lines(settings.get(name, "")):
+            o = parse_line(line)
+            if isinstance(o, cls):
+                body[name].append(asdict(o))
+            else:  # nerozpoznané, nebo patří do jiného pole
+                body["unparsed"].append(line)
+    body["stats"] = {f: settings[f].strip() for f in STAT_FIELDS if settings.get(f, "").strip()}
+    return body
+
+
+def _build(name: str, n: int, item):
+    label = f"{name}, položka {n}"
+    try:
+        if not isinstance(item, dict):
+            raise TypeError("není objekt")
+        if name == "crafting":
+            res = item.get("resources")
+            if not isinstance(res, list):
+                raise TypeError("chybí resources")
+            o = CraftingOverride(item["item_class"], [CraftingResource(**r) for r in res])
+        else:
+            o = LIST_FIELDS[name](**item)
+        _typecheck(o)
+        line = format_line(o)
+    except (TypeError, KeyError, ValueError) as e:
+        raise ValueError(f"Neplatná položka ({label}): {e}") from e
+    if type(parse_line(line)) is not type(o):  # např. uvozovka uvnitř názvu třídy
+        raise ValueError(f"Neplatná položka ({label}): hodnotu nelze zapsat do Game.ini")
+    return line
+
+
+def _typecheck(o) -> None:
+    def num(v):
+        return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+    if isinstance(o, StackOverride):
+        ok = (isinstance(o.item_class, str) and o.item_class and isinstance(o.max_quantity, int)
+              and not isinstance(o.max_quantity, bool) and o.max_quantity >= 0 and isinstance(o.ignore_multiplier, bool))
+    elif isinstance(o, CraftingOverride):
+        ok = (isinstance(o.item_class, str) and o.item_class and all(
+            isinstance(r.resource_class, str) and r.resource_class and num(r.amount) and r.amount >= 0
+            and isinstance(r.exact_type, bool) for r in o.resources))
+    else:
+        ok = isinstance(o.from_class, str) and o.from_class and isinstance(o.to_class, str)
+    if not ok:
+        raise TypeError("neplatné hodnoty")
+
+
+def _stat(field: str, v) -> str:
+    if v is None or (isinstance(v, str) and not v.strip()):
+        return ""
+    try:
+        if isinstance(v, bool):
+            raise ValueError
+        f = float(v)
+    except (TypeError, ValueError):
+        raise ValueError(f"Neplatná hodnota statistiky {field}") from None
+    if not math.isfinite(f) or f < 0:
+        raise ValueError(f"Neplatná hodnota statistiky {field}")
+    return str(v).strip()
+
+
+def plan_put(current: dict[str, str], body: dict) -> dict[str, str]:
+    """Pole AMP, která se mají zapsat (jen změněná). ValueError = chybná vstupní data."""
+    if not isinstance(body, dict):
+        raise ValueError("Neplatné tělo požadavku")
+    keep = set(body.get("unparsed") or [])
+    out: dict[str, str] = {}
+    for name, cls in LIST_FIELDS.items():
+        items = body.get(name) or []
+        if not isinstance(items, list):
+            raise ValueError(f"Neplatné pole {name}")
+        lines = [_build(name, n, it) for n, it in enumerate(items, 1)]
+        old = _lines(current.get(name, ""))
+        lines += [l for l in old if not isinstance(parse_line(l), cls) and l in keep]
+        if lines != old:
+            out[name] = "\n".join(lines)
+    stats = body.get("stats") or {}
+    if not isinstance(stats, dict) or set(stats) - set(STAT_FIELDS):
+        raise ValueError("Neplatná pole statistik")
+    for f in STAT_FIELDS:
+        new = _stat(f, stats.get(f))
+        if new != current.get(f, "").strip():
+            out[f] = new
+    return out
