@@ -1,0 +1,177 @@
+import json
+from datetime import datetime, timedelta, timezone
+
+import pytest
+
+from companion.amp import AmpAuthError, Instance, InstanceStatus
+from companion.curseforge import CurseForgeError, Mod
+from companion.updates import InstancePolicy, UpdateService, compute_status
+
+UTC = timezone.utc
+T0 = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
+
+
+def mod(i=1, latest=None):
+    return Mod(id=i, name="m", summary="", authors=[], logo_url=None, screenshots=[], download_count=0,
+               date_modified=T0, categories=[], website_url="", latest_file_date=latest)
+
+
+class FakeAmp:
+    def __init__(self):
+        self.running, self.started = True, T0
+        self.console, self.restarts, self.expire = [], 0, 0
+        self.settings = {"modslist": "1,2", "passivemodslist": "3", "disabledmodslist": "4"}
+        self.sessions = []
+
+    def _chk(self, s):
+        self.sessions.append(s)
+        if self.expire:
+            self.expire -= 1
+            raise AmpAuthError("expired")
+
+    async def list_ark_instances(self, s):
+        return [Instance("inst1", "A", True), Instance("inst2", "B", True)]
+
+    async def get_settings(self, s, iid, fields):
+        self._chk(s)
+        return self.settings
+
+    async def get_status(self, s, iid):
+        self._chk(s)
+        return InstanceStatus(self.running, self.started)
+
+    async def send_console(self, s, iid, cmd):
+        self.console.append(cmd)
+
+    async def restart(self, s, iid):
+        self.restarts += 1
+
+
+class FakeCF:
+    def __init__(self):
+        self.fail, self.asked = False, []
+
+    async def get_mods(self, ids):
+        self.asked.append(list(ids))
+        if self.fail:
+            raise CurseForgeError("x")
+        return {i: mod(i, T0 + timedelta(hours=1)) for i in ids}
+
+
+@pytest.fixture
+def amp():
+    return FakeAmp()
+
+
+@pytest.fixture
+def cf():
+    return FakeCF()
+
+
+@pytest.fixture
+def svc(amp, cf, tmp_path):
+    n = {"n": 0}
+    sleeps = []
+
+    async def factory():
+        n["n"] += 1
+        return f"s{n['n']}"
+
+    async def sleep(sec):
+        sleeps.append(sec)
+
+    s = UpdateService(amp, cf, factory, tmp_path / "policies.json", clock=lambda: T0, sleep=sleep)
+    s.sleeps, s.logins = sleeps, n
+    return s
+
+
+def test_compute_status():
+    mods = {1: mod(latest=T0 + timedelta(hours=1)), 2: mod(latest=T0 - timedelta(hours=1)), 3: mod(latest=None)}
+    assert compute_status([1, 2, 3, 4], mods, T0) == {1: "pending_restart", 2: "current", 3: "unknown", 4: "unknown"}
+    assert compute_status([1], mods, None) == {1: "unknown"}
+    assert compute_status([1], mods, T0.replace(tzinfo=None)) == {1: "pending_restart"}  # naivní = UTC
+
+
+async def test_check_skips_disabled(svc, cf):
+    assert await svc.check("inst1") == {1: "pending_restart", 2: "pending_restart", 3: "pending_restart"}
+    assert cf.asked == [[1, 2, 3]]
+    assert svc.last_status("inst1") and svc.last_checked("inst1") == T0
+
+
+async def test_unknown_never_triggers_restart(svc, amp, cf):
+    cf.fail = True
+    svc.set_policy("inst1", InstancePolicy(auto_restart=True))
+    await svc.tick_once()
+    assert svc.last_status("inst1") == {1: "unknown", 2: "unknown", 3: "unknown"}
+    assert amp.restarts == 0 and svc.restart_state("inst1") is None
+
+
+async def test_tick_auto_restart_only_when_enabled(svc, amp):
+    svc.set_policy("inst1", InstancePolicy(auto_restart=True))
+    await svc.tick_once()
+    await svc.wait_idle("inst1")
+    await svc.wait_idle("inst2")
+    assert amp.restarts == 1  # inst2 má auto_restart vypnutý
+
+
+async def test_auto_restart_warns_then_restarts(svc, amp):
+    assert await svc.start_restart("inst1", "auto")
+    assert svc.restart_state("inst1").reason == "auto"
+    await svc.wait_idle("inst1")
+    assert amp.console == [f"ServerChat Restart serveru za {m} min kvůli aktualizaci módů." for m in (15, 10, 5, 1)]
+    assert amp.restarts == 1
+    assert svc.sleeps == [300, 300, 240, 60]
+    assert svc.restart_state("inst1") is None
+
+
+async def test_stop_during_countdown_prevents_restart(svc, amp):
+    await svc.start_restart("inst1", "manual")
+    assert await svc.start_restart("inst1", "manual") is False
+    amp.running = False
+    await svc.wait_idle("inst1")
+    assert amp.restarts == 0 and amp.console == []
+
+
+async def test_start_refused_when_not_running(svc, amp):
+    amp.running = False
+    assert await svc.start_restart("inst1", "manual") is False
+
+
+async def test_cancel(svc, amp):
+    await svc.start_restart("inst1", "manual")
+    assert svc.cancel_restart("inst1") is True
+    await svc.wait_idle("inst1")
+    assert amp.restarts == 0 and svc.cancel_restart("inst1") is False
+
+
+async def test_session_relogin_once(svc, amp):
+    amp.expire = 1
+    await svc.check("inst1")
+    assert svc.logins["n"] == 2
+    amp.expire = 2  # druhé selhání propadne
+    with pytest.raises(AmpAuthError):
+        await svc.check("inst1")
+
+
+async def test_one_instance_failure_does_not_block(svc, amp):
+    orig = amp.get_settings
+
+    async def bad(s, iid, f):
+        if iid == "inst1":
+            raise RuntimeError("boom")
+        return await orig(s, iid, f)
+
+    amp.get_settings = bad
+    await svc.tick_once()
+    assert svc.last_status("inst1") is None and svc.last_status("inst2")
+
+
+def test_policy_roundtrip_and_validation(svc, tmp_path):
+    assert svc.get_policy("x") == InstancePolicy()
+    svc.set_policy("x", InstancePolicy(auto_restart=True, interval_min=120, warn_minutes=[5, 1], message="a {time}"))
+    assert svc.get_policy("x").interval_min == 120 and svc.get_policy("x").warn_minutes == [5, 1]
+    assert svc.set_policy("x", InstancePolicy(interval_min=7)).interval_min == 60
+    (tmp_path / "policies.json").write_text(json.dumps({"y": {"interval_min": 5, "auto_restart": "yes"}}))
+    assert svc.get_policy("y") == InstancePolicy()
+    (tmp_path / "policies.json").write_text("{broken")
+    assert svc.get_policy("x") == InstancePolicy()
