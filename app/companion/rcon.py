@@ -63,7 +63,7 @@ async def rcon(host: str, port: int, password: str, command: str, timeout: float
                 if pid == 2:
                     parts.append(body)
                     wait = GRACE
-        except (OSError, asyncio.TimeoutError, asyncio.IncompleteReadError) as e:
+        except (OSError, asyncio.TimeoutError, asyncio.IncompleteReadError, RconError) as e:  # sent: never "not sent"
             raise RconNoReply(f"no reply to {command} ({type(e).__name__})") from None
     finally:
         w.close()

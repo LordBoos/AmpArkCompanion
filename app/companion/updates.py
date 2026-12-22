@@ -244,10 +244,12 @@ class UpdateService:
             if self._restarted(since)(st):
                 self._step(iid, "confirmed: AMP started the server again by itself")
                 return
-            requested = self.clock()
             self._step(iid, f"server stopped (AMP state {st.state}), sending Core/Start")
-            await self._amp(self.amp.start, iid)  # False = ADS proxy timeout, outcome unknown: verified below
-            ok, last = await self._wait(iid, self._restarted(requested), VERIFY_POLLS)
+            try:  # False = ADS proxy timeout, outcome unknown: verified below
+                await self._amp(self.amp.start, iid)
+            except AmpError as e:  # e.g. AMP is already starting it by itself: still verify
+                self._step(iid, f"Core/Start answered with an error ({e}), verifying anyway")
+            ok, last = await self._wait(iid, self._restarted(since), VERIFY_POLLS)
             self._step(iid, "confirmed after recovery (uptime reset)" if ok else
                        f"recovery failed: server not running after Core/Start (AMP state {last.state if last else 'unknown'})")
         except AmpError as e:

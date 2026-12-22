@@ -98,3 +98,23 @@ async def test_connection_refused_is_plain_error():
     with pytest.raises(RconError) as e:
         await rcon("127.0.0.1", port, PW, "SaveWorld", 1)
     assert not isinstance(e.value, RconNoReply)
+
+
+async def test_garbage_after_command_is_no_reply():
+    """DoExit was sent: anything after that must not count as 'not sent' (that would lead to Core/Kill)."""
+    async def garbage(r, w):  # auth fine, then an invalid packet size as the reply
+        pid, _, _ = await read_packet(r)
+        w.write(packet(pid, 2))
+        await read_packet(r)
+        w.write(struct.pack("<i", 3))
+        await w.drain()
+        await asyncio.sleep(0.5)
+        w.close()
+
+    s = await asyncio.start_server(garbage, "127.0.0.1", 0)
+    try:
+        with pytest.raises(RconNoReply):
+            await rcon("127.0.0.1", s.sockets[0].getsockname()[1], PW, "DoExit", 2)
+    finally:
+        s.close()
+        await s.wait_closed()

@@ -438,3 +438,15 @@ async def test_recover_called_directly_on_running_server(svc, amp, caplog):
 def test_chat_message_folded_to_ascii():
     from companion.updates import _ascii
     assert _ascii("Restart za 5 min \u2013 kvůli módům ěščřžýáíé ÚŮ") == "Restart za 5 min - kvuli modum escrzyaie UU"
+
+
+async def test_start_error_while_amp_starts_by_itself_is_still_verified(svc, amp, caplog):
+    """AMP reports Stopped for a moment after the exit and starts the server itself; our Core/Start is refused."""
+    async def start(s, iid):
+        amp.starts += 1
+        amp.running, amp.started, amp.state = True, T0 + timedelta(minutes=5), 10
+        raise AmpError("Core/Start selhal: already running")
+
+    amp.start = start
+    await _hung_restart(svc, amp, caplog)
+    assert amp.starts == 1 and amp.kills == 0 and "confirmed" in svc.last_outcome("inst1")[1]
