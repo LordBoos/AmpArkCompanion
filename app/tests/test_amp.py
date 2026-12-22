@@ -1,0 +1,148 @@
+import json
+from datetime import datetime, timedelta, timezone
+
+import httpx
+import pytest
+import respx
+
+from companion.amp import AmpAuthError, AmpClient, AmpError, AmpSession, TEMPLATE_APP_CONFIG_ID
+from companion.config import Settings
+
+BASE = "http://ads.test:8080"
+EXPIRED = {"Title": "Unauthorized Access", "Message": "You do not have permission to use this method (Core.GetSettingsSpec) at this time. This method requires the Session.Exists permission.", "StackTrace": "..."}
+
+
+def inst(iid, name, app_id, running=False, state=0, manifest="x"):
+    return {"InstanceID": iid, "FriendlyName": name, "Module": "GenericModule", "Running": running, "AppState": state,
+            "DeploymentArgs": {"GenericModule.Meta.AppConfigId": app_id, "GenericModule.Meta.ConfigManifest": manifest}}
+
+
+INSTANCES = [{"AvailableInstances": [
+    {"InstanceID": "ads", "FriendlyName": "ADS01", "Module": "ADS", "Running": True, "AppState": -1, "DeploymentArgs": {}},
+    inst("p1", "Palworld", "afacd4b2-eb92-4668-8068-9a9975651f54", True, 20),
+    inst("a1", "ARK Test", TEMPLATE_APP_CONFIG_ID, True, 20, "ark-sa-companionconfig.json"),
+    inst("a2", "ARK Off", "other-id", False, 0, "ark-sa-companionconfig.json"),
+]}]
+SPEC = {"ARK SA": [
+    {"Name": "Mods", "Node": "Meta.GenericModule.modslist", "CurrentValue": "1,2", "ValType": "String"},
+    {"Name": "Use mods", "Node": "Meta.GenericModule.mods", "CurrentValue": True, "ValType": "Boolean"},
+]}
+
+
+@pytest.fixture
+async def amp():
+    async with httpx.AsyncClient() as http:
+        yield AmpClient(BASE, http)
+
+
+@pytest.fixture
+def mock():
+    with respx.mock(base_url=BASE, assert_all_called=False) as m:
+        m.post("/API/Core/Login").respond(json={"result": 10, "success": True, "sessionID": "sid-1", "userInfo": {}})
+        m.post("/API/ADSModule/GetInstances").respond(json=INSTANCES)
+        yield m
+
+
+@pytest.fixture
+def session():
+    return AmpSession("sid-1", "svc")
+
+
+def body(call):
+    return json.loads(call.request.content)
+
+
+async def test_login_and_list_filters_template(amp, mock):
+    s = await amp.login("svc", "pw")
+    assert s == AmpSession("sid-1", "svc")
+    assert body(mock.calls.last)["password"] == "pw"
+    instances = await amp.list_ark_instances(s)
+    assert [(i.instance_id, i.running) for i in instances] == [("a1", True), ("a2", False)]
+    assert body(mock.calls.last)["SESSIONID"] == "sid-1"
+
+
+async def test_list_only_matches_app_config_id_or_manifest(amp, mock, session):
+    names = [i.friendly_name for i in await amp.list_ark_instances(session)]
+    assert "Palworld" not in names and "ADS01" not in names
+
+
+async def test_login_failure(amp, mock):
+    mock.post("/API/Core/Login").respond(json={"result": 0, "success": False, "sessionID": None})
+    with pytest.raises(AmpAuthError):
+        await amp.login("svc", "bad")
+
+
+async def test_get_settings(amp, mock, session):
+    mock.post("/API/ADSModule/Servers/a1/API/Core/GetSettingsSpec").respond(json=SPEC)
+    assert await amp.get_settings(session, "a1", ["modslist", "mods", "nope"]) == {"modslist": "1,2", "mods": "true"}
+
+
+async def test_set_settings_sends_node_names(amp, mock, session):
+    mock.post("/API/ADSModule/Servers/a1/API/Core/GetSettingsSpec").respond(json=SPEC)
+    r = mock.post("/API/ADSModule/Servers/a1/API/Core/SetConfigs").respond(json=True)
+    await amp.set_settings(session, "a1", {"modslist": "1,2,3"})
+    assert body(r.calls.last) == {"data": {"Meta.GenericModule.modslist": "1,2,3"}, "SESSIONID": "sid-1"}
+
+
+async def test_set_unknown_field_raises(amp, mock, session):
+    mock.post("/API/ADSModule/Servers/a1/API/Core/GetSettingsSpec").respond(json=SPEC)
+    with pytest.raises(AmpError):
+        await amp.set_settings(session, "a1", {"zzz": "1"})
+
+
+async def test_expired_session_raises_auth_error(amp, mock, session):
+    mock.post("/API/ADSModule/Servers/inst1/API/Core/GetSettingsSpec").respond(json=EXPIRED)
+    with pytest.raises(AmpAuthError):
+        await amp.get_settings(session, "inst1", ["modslist"])
+
+
+async def test_instance_unavailable_is_amp_error(amp, mock, session):
+    mock.post("/API/ADSModule/Servers/a1/API/Core/GetStatus").respond(
+        json={"Title": "Instance Unavailable", "Message": "The requested instance is not available at this time.", "StackTrace": None})
+    with pytest.raises(AmpError) as e:
+        await amp.get_status(session, "a1")
+    assert not isinstance(e.value, AmpAuthError)
+
+
+async def test_read_file(amp, mock, session):
+    r = mock.post("/API/ADSModule/Servers/a1/API/FileManagerPlugin/ReadFileChunk").respond(json={"Status": True, "Result": "[x]\nA=1\n"})
+    assert await amp.read_file(session, "a1", "ShooterGame/Saved/Config/WindowsServer/Game.ini") == "[x]\nA=1\n"
+    assert body(r.calls.last)["Filename"].endswith("Game.ini") and body(r.calls.last)["Offset"] == 0
+
+
+async def test_read_missing_file_returns_none(amp, mock, session):
+    mock.post("/API/ADSModule/Servers/a1/API/FileManagerPlugin/ReadFileChunk").respond(json={"Status": False, "Reason": "not found"})
+    assert await amp.read_file(session, "a1", "nope.ini") is None
+
+
+async def test_console_and_restart(amp, mock, session):
+    c = mock.post("/API/ADSModule/Servers/a1/API/Core/SendConsoleMessage").respond(json=None)
+    r = mock.post("/API/ADSModule/Servers/a1/API/Core/Restart").respond(json={"Status": True, "Reason": "", "Result": None})
+    await amp.send_console(session, "a1", "saveworld")
+    await amp.restart(session, "a1")
+    assert body(c.calls.last)["message"] == "saveworld" and r.called
+
+
+async def test_restart_failure(amp, mock, session):
+    mock.post("/API/ADSModule/Servers/a1/API/Core/Restart").respond(json={"Status": False, "Reason": "busy"})
+    with pytest.raises(AmpError):
+        await amp.restart(session, "a1")
+
+
+async def test_status_uptime(amp, mock, session):
+    mock.post("/API/ADSModule/Servers/a1/API/Core/GetStatus").respond(json={"State": 20, "Uptime": "1:19:08:44", "Metrics": {}})
+    st = await amp.get_status(session, "a1")
+    assert st.running
+    expected = datetime.now(timezone.utc) - timedelta(days=1, hours=19, minutes=8, seconds=44)
+    assert abs(st.started_at - expected) < timedelta(seconds=5)
+
+
+async def test_status_stopped(amp, mock, session):
+    mock.post("/API/ADSModule/Servers/a1/API/Core/GetStatus").respond(json={"State": 0, "Uptime": "0:00:00:00"})
+    st = await amp.get_status(session, "a1")
+    assert not st.running and st.started_at is None
+
+
+def test_settings_from_env():
+    s = Settings.from_env({"AMP_URL": "http://x/", "AMP_SERVICE_USER": "u", "AMP_SERVICE_PASSWORD": "p", "CURSEFORGE_API_KEY": "k"})
+    assert s.amp_url == "http://x" and s.data_dir == "/mnt/storage/ark-companion"
