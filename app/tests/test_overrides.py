@@ -61,3 +61,16 @@ def test_crafting_amount_roundtrip():
         line = format_line(o)
         assert "e" not in line.split("BaseResourceRequirement=")[1].split(",")[0].lower()
         assert parse_line(line) == o
+
+
+def test_stat_defaults_follow_wiki():
+    from companion.overrides import STAT_DEFAULTS, STAT_FIELD_PREFIXES, stat_min
+    assert len(STAT_DEFAULTS) == len(STAT_FIELD_PREFIXES) * len(STAT_NAMES) == 72
+    expected = {
+        "PerLevelStatsMultiplier_DinoTamed[0]": "0.2", "PerLevelStatsMultiplier_DinoTamed[8]": "0.17",
+        "PerLevelStatsMultiplier_DinoTamed_Add[0]": "0.14", "PerLevelStatsMultiplier_DinoTamed_Add[8]": "0.14",
+        "PerLevelStatsMultiplier_DinoTamed_Affinity[0]": "0.44", "PerLevelStatsMultiplier_DinoTamed_Affinity[8]": "0.44",
+        **{f"PlayerBaseStatMultipliers[{i}]": "0" for i in (6, 8, 9, 10, 11)},
+    }
+    assert {f: v for f, v in STAT_DEFAULTS.items() if v != "1"} == expected
+    assert stat_min("PerLevelStatsMultiplier_Player[0]") == "0.01" and stat_min("PlayerBaseStatMultipliers[0]") == "0"

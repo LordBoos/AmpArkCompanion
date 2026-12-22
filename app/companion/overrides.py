@@ -16,6 +16,25 @@ def stat_field_name(prefix: str, index: int) -> str:
     return f"{prefix}[{index}]"
 
 
+# Výchozí hodnoty hry podle ark.wiki.gg (Server configuration: PlayerBaseStatMultipliers, PerLevelStatsMultiplier);
+# jediný zdroj pravdy pro šablonu (DefaultValue) i API. Co tu není uvedeno, je 1.
+_DEFAULT_EXCEPTIONS = {
+    "PlayerBaseStatMultipliers": {6: "0", 8: "0", 9: "0", 10: "0", 11: "0"},
+    "PerLevelStatsMultiplier_DinoTamed": {0: "0.2", 8: "0.17"},
+    "PerLevelStatsMultiplier_DinoTamed_Add": {0: "0.14", 8: "0.14"},
+    "PerLevelStatsMultiplier_DinoTamed_Affinity": {0: "0.44", 8: "0.44"},
+}
+STAT_DEFAULTS: dict[str, str] = {
+    stat_field_name(p, i): _DEFAULT_EXCEPTIONS.get(p, {}).get(i, "1")
+    for p in STAT_FIELD_PREFIXES for i in range(len(STAT_NAMES))}
+# hra bere 0 u násobičů za level jako 1.0 (wiki), proto minimum 0.01
+PER_LEVEL_MIN = "0.01"
+
+
+def stat_min(field: str) -> str:
+    return PER_LEVEL_MIN if field.startswith("PerLevelStatsMultiplier_") else "0"
+
+
 @dataclass
 class StackOverride:
     item_class: str

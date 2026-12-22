@@ -151,7 +151,35 @@ def test_overrides_unparsed_deletion_and_stats(logged_client, fake_amp):
     assert logged_client.get("/api/instances/inst1/overrides").json()["stats"] == {"PlayerBaseStatMultipliers[0]": "1.5"}
     body["stats"] = {"PlayerBaseStatMultipliers[0]": ""}
     logged_client.put("/api/instances/inst1/overrides", json=body)
-    assert fake_amp.written["inst1"]["PlayerBaseStatMultipliers[0]"] == ""
+    assert fake_amp.written["inst1"]["PlayerBaseStatMultipliers[0]"] == "1"  # vymazání = výchozí hodnota hry
+
+
+def test_overrides_stats_defaults(logged_client, fake_amp):
+    url = "/api/instances/inst1/overrides"
+    s = fake_amp.settings["inst1"]
+    s.update({"PerLevelStatsMultiplier_DinoTamed[0]": "0.20", "PerLevelStatsMultiplier_DinoTamed[8]": "1",
+              "PlayerBaseStatMultipliers[1]": "1.0"})
+    body = logged_client.get(url).json()
+    # výchozí (i prázdné a "1.0" vs "1") se nevrací; stará hodnota 1 u ochočeného útoku je odchylka
+    assert body["stats"] == {"PerLevelStatsMultiplier_DinoTamed[8]": "1"}
+    assert body["stat_defaults"]["PerLevelStatsMultiplier_DinoTamed[8]"] == "0.17"
+    assert logged_client.put(url, json=body).status_code == 200
+    assert "inst1" not in fake_amp.written  # nic se nezměnilo, nic se nezapisuje
+    body["stats"] = {}
+    assert logged_client.put(url, json=body).status_code == 200
+    assert fake_amp.written["inst1"] == {"PerLevelStatsMultiplier_DinoTamed[8]": "0.17"}
+
+
+@pytest.mark.parametrize("value", ["0", "0.0", "0e3"])
+def test_overrides_rejects_zero_per_level(logged_client, value):
+    r = logged_client.put("/api/instances/inst1/overrides",
+                          json={**FULL, "stats": {"PerLevelStatsMultiplier_DinoWild[0]": value}})
+    assert r.status_code == 400 and "0.01" in r.json()["detail"]
+
+
+def test_overrides_allows_zero_base(logged_client, fake_amp):
+    r = logged_client.put("/api/instances/inst1/overrides", json={**FULL, "stats": {"PlayerBaseStatMultipliers[0]": "0"}})
+    assert r.status_code == 200 and fake_amp.written["inst1"]["PlayerBaseStatMultipliers[0]"] == "0"
 
 
 @pytest.mark.parametrize("patch", [

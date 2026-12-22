@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
 from companion.modsettings import FIELD_GAME, FIELD_GUS  # noqa: E402
 from companion.modstate import FIELD_DISABLED  # noqa: E402
-from companion.overrides import STAT_FIELD_PREFIXES, STAT_NAMES, stat_field_name  # noqa: E402
+from companion.overrides import STAT_DEFAULTS, STAT_FIELD_PREFIXES, STAT_NAMES, stat_field_name, stat_min  # noqa: E402
 
 CATEGORY = "ARK SA:stadia_controller"
 SUBCATEGORY = "Companion:extension:9"
@@ -34,12 +34,14 @@ def new_fields(companion_url: str) -> list[dict]:
     for prefix, title in zip(STAT_FIELD_PREFIXES, _STAT_TITLES):
         for i, stat in enumerate(STAT_NAMES):
             name = stat_field_name(prefix, i)
+            default = STAT_DEFAULTS[name]
             fields.append({
                 "DisplayName": f"{title}: {stat}", "Category": CATEGORY, "Subcategory": SUBCATEGORY,
-                "Description": f"Násobič {name} (1 = výchozí). {ov}",
+                "Description": f"Násobič {name}. Výchozí: {default}. {ov}",
                 "Keywords": f"{prefix},{stat},{name}".lower().replace(" ", ""),
                 "FieldName": name, "InputType": "number", "ParamFieldName": GAME_SECTION + name,
-                "ConfigTarget": "Game", "DefaultValue": "1", "Placeholder": "1", "EnumValues": {},
+                "ConfigTarget": "Game", "DefaultValue": default, "Placeholder": default,
+                "MinValue": stat_min(name), "EnumValues": {},
             })
     for name, title, path, desc in _LISTS:
         link = mods if name.startswith("modsettings") else ov

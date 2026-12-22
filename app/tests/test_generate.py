@@ -74,6 +74,20 @@ def test_generated_template_is_consistent(generated, upstream):
     assert (generated.d / "ark-sa-companionwin-gameusersettings.ini").exists()
 
 
+def test_stat_fields_use_game_defaults(generated):
+    fields = {f["FieldName"]: f for f in generated.config()}
+    tamed = fields["PerLevelStatsMultiplier_DinoTamed[0]"]
+    assert tamed["DefaultValue"] == tamed["Placeholder"] == "0.2" and "Výchozí: 0.2" in tamed["Description"]
+    assert tamed["MinValue"] == "0.01"
+    assert fields["PerLevelStatsMultiplier_DinoTamed[8]"]["DefaultValue"] == "0.17"
+    assert fields["PerLevelStatsMultiplier_DinoTamed_Add[0]"]["DefaultValue"] == "0.14"
+    assert fields["PerLevelStatsMultiplier_DinoTamed_Affinity[8]"]["DefaultValue"] == "0.44"
+    assert fields["PerLevelStatsMultiplier_Player[0]"]["DefaultValue"] == "1"
+    base = fields["PlayerBaseStatMultipliers[8]"]
+    assert base["DefaultValue"] == "0" and base["MinValue"] == "0"
+    assert not any("1 = výchozí" in f.get("Description", "") for f in fields.values())
+
+
 def test_prestart_stage_before_wine(generated):
     names = [s["UpdateStageName"] for s in generated.updates()]
     assert names.index("Companion Prestart Download") < names.index("Initialise Wine")

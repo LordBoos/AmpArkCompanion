@@ -3,7 +3,7 @@ import math
 import re
 from dataclasses import asdict
 
-from .overrides import (STAT_FIELD_PREFIXES, STAT_NAMES, CraftingOverride, CraftingResource, NpcReplacement,
+from .overrides import (STAT_DEFAULTS, STAT_FIELD_PREFIXES, STAT_NAMES, CraftingOverride, CraftingResource, NpcReplacement,
                         StackOverride, format_line, parse_line, stat_field_name)
 
 _CLASS = re.compile(r"[A-Za-z0-9_./-]+")  # nic jiného nesmí do ini (zalomení = injekce sekce)
@@ -26,8 +26,20 @@ def to_body(settings: dict[str, str]) -> dict:
                 body[name].append(asdict(o))
             else:  # nerozpoznané, nebo patří do jiného pole
                 body["unparsed"].append(line)
-    body["stats"] = {f: settings[f].strip() for f in STAT_FIELDS if settings.get(f, "").strip()}
+    # jen hodnoty odlišné od výchozí; výchozí zobrazí UI jako nápovědu
+    body["stats"] = {f: v for f in STAT_FIELDS if not _same(v := settings.get(f, "").strip(), STAT_DEFAULTS[f])}
+    body["stat_defaults"] = STAT_DEFAULTS
     return body
+
+
+def _same(value: str, default: str) -> bool:
+    """Prázdná hodnota = výchozí; čísla se porovnávají numericky ("1.0" == "1")."""
+    if not value:
+        return True
+    try:
+        return float(value) == float(default)
+    except ValueError:
+        return False
 
 
 def _build(name: str, n: int, item):
@@ -71,7 +83,7 @@ def _typecheck(o) -> None:
 
 def _stat(field: str, v) -> str:
     if v is None or (isinstance(v, str) and not v.strip()):
-        return ""
+        return STAT_DEFAULTS[field]  # prázdné políčko = výchozí hodnota hry
     try:
         if isinstance(v, bool) or not _NUM.fullmatch(str(v).strip()):
             raise ValueError
@@ -80,6 +92,8 @@ def _stat(field: str, v) -> str:
         raise ValueError(f"Neplatná hodnota statistiky {field}") from None
     if not math.isfinite(f) or f < 0:
         raise ValueError(f"Neplatná hodnota statistiky {field}")
+    if f == 0 and field.startswith("PerLevelStatsMultiplier_"):
+        raise ValueError(f"Neplatná hodnota statistiky {field}: hra bere 0 jako 1.0, pro téměř nulový růst použij např. 0.01")
     return str(v).strip()
 
 
@@ -104,7 +118,7 @@ def plan_put(current: dict[str, str], body: dict) -> dict[str, str]:
     if not isinstance(stats, dict) or set(stats) - set(STAT_FIELDS):
         raise ValueError("Neplatná pole statistik")
     for f in STAT_FIELDS:
-        new = _stat(f, stats.get(f))
-        if new != current.get(f, "").strip():
+        new, old = _stat(f, stats.get(f)), current.get(f, "").strip()
+        if not _same(old or STAT_DEFAULTS[f], new):
             out[f] = new
     return out
