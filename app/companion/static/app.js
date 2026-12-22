@@ -45,7 +45,7 @@
       location.hash = "#/login";
       throw new ApiError("");
     }
-    if (!r.ok) throw new ApiError((data && data.detail) || "Něco se nepovedlo (chyba " + r.status + ")");
+    if (!r.ok) throw new ApiError((data && typeof data.detail === "string" && data.detail) || "Něco se nepovedlo (chyba " + r.status + ")");
     return data;
   }
   // tichý wrapper pro akce vyvolané uživatelem: chybu ukáže a vrátí undefined
@@ -164,7 +164,8 @@
     renderRight();
     if (S.open) await openServer(S.open);
     const timer = setInterval(() => { for (const iid of Object.keys(S.restart)) tickRestart(iid); }, 1000);
-    const poll = setInterval(() => { if (S.open) loadRestart(S.open).then(renderRestartBits); }, 5000);
+    const poll = setInterval(() => { const iid = S.open; if (!iid) return; const was = S.restart[iid];
+      loadRestart(iid).then(() => { const now = S.restart[iid]; if (!!was !== !!now || (was && now && Math.abs(was - now) > 2000)) renderRestartBits(iid); }); }, 5000);
     S.cleanups.push(() => { clearInterval(timer); clearInterval(poll); });
     if (!S.cats) api("/curseforge/categories").then((c) => { S.cats = c; if (detailId == null) renderRight(); }).catch(() => {});
     if (detailId == null && !S.bs.results) search();
@@ -208,13 +209,13 @@
     const box = h("div", { class: "restart", "data-iid": iid });
     if (ends) {
       box.append(h("span", { class: "count", "data-count": iid }), h("button", { class: "btn small", type: "button", text: "Zrušit", onclick: () => act(async () => {
-        await api(`/instances/${iid}/restart`, { method: "DELETE" }); S.restart[iid] = null; renderLeft(); toast("Restart zrušen"); }) }));
+        await api(`/instances/${iid}/restart`, { method: "DELETE" }); S.restart[iid] = null; renderRestartBits(iid); toast("Restart zrušen"); }) }));
       tickRestart(iid, box);
     } else {
       box.append(h("button", { class: "btn primary", type: "button", disabled: !inst.running, title: inst.running ? null : "Server neběží",
         text: "Restartovat kvůli aktualizaci módů", onclick: () => act(async () => {
           await api(`/instances/${iid}/restart`, { method: "POST" }); S.changed[iid] = false; updateBanner();
-          await loadRestart(iid); renderLeft(); toast("Odpočet restartu spuštěn"); }) }));
+          await loadRestart(iid); renderRestartBits(iid); toast("Odpočet restartu spuštěn"); }) }));
     }
     return box;
   }
@@ -224,9 +225,13 @@
     if (!ends || !el) return;
     const left = Math.max(0, Math.round((ends - Date.now()) / 1000));
     el.textContent = `Restart za ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
-    if (left === 0) { S.restart[iid] = null; setTimeout(() => { loadRestart(iid).then(() => { loadMods(iid).then(renderLeft); }); }, 4000); }
+    if (left === 0) { S.restart[iid] = null; setTimeout(() => { loadRestart(iid).then(() => { renderRestartBits(iid); loadMods(iid).then(() => { if (!document.querySelector("dialog[open], .dragging")) renderLeft(); }); }); }, 4000); }
   }
-  function renderRestartBits() { renderLeft(); }
+  // jen výměna boxu s odpočtem: formuláře, rozbalené sekce a probíhající tažení zůstanou beze změny
+  function renderRestartBits(iid) {
+    const old = document.querySelector(`.restart[data-iid="${iid}"]`), inst = S.instances.find((i) => i.instance_id === iid);
+    if (old && inst) old.replaceWith(restartBox(inst)); else renderLeft();
+  }
 
   // --- automatický restart ---
   function policyBox(iid) {
@@ -262,8 +267,8 @@
       h("div", { class: "l2" },
         h("div", { class: "seg", role: "group", "aria-label": "Stav módu" }, STATES.map(([v, t]) =>
           h("button", { type: "button", class: "s-" + v, "aria-pressed": String(m.state === v), text: t, onclick: () => { if (m.state !== v) changeState(iid, m, v); } }))),
-        h("button", { class: "btn icon", type: "button", "aria-label": "Posunout nahoru", title: "Nahoru", disabled: idx === 0, onclick: () => reorder(iid, m.mod_id, idx - 1), text: "↑" }),
-        h("button", { class: "btn icon", type: "button", "aria-label": "Posunout dolů", title: "Dolů", disabled: idx === modsOf(iid).length - 1, onclick: () => reorder(iid, m.mod_id, idx + 1), text: "↓" }),
+        h("button", { class: "btn icon", type: "button", "aria-label": "Posunout nahoru", title: "Nahoru", disabled: idx === 0 || modsOf(iid)[idx - 1].state !== m.state, onclick: () => reorder(iid, m.mod_id, idx - 1), text: "↑" }),
+        h("button", { class: "btn icon", type: "button", "aria-label": "Posunout dolů", title: "Dolů", disabled: idx === modsOf(iid).length - 1 || modsOf(iid)[idx + 1].state !== m.state, onclick: () => reorder(iid, m.mod_id, idx + 1), text: "↓" }),
         h("span", { class: "spacer" }),
         h("button", { class: "btn small", type: "button", text: "Nastavení", onclick: () => modSettings(iid, m) }),
         h("button", { class: "btn small danger", type: "button", text: "Odebrat", onclick: () => removeMod(iid, m) })));
@@ -302,7 +307,8 @@
   }
 
   async function removeMod(iid, m) {
-    const c = await choice("Odebrat mód?", WARN, [{ label: "Pasivní", cls: "primary" }, { label: "Pokračovat", cls: "danger" }, { label: "Zrušit" }]);
+    // u vypnutého módu už ve světě nic nezbylo, varování se přeskočí
+    const c = m.state === "disabled" ? 1 : await choice("Odebrat mód?", WARN, [{ label: "Pasivní", cls: "primary" }, { label: "Pokračovat", cls: "danger" }, { label: "Zrušit" }]);
     if (c === null || c === 2) return;
     if (c === 0) return m.state === "passive" ? toast("Mód už je Pasivní") : changeState(iid, m, "passive");
     const c2 = await choice("Smazat i nastavení módu?", `Nastavení módu ${modName(m)} v ini souborech serveru se dá smazat spolu s ním, nebo ponechat pro pozdější návrat.`,
@@ -318,8 +324,9 @@
     const list = modsOf(iid).slice(), from = list.findIndex((x) => x.mod_id === id);
     if (from < 0 || to < 0 || to >= list.length || from === to) return;
     list.splice(to, 0, list.splice(from, 1)[0]);
-    const prev = S.data[iid].mods;
-    S.data[iid].mods = grouped(list); renderLeft();
+    const prev = S.data[iid].mods, next = grouped(list);
+    if (next.every((x, i) => x === prev[i])) return; // přes hranici stavu se pořadí nemění
+    S.data[iid].mods = next; renderLeft();
     await act(async () => {
       try { await api(`/instances/${iid}/mods/order`, { method: "PUT", body: { mod_ids: list.map((x) => x.mod_id) } }); }
       catch (e) { S.data[iid].mods = prev; renderLeft(); throw e; }
@@ -358,7 +365,7 @@
     load("");
     act(async () => {
       const r = await api("/curseforge/mods/" + m.mod_id);
-      desc.replaceChildren(h("h3", { text: r.name })); const b = h("div"); b.innerHTML = r.description_html; desc.append(b);
+      desc.replaceChildren(h("h3", { text: r.name })); const b = h("div"); b.innerHTML = r.description_html || ""; desc.append(b);
     }).then(() => { if (desc.textContent === "Načítám popis…") desc.textContent = "Popis se nepodařilo načíst."; });
   }
 
