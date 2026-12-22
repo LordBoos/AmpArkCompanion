@@ -107,6 +107,11 @@ The app listens on HTTP `:8090`. For access from outside (and for the template's
 
 The container runs uvicorn with `--proxy-headers --forwarded-allow-ips=*`: the proxy must send `X-Forwarded-Proto: https` (Nginx Proxy Manager does this on its own), and the session cookie then gets the `Secure` flag. With direct HTTP access on `:8090` the cookie has no `Secure` flag.
 
+## 7. Migrating a server from ASA Dedicated Manager
+
+See `docs/migrating-from-asadm.md`: what to collect from the old server, the field mapping, seeding the
+original ini files, copying the world and cluster data, verification, and the traps found in a real migration.
+
 ## Data license
 
 `app/data/` comes from ark.wiki.gg, CC BY-SA 4.0.
