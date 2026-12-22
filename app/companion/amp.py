@@ -16,7 +16,15 @@ class AmpError(Exception):
 
 
 class AmpAuthError(AmpError):
-    pass
+    """Neplatná / vypršelá session (nebo HTTP 401). Volající se smí přihlásit znovu nejvýše jednou."""
+
+
+class AmpPermissionError(AmpError):
+    """Session je platná, ale chybí oprávnění (nepřihlašovat znovu)."""
+
+
+class AmpInstanceUnavailable(AmpError):
+    """Instance je zastavená / nedostupná pro proxy."""
 
 
 @dataclass(frozen=True)
@@ -68,13 +76,25 @@ class AmpClient:
             r = await self.http.post(self.base + "/API/" + path, json=payload, headers={"Accept": "text/javascript"})
         except httpx.HTTPError as e:
             raise AmpError(f"AMP nedostupné: {e}") from e
+        if r.status_code == 401:
+            raise AmpAuthError(f"AMP {path}: HTTP 401")
+        if r.status_code == 403:
+            raise AmpPermissionError(f"AMP {path}: HTTP 403")
         if r.status_code != 200:
             raise AmpError(f"AMP {path}: HTTP {r.status_code}")
-        data = r.json() if r.content else None
+        try:
+            data = r.json() if r.content else None
+        except ValueError as e:
+            raise AmpError(f"AMP {path}: odpověď není JSON") from e
         # chyby chodí s HTTP 200 jako {"Title","Message","StackTrace"}
         if isinstance(data, dict) and "Title" in data and "Message" in data:
             if data["Title"] == "Unauthorized Access":
-                raise AmpAuthError(data["Message"])
+                # chybějící Session.Exists = vypršelá session; jiné oprávnění = platná session bez práva
+                if "Session.Exists" in data["Message"]:
+                    raise AmpAuthError(data["Message"])
+                raise AmpPermissionError(data["Message"])
+            if data["Title"] == "Instance Unavailable":
+                raise AmpInstanceUnavailable(data["Message"])
             raise AmpError(f"{data['Title']}: {data['Message']}")
         return data
 
@@ -102,40 +122,40 @@ class AmpClient:
                                         bool(i.get("Running")) and i.get("AppState") in RUNNING_STATES))
         return out
 
-    async def _spec_nodes(self, s: AmpSession, iid: str) -> dict[str, dict]:
-        """FieldName (lowercase) -> položka spec. Shoda podle poslední části Node, nezávisle na prefixu."""
+    async def _resolve_nodes(self, s: AmpSession, iid: str, fields: list[str]) -> dict[str, dict]:
+        """FieldName -> položka spec (bez pole = chybí). Shoda podle poslední části Node (bez ohledu na velikost
+        písmen), při více shodách vyhrává uzel pod Generic/Meta prefixem, jinak AmpError."""
         spec = await self._call(self._inst(iid, "Core/GetSettingsSpec"), {}, s)
-        m = {}
-        for items in (spec or {}).values():
-            for it in items:
-                m[it["Node"].rsplit(".", 1)[-1].lower()] = it
-        return m
+        items = [it for v in (spec or {}).values() for it in v]
+        out = {}
+        for f in fields:
+            c = [it for it in items if it["Node"].rsplit(".", 1)[-1].lower() == f.lower()]
+            if len(c) > 1:
+                c = [it for it in c if it["Node"].startswith(("Meta.GenericModule.", "GenericModule."))] or c
+            if len(c) > 1:
+                raise AmpError(f"Pole {f} odpovídá více uzlům: {', '.join(it['Node'] for it in c)}")
+            if c:
+                out[f] = c[0]
+        return out
 
     async def get_settings(self, s: AmpSession, iid: str, fields: list[str]) -> dict[str, str]:
-        m = await self._spec_nodes(s, iid)
-        return {f: _str(m[f.lower()].get("CurrentValue")) for f in fields if f.lower() in m}
+        m = await self._resolve_nodes(s, iid, fields)
+        return {f: _str(it.get("CurrentValue")) for f, it in m.items()}
 
     async def set_settings(self, s: AmpSession, iid: str, values: dict[str, str]) -> None:
-        m = await self._spec_nodes(s, iid)
-        missing = [f for f in values if f.lower() not in m]
+        m = await self._resolve_nodes(s, iid, list(values))
+        missing = [f for f in values if f not in m]
         if missing:
             raise AmpError(f"Instance nemá nastavení: {', '.join(missing)}")
-        data = {m[f.lower()]["Node"]: v for f, v in values.items()}
+        data = {m[f]["Node"]: v for f, v in values.items()}
         if await self._call(self._inst(iid, "Core/SetConfigs"), {"data": data}, s) is False:
             raise AmpError("SetConfigs selhalo")
 
     async def read_file(self, s: AmpSession, iid: str, rel_path: str) -> str | None:
         out, off = "", 0
         while True:
-            try:
-                d = await self._call(self._inst(iid, "FileManagerPlugin/ReadFileChunk"),
-                                     {"Filename": rel_path, "Offset": off, "ChunkSize": FILE_CHUNK}, s)
-            except AmpAuthError:
-                raise
-            except AmpError:
-                if off == 0:
-                    return None  # shortcut: chyba čtení = soubor neexistuje; zpřesnit v E2E
-                raise
+            d = await self._call(self._inst(iid, "FileManagerPlugin/ReadFileChunk"),
+                                 {"Filename": rel_path, "Offset": off, "ChunkSize": FILE_CHUNK}, s)
             if not isinstance(d, dict) or d.get("Status") is False:
                 if off == 0:
                     return None
@@ -155,7 +175,12 @@ class AmpClient:
             raise AmpError(f"Restart selhal: {d.get('Reason') or d}")
 
     async def get_status(self, s: AmpSession, iid: str) -> InstanceStatus:
-        d = await self._call(self._inst(iid, "Core/GetStatus"), {}, s)
+        try:
+            d = await self._call(self._inst(iid, "Core/GetStatus"), {}, s)
+        except AmpInstanceUnavailable:
+            return InstanceStatus(False, None)
+        if not isinstance(d, dict):
+            raise AmpError("GetStatus: neočekávaná odpověď")
         state = d.get("State")
         running = state in RUNNING_STATES or state in ("Starting", "Ready")
         up = _parse_uptime(d.get("Uptime", "")) if running else None

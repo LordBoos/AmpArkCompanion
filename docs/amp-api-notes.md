@@ -57,3 +57,11 @@ Související ADS metody (čtecí): `ADSModule/GetInstanceLiveSettings {instance
 - `Core/GetStatus` (ověřeno na ADS): `{"State": <číslo>, "Uptime": "d:hh:mm:ss", "Metrics": {...}, "Ports": [...]}`. `State` je číselný (`0` Stopped, `10` Starting, `20` Ready, ...). Čas startu = teď minus `Uptime`. `Uptime` pro zastavenou instanci: předpokládá se nula (**NEOVĚŘENO**); klient pro neběžící stav vrací `started_at=None`.
 
 Mutační metody (set, restart, console, start/stop, update) se proti živým instancím nevolaly; jejich tvar je z `GetAPISpec` a jsou pokryté jen respx mocky.
+
+## Rozlišení chyb a opakované přihlášení
+
+- `Unauthorized Access` se zprávou obsahující `Session.Exists` (nebo HTTP 401) = vypršelá / neplatná session → `AmpAuthError`. Volající se přihlásí znovu **nejvýše jednou** a volání zopakuje.
+- Jiné `Unauthorized Access` (chybí konkrétní oprávnění) nebo HTTP 403 → `AmpPermissionError`; opakované přihlášení nepomůže, nesmí se opakovat.
+- `Instance Unavailable` → `AmpInstanceUnavailable`: `get_status` ho mapuje na `InstanceStatus(False, None)`, `read_file` ho propaguje (zastavená instance není "soubor neexistuje"). `read_file` vrací `None` jen při `Status: false` na prvním chunku (**NEOVĚŘENO** tvar pro chybějící soubor).
+- Odpověď 200 bez platného JSON → `AmpError`.
+- Pole manifestu se hledá podle poslední části `Node`; při kolizi vyhrává uzel `Meta.GenericModule.*` / `GenericModule.*`, jinak `AmpError`.

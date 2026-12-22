@@ -5,7 +5,8 @@ import httpx
 import pytest
 import respx
 
-from companion.amp import AmpAuthError, AmpClient, AmpError, AmpSession, TEMPLATE_APP_CONFIG_ID
+from companion import amp as amp_mod
+from companion.amp import AmpAuthError, AmpClient, AmpError, AmpInstanceUnavailable, AmpPermissionError, AmpSession, TEMPLATE_APP_CONFIG_ID
 from companion.config import Settings
 
 BASE = "http://ads.test:8080"
@@ -96,12 +97,78 @@ async def test_expired_session_raises_auth_error(amp, mock, session):
         await amp.get_settings(session, "inst1", ["modslist"])
 
 
-async def test_instance_unavailable_is_amp_error(amp, mock, session):
-    mock.post("/API/ADSModule/Servers/a1/API/Core/GetStatus").respond(
-        json={"Title": "Instance Unavailable", "Message": "The requested instance is not available at this time.", "StackTrace": None})
-    with pytest.raises(AmpError) as e:
+UNAVAILABLE = {"Title": "Instance Unavailable", "Message": "The requested instance is not available at this time.", "StackTrace": None}
+
+
+async def test_stopped_instance_status_is_not_running(amp, mock, session):
+    mock.post("/API/ADSModule/Servers/a1/API/Core/GetStatus").respond(json=UNAVAILABLE)
+    st = await amp.get_status(session, "a1")
+    assert not st.running and st.started_at is None
+
+
+async def test_status_non_dict_body_raises(amp, mock, session):
+    mock.post("/API/ADSModule/Servers/a1/API/Core/GetStatus").respond(json=None)
+    with pytest.raises(AmpError):
         await amp.get_status(session, "a1")
+
+
+async def test_read_file_on_stopped_instance_raises_unavailable(amp, mock, session):
+    mock.post("/API/ADSModule/Servers/a1/API/FileManagerPlugin/ReadFileChunk").respond(json=UNAVAILABLE)
+    with pytest.raises(AmpInstanceUnavailable):
+        await amp.read_file(session, "a1", "Game.ini")
+
+
+async def test_permission_denied_is_not_auth_error(amp, mock, session):
+    mock.post("/API/ADSModule/Servers/a1/API/Core/Restart").respond(json={
+        "Title": "Unauthorized Access",
+        "Message": "You do not have permission to use this method (Core.Restart). This method requires the Core.AppManagement.RestartApplication permission.",
+        "StackTrace": None})
+    with pytest.raises(AmpPermissionError) as e:
+        await amp.restart(session, "a1")
     assert not isinstance(e.value, AmpAuthError)
+
+
+@pytest.mark.parametrize("status,exc", [(401, AmpAuthError), (403, AmpPermissionError), (500, AmpError)])
+async def test_http_status_mapping(amp, mock, session, status, exc):
+    mock.post("/API/ADSModule/Servers/a1/API/Core/GetSettingsSpec").respond(status)
+    with pytest.raises(exc):
+        await amp.get_settings(session, "a1", ["modslist"])
+
+
+async def test_non_json_body_is_amp_error(amp, mock, session):
+    mock.post("/API/ADSModule/Servers/a1/API/Core/GetSettingsSpec").respond(200, text="<html>proxy</html>")
+    with pytest.raises(AmpError):
+        await amp.get_settings(session, "a1", ["modslist"])
+
+
+async def test_suffix_collision_prefers_generic_node(amp, mock, session):
+    spec = {"A": [{"Node": "RCONPlugin.Server.Port", "CurrentValue": 1}, {"Node": "Meta.GenericModule.Port", "CurrentValue": 2}]}
+    mock.post("/API/ADSModule/Servers/a1/API/Core/GetSettingsSpec").respond(json=spec)
+    r = mock.post("/API/ADSModule/Servers/a1/API/Core/SetConfigs").respond(json=True)
+    assert await amp.get_settings(session, "a1", ["Port"]) == {"Port": "2"}
+    await amp.set_settings(session, "a1", {"Port": "5"})
+    assert body(r.calls.last)["data"] == {"Meta.GenericModule.Port": "5"}
+
+
+async def test_ambiguous_suffix_raises(amp, mock, session):
+    spec = {"A": [{"Node": "Foo.Bar.Name", "CurrentValue": 1}, {"Node": "Baz.Name", "CurrentValue": 2}]}
+    mock.post("/API/ADSModule/Servers/a1/API/Core/GetSettingsSpec").respond(json=spec)
+    r = mock.post("/API/ADSModule/Servers/a1/API/Core/SetConfigs").respond(json=True)
+    with pytest.raises(AmpError):
+        await amp.set_settings(session, "a1", {"Name": "x"})
+    assert not r.called
+
+
+async def test_read_file_multi_chunk_and_exact_boundary(amp, mock, session, monkeypatch):
+    monkeypatch.setattr(amp_mod, "FILE_CHUNK", 4)
+    r = mock.post("/API/ADSModule/Servers/a1/API/FileManagerPlugin/ReadFileChunk")
+    r.side_effect = [httpx.Response(200, json={"Status": True, "Result": x}) for x in ("abcd", "efgh", "ij")]
+    assert await amp.read_file(session, "a1", "f") == "abcdefghij"
+    assert [body(c)["Offset"] for c in r.calls] == [0, 4, 8]
+    n = len(r.calls)
+    r.side_effect = [httpx.Response(200, json={"Status": True, "Result": x}) for x in ("abcd", "")]
+    assert await amp.read_file(session, "a1", "f") == "abcd"
+    assert [body(c)["Offset"] for c in list(r.calls)[n:]] == [0, 4]
 
 
 async def test_read_file(amp, mock, session):
