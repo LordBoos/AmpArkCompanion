@@ -383,9 +383,10 @@ def create_app(settings: Settings, amp: AmpClient, cf: CurseForge, updates: Upda
 
     @app.get("/api/instances/{id}/restart")
     async def restart_get(si=Depends(instance)):
-        r = updates.restart_state(si[1])
+        r, last = updates.restart_state(si[1]), updates.last_outcome(si[1])
         return {"active": r is not None, "ends_at": r.ends_at.isoformat() if r else None,
-                "reason": r.reason if r else None}
+                "reason": r.reason if r else None,
+                "last": {"at": last[0].isoformat(), "message": last[1]} if last else None}
 
     @app.post("/api/instances/{id}/restart")
     async def restart_post(si=Depends(can_restart)):
@@ -425,7 +426,7 @@ def build_app() -> FastAPI:
     amp = AmpClient(st.amp_url, http)
     cf = CurseForge(st.curseforge_api_key, http, data / "cf-cache")
     upd = UpdateService(amp, cf, lambda: amp.login(st.amp_service_user, st.amp_service_password),
-                        data / "policies.json")
+                        data / "policies.json", rcon_host=st.rcon_host)
     return create_app(st, amp, cf, upd, GameData.load(DATA_DIR), closers=[http.aclose])
 
 

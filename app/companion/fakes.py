@@ -97,6 +97,10 @@ class FakeUpdates:
         self.can_start = True
         self.start_error = None
         self.state = None
+        self.last = None
+
+    def last_outcome(self, iid):
+        return self.last
 
     def last_status(self, iid):
         return self.statuses.get(iid)
@@ -249,6 +253,9 @@ class DemoUpdates(FakeUpdates):
 
     def restart_state(self, iid):
         return self.state
+
+    def last_outcome(self, iid):
+        return None
 
 
 def build_fake_app():

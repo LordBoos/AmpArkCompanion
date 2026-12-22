@@ -9,15 +9,20 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable, Literal
 
-from .amp import AmpAuthError, AmpError, AmpClient, AmpSession
+from .amp import AmpAuthError, AmpError, AmpClient, AmpSession, InstanceStatus
 from .curseforge import CurseForge, CurseForgeError, Mod
 from .modstate import FIELD_DISABLED, FIELD_ENABLED, FIELD_PASSIVE, read_mods
+from .rcon import RconError, RconNoReply, rcon as rcon_command
 
 log = logging.getLogger(__name__)
 
 ModStatus = Literal["current", "pending_restart", "unknown"]
 INTERVALS = (60, 120, 240)
 VERIFY_STEP, VERIFY_POLLS = 10, 30  # 5 min
+EXIT_POLLS, KILL_POLLS = 18, 6  # 3 min for ASA to exit after DoExit, 1 min after Core/Kill
+SAVE_TIMEOUT, RCON_TIMEOUT = 120, 15  # s; a large world saves in seconds, 120 s is generous
+HUNG_STATES = {30, 40}  # AMP Restarting / Stopping
+EXITED_STATES = {0, 100}  # Stopped / Failed (AMP does not start an app that exited on its own)
 DEFAULT_MESSAGE = "Restart serveru za {time} min kvůli aktualizaci módů."
 
 
@@ -77,9 +82,11 @@ class RestartState:
 
 class UpdateService:
     def __init__(self, amp: AmpClient, cf: CurseForge, service_session_factory, store: Path,
-                 clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc), sleep=asyncio.sleep):
+                 clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc), sleep=asyncio.sleep,
+                 rcon=rcon_command, rcon_host: str = ""):
         self.amp, self.cf, self.factory, self.store = amp, cf, service_session_factory, Path(store)
-        self.clock, self.sleep = clock, sleep
+        self.clock, self.sleep, self.rcon, self.rcon_host = clock, sleep, rcon, rcon_host
+        self._last: dict[str, tuple[datetime, str]] = {}
         self._session: AmpSession | None = None
         self._status: dict[str, dict[int, ModStatus]] = {}
         self._checked_at: dict[str, datetime] = {}
@@ -174,27 +181,103 @@ class UpdateService:
         finally:
             self._restarts.pop(iid, None)
 
+    def _step(self, iid: str, msg: str, level=logging.WARNING) -> None:
+        """Log a restart step (never with secrets) and keep it as the last outcome shown in the app."""
+        log.log(level, "Restart %s: %s", iid, msg)
+        self._last[iid] = (self.clock(), msg)
+
+    def last_outcome(self, instance_id: str) -> tuple[datetime, str] | None:
+        return self._last.get(instance_id)
+
+    async def _wait(self, iid: str, done, polls: int) -> tuple[bool, InstanceStatus | None]:
+        """Poll GetStatus every VERIFY_STEP s until done(status); returns (done, last status seen)."""
+        last = None
+        for _ in range(polls):
+            await self.sleep(VERIFY_STEP)
+            try:
+                last = await self._amp(self.amp.get_status, iid)
+            except AmpError:
+                continue
+            if done(last):
+                return True, last
+        return False, last
+
+    @staticmethod
+    def _restarted(since: datetime):
+        return lambda st: st.running and st.started_at is not None and _utc(st.started_at) > since
+
     async def _verify_restart(self, iid: str, requested: datetime) -> None:
-        """Confirm the restart: wait for a running server with a reset uptime."""
+        """Confirm the restart (running server with a reset uptime); recover it if AMP hangs."""
         self._restarts.pop(iid, None)  # the restart was sent: no stale countdown, not cancellable any more
         self._verifying.add(iid)
         try:
-            await self._poll_restart(iid, requested)
+            ok, last = await self._wait(iid, self._restarted(requested), VERIFY_POLLS)
+            if ok:
+                self._step(iid, "confirmed (uptime reset)", logging.INFO)
+            elif last is not None and (last.state in HUNG_STATES or last.running):
+                # stuck in Restarting/Stopping, or still up with the old uptime: AMP never got ASA to exit
+                self._step(iid, f"not confirmed within {VERIFY_POLLS * VERIFY_STEP} s, AMP state {last.state}: "
+                                "recovering via own RCON")
+                await self.recover(iid)
+            else:
+                self._step(iid, f"not confirmed (server not seen running again within {VERIFY_POLLS * VERIFY_STEP} s, "
+                                f"AMP state {last.state if last else 'unknown'}), no recovery attempted")
         finally:
             self._verifying.discard(iid)
 
-    async def _poll_restart(self, iid: str, requested: datetime) -> None:
-        for _ in range(VERIFY_POLLS):
-            await self.sleep(VERIFY_STEP)
-            try:
+    async def recover(self, iid: str) -> None:
+        """Recover a hung AMP restart: SaveWorld + DoExit over own RCON, Core/Kill as last resort, then Core/Start
+        unless AMP starts the server by itself. Every step is logged at WARNING."""
+        since = self.clock()
+        gone = lambda st: st.state in EXITED_STATES or self._restarted(since)(st)  # noqa: E731
+        try:
+            exited = await self._rcon_exit(iid, gone)
+            if not exited:
                 st = await self._amp(self.amp.get_status, iid)
-            except AmpError:
-                continue
-            started = _utc(st.started_at)
-            if st.running and started is not None and started > requested:
-                log.info("Restart %s potvrzen (uptime se vynuloval)", iid)
+                if not gone(st):
+                    self._step(iid, "Core/Kill (unsaved progress since the last save may be lost)")
+                    await self._amp(self.amp.kill, iid)
+                    if not (await self._wait(iid, gone, KILL_POLLS))[0]:
+                        self._step(iid, "recovery failed: server did not stop after Core/Kill")
+                        return
+            st = await self._amp(self.amp.get_status, iid)
+            if self._restarted(since)(st):
+                self._step(iid, "confirmed: AMP started the server again by itself")
                 return
-        log.warning("Restart %s not confirmed (server not seen running again within %d s)", iid, VERIFY_POLLS * VERIFY_STEP)
+            requested = self.clock()
+            self._step(iid, f"server stopped (AMP state {st.state}), sending Core/Start")
+            await self._amp(self.amp.start, iid)  # False = ADS proxy timeout, outcome unknown: verified below
+            ok, last = await self._wait(iid, self._restarted(requested), VERIFY_POLLS)
+            self._step(iid, "confirmed after recovery (uptime reset)" if ok else
+                       f"recovery failed: server not running after Core/Start (AMP state {last.state if last else 'unknown'})")
+        except AmpError as e:
+            self._step(iid, f"recovery failed: AMP error {e}")
+
+    async def _rcon_exit(self, iid: str, gone) -> bool:
+        """SaveWorld (wait for the reply) then DoExit, then wait for the process to exit. False = Kill needed."""
+        try:
+            port, password = await self._amp(self.amp.rcon_target, iid)
+        except AmpError as e:
+            self._step(iid, f"own RCON not possible: {e}")
+            return False
+        try:
+            self._step(iid, f"RCON SaveWorld -> {await self.rcon(self.rcon_host, port, password, 'SaveWorld', SAVE_TIMEOUT)!r}")
+        except RconNoReply as e:  # a slow save must not stop the exit
+            self._step(iid, f"RCON SaveWorld: {e}, sending DoExit anyway")
+        except RconError as e:
+            self._step(iid, f"RCON to {self.rcon_host}:{port} failed: {e}")
+            return False
+        try:
+            self._step(iid, f"RCON DoExit -> {await self.rcon(self.rcon_host, port, password, 'DoExit', RCON_TIMEOUT)!r}")
+        except RconNoReply as e:  # sent; ASA may close the connection while it saves and exits
+            self._step(iid, f"RCON DoExit sent ({e})")
+        except RconError as e:
+            self._step(iid, f"RCON DoExit failed: {e}")
+            return False
+        ok, last = await self._wait(iid, gone, EXIT_POLLS)
+        self._step(iid, f"ASA exited (AMP state {last.state})" if ok else
+                   f"ASA did not exit within {EXIT_POLLS * VERIFY_STEP} s after DoExit")
+        return ok
 
     def cancel_restart(self, instance_id: str) -> bool:
         t = self._tasks.get(instance_id)

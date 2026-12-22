@@ -5,10 +5,12 @@ import pytest
 
 from companion.amp import AmpAuthError, AmpError, Instance, InstanceStatus
 from companion.curseforge import CurseForgeError, Mod
+from companion.rcon import RconError, RconNoReply
 from companion.updates import InstancePolicy, UpdateService, compute_status
 
 UTC = timezone.utc
 T0 = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
+PW = "rcon-secret-pw"
 
 
 def mod(i=1, latest=None):
@@ -18,7 +20,8 @@ def mod(i=1, latest=None):
 
 class FakeAmp:
     def __init__(self):
-        self.running, self.started = True, T0
+        self.running, self.started, self.state = True, T0, 20
+        self.starts, self.kills = 0, 0
         self.console, self.restarts, self.expire = [], 0, 0
         self.restart_result = True
         self.settings = {"modslist": "1,2", "passivemodslist": "3", "disabledmodslist": "4"}
@@ -39,7 +42,7 @@ class FakeAmp:
 
     async def get_status(self, s, iid):
         self._chk(s)
-        return InstanceStatus(self.running, self.started)
+        return InstanceStatus(self.running, self.started, self.state)
 
     async def send_console(self, s, iid, cmd):
         self.console.append(cmd)
@@ -49,6 +52,22 @@ class FakeAmp:
         if self.restart_result:
             self.started = T0 + timedelta(hours=1)  # AMP really restarted: uptime reset
         return self.restart_result
+
+    def hang(self):
+        """As observed: Core/Restart accepted, AMP stuck in State 30 (not running, Uptime 0), ASA still up."""
+        self.running, self.started, self.state = False, None, 30
+
+    async def rcon_target(self, s, iid):
+        return 27315, PW
+
+    async def start(self, s, iid):
+        self.starts += 1
+        self.running, self.started, self.state = True, T0 + timedelta(hours=2), 20
+        return False  # ADS proxy timeout: outcome unknown
+
+    async def kill(self, s, iid):
+        self.kills += 1
+        self.running, self.started, self.state = False, None, 0
 
 
 class FakeCF:
@@ -84,9 +103,29 @@ def svc(amp, cf, tmp_path):
     async def sleep(sec):
         sleeps.append(sec)
 
-    s = UpdateService(amp, cf, factory, tmp_path / "policies.json", clock=lambda: T0, sleep=sleep)
-    s.sleeps, s.logins = sleeps, n
+    rc = FakeRcon(amp)
+    s = UpdateService(amp, cf, factory, tmp_path / "policies.json", clock=lambda: T0, sleep=sleep, rcon=rc, rcon_host="h")
+    s.sleeps, s.logins, s.rc = sleeps, n, rc
     return s
+
+
+class FakeRcon:
+    """ASA behind RCON: DoExit makes the process exit (AMP then shows State 0 unless `on_exit` says otherwise)."""
+    def __init__(self, amp):
+        self.amp, self.calls, self.fail = amp, [], {}
+
+    def on_exit(self):
+        self.amp.running, self.amp.started, self.amp.state = False, None, 0
+
+    async def __call__(self, host, port, password, command, timeout):
+        assert (host, port, password) == ("h", 27315, PW)
+        self.calls.append(command)
+        if command in self.fail:
+            raise self.fail[command]
+        if command == "DoExit":
+            self.on_exit()
+            return "Exiting..."
+        return "World Saved"
 
 
 def test_compute_status():
@@ -274,13 +313,14 @@ async def _unknown_restart(svc, amp, caplog, after_polls):
 async def test_unknown_restart_confirmed_by_reset_uptime(svc, amp, caplog):
     await _unknown_restart(svc, amp, caplog, after_polls=2)
     assert amp.restarts == 1 and svc.restart_state("inst1") is None
-    assert "potvrzen" in caplog.text and not [r for r in caplog.records if r.levelname in ("WARNING", "ERROR")]
+    assert "confirmed" in caplog.text and not [r for r in caplog.records if r.levelname in ("WARNING", "ERROR")]
 
 
-async def test_unknown_restart_not_confirmed_warns_without_second_restart(svc, amp, caplog):
+async def test_unknown_restart_never_seen_again_is_recovered_not_restarted_twice(svc, amp, caplog):
+    """Uptime never reset and the server still runs with the old uptime: AMP never acted, recover (no 2nd Core/Restart)."""
     polls = await _unknown_restart(svc, amp, caplog, after_polls=None)
-    assert polls == 30 and amp.restarts == 1 and svc.restart_state("inst1") is None
-    assert [r.levelname for r in caplog.records if "not confirmed" in r.getMessage()] == ["WARNING"]
+    assert polls >= 30 and amp.restarts == 1 and svc.restart_state("inst1") is None
+    assert svc.rc.calls == ["SaveWorld", "DoExit"] and amp.starts == 1
 
 
 async def test_polling_survives_transient_error_and_blocks_cancel(svc, amp, caplog):
@@ -300,22 +340,99 @@ async def test_polling_survives_transient_error_and_blocks_cancel(svc, amp, capl
     with caplog.at_level("INFO"):
         await svc.start_restart("inst1", "manual")
         await svc.wait_idle("inst1")
-    assert n["n"] == 2 and seen == {"state": None, "cancel": False} and "potvrzen" in caplog.text
+    assert n["n"] == 2 and seen == {"state": None, "cancel": False} and "confirmed" in caplog.text
 
 
-async def test_accepted_restart_still_verified_when_amp_hangs(svc, amp, caplog):
-    """Core/Restart answered Status True but AMP stayed in Restarting (dead RCON link): warn."""
+async def _hung_restart(svc, amp, caplog):
     async def restart(s, iid):
         amp.restarts += 1
-        amp.running, amp.started = False, None  # as observed: State 30 (not running), Uptime 0:00:00:00
+        amp.hang()
         return True
 
     amp.restart = restart
     with caplog.at_level("INFO"):
         await svc.start_restart("inst1", "manual")
         await svc.wait_idle("inst1")
-    assert amp.restarts == 1 and len(svc.sleeps) == 4 + 30
+    assert PW not in caplog.text
+    return [r.getMessage() for r in caplog.records if r.levelname == "WARNING"]
+
+
+async def test_hung_restart_recovered_via_rcon_then_started(svc, amp, caplog):
+    warnings = await _hung_restart(svc, amp, caplog)
+    assert svc.rc.calls == ["SaveWorld", "DoExit"] and amp.kills == 0 and amp.starts == 1
+    assert any("World Saved" in w for w in warnings) and any("Core/Start" in w for w in warnings)
+    assert "confirmed" in svc.last_outcome("inst1")[1]
+
+
+async def test_hung_restart_amp_restarts_by_itself_after_exit(svc, amp, caplog):
+    def exit_and_amp_starts():
+        amp.running, amp.started, amp.state = True, T0 + timedelta(minutes=10), 10
+
+    svc.rc.on_exit = exit_and_amp_starts
+    await _hung_restart(svc, amp, caplog)
+    assert svc.rc.calls == ["SaveWorld", "DoExit"] and amp.starts == 0 and amp.kills == 0
+    assert "confirmed" in svc.last_outcome("inst1")[1]
+
+
+async def test_rcon_failure_falls_back_to_kill(svc, amp, caplog):
+    svc.rc.fail["SaveWorld"] = RconError("RCON authentication failed (wrong admin password)")
+    warnings = await _hung_restart(svc, amp, caplog)
+    assert svc.rc.calls == ["SaveWorld"] and amp.kills == 1 and amp.starts == 1
+    assert any("Core/Kill" in w and "may be lost" in w for w in warnings)
+
+
+async def test_missing_rcon_target_falls_back_to_kill(svc, amp, caplog):
+    async def no_target(s, iid):
+        raise AmpError("RCON port or admin password not available")
+
+    amp.rcon_target = no_target
+    await _hung_restart(svc, amp, caplog)
+    assert svc.rc.calls == [] and amp.kills == 1 and amp.starts == 1
+
+
+async def test_exit_timeout_falls_back_to_kill(svc, amp, caplog):
+    svc.rc.on_exit = lambda: None  # DoExit acknowledged, process never exits
+    await _hung_restart(svc, amp, caplog)
+    assert svc.rc.calls == ["SaveWorld", "DoExit"] and amp.kills == 1 and amp.starts == 1
+
+
+async def test_saveworld_no_reply_still_sends_doexit(svc, amp, caplog):
+    svc.rc.fail["SaveWorld"] = RconNoReply("no reply to SaveWorld (TimeoutError)")
+    await _hung_restart(svc, amp, caplog)
+    assert svc.rc.calls == ["SaveWorld", "DoExit"] and amp.kills == 0 and amp.starts == 1
+
+
+async def test_doexit_without_reply_counts_as_sent(svc, amp, caplog):
+    def no_reply_but_exits():
+        svc.rc.on_exit_orig()
+        raise RconNoReply("no reply to DoExit (IncompleteReadError)")
+
+    svc.rc.on_exit_orig, svc.rc.on_exit = svc.rc.on_exit, no_reply_but_exits
+    await _hung_restart(svc, amp, caplog)
+    assert amp.kills == 0 and amp.starts == 1
+
+
+async def test_failed_restart_without_hang_is_not_recovered(svc, amp, caplog):
+    """Stopped (State 0, e.g. someone stopped it) or crashed (100) is not a hang: warn only, no RCON, no Kill/Start."""
+    async def restart(s, iid):
+        amp.restarts += 1
+        amp.running, amp.started, amp.state = False, None, 100
+        return True
+
+    amp.restart = restart
+    with caplog.at_level("INFO"):
+        await svc.start_restart("inst1", "manual")
+        await svc.wait_idle("inst1")
+    assert svc.rc.calls == [] and amp.kills == 0 and amp.starts == 0
     assert [r.levelname for r in caplog.records if "not confirmed" in r.getMessage()] == ["WARNING"]
+
+
+async def test_recover_called_directly_on_running_server(svc, amp, caplog):
+    """The one-off live test path: recovery on a healthy server saves, exits and starts it again."""
+    with caplog.at_level("INFO"):
+        await svc.recover("inst1")
+    assert svc.rc.calls == ["SaveWorld", "DoExit"] and amp.starts == 1 and amp.kills == 0
+    assert PW not in caplog.text
 
 
 def test_chat_message_folded_to_ascii():

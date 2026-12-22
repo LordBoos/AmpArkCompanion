@@ -398,3 +398,47 @@ async def test_read_file_iteration_guard(amp, mock, session, monkeypatch):
     mock.post("/API/ADSModule/Servers/a1/API/FileManagerPlugin/ReadFileChunk").respond(json={"Status": True, "Result": b64("x")})
     with pytest.raises(AmpError):
         await amp.read_file(session, "a1", "f")
+
+
+async def test_status_keeps_raw_state(amp, mock, session):
+    mock.post("/API/ADSModule/Servers/a1/API/Core/GetStatus").respond(json={"State": 30, "Uptime": "0:00:00:00"})
+    st = await amp.get_status(session, "a1")
+    assert st.state == 30 and not st.running and st.started_at is None
+
+
+async def test_rcon_target_port_from_status_and_password_from_settings(amp, mock, session):
+    mock.post("/API/ADSModule/Servers/a1/API/Core/GetStatus").respond(json={"State": 30, "Uptime": "0:00:00:00", "Ports": [
+        {"Name": "Game Port", "Port": 27313}, {"Name": "RCON Port", "Port": 27315}]})
+    mock.post("/API/ADSModule/Servers/a1/API/Core/GetSettingsSpec").respond(json={"Security": [
+        {"Node": "GenericModule.App.RemoteAdminPassword", "CurrentValue": "pw", "ValType": "String"}]})
+    assert await amp.rcon_target(session, "a1") == (27315, "pw")
+
+
+async def test_rcon_target_missing_password_or_port(amp, mock, session):
+    st = mock.post("/API/ADSModule/Servers/a1/API/Core/GetStatus").respond(json={"State": 30, "Ports": [{"Name": "RCON Port", "Port": 1}]})
+    mock.post("/API/ADSModule/Servers/a1/API/Core/GetSettingsSpec").respond(json={"Security": []})  # no permission
+    with pytest.raises(AmpError):
+        await amp.rcon_target(session, "a1")
+    st.respond(json={"State": 30, "Ports": []})
+    with pytest.raises(AmpError):
+        await amp.rcon_target(session, "a1")
+
+
+async def test_start_and_kill(amp, mock, session):
+    s = mock.post("/API/ADSModule/Servers/a1/API/Core/Start").respond(json={"Status": True})
+    k = mock.post("/API/ADSModule/Servers/a1/API/Core/Kill").respond(json=None)
+    assert await amp.start(session, "a1") is True
+    assert s.calls.last.request.extensions["timeout"]["read"] == 45.0
+    s.respond(json={"Title": "Instance Unavailable", "Message": "x", "StackTrace": ""})  # ADS 30 s proxy timeout
+    assert await amp.start(session, "a1") is False
+    s.respond(json={"Status": False, "Reason": "already running"})
+    with pytest.raises(AmpError):
+        await amp.start(session, "a1")
+    await amp.kill(session, "a1")
+    assert k.called
+
+
+def test_rcon_host_defaults_to_amp_host():
+    env = {"AMP_URL": "http://192.168.0.103:8080/", "AMP_SERVICE_USER": "u", "AMP_SERVICE_PASSWORD": "p", "CURSEFORGE_API_KEY": "k"}
+    assert Settings.from_env(env).rcon_host == "192.168.0.103"
+    assert Settings.from_env({**env, "RCON_HOST": "host.containers.internal"}).rcon_host == "host.containers.internal"

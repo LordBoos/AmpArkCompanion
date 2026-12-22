@@ -61,6 +61,7 @@ textarea { width: 100%; font-family: ui-monospace, Consolas, monospace; font-siz
 .server .sb { padding: 4px 16px 16px; display: grid; gap: 12px; }
 .restart { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .restart .count { font-weight: 600; color: var(--warn); }
+.restart small { flex-basis: 100%; }
 details.policy { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
 details.policy summary { cursor: pointer; color: var(--muted); }
 .form { display: grid; gap: 10px; margin-top: 10px; }

@@ -73,7 +73,7 @@
   }
 
   // ---------- stav ----------
-  const S = { user: null, returnTo: "", instances: null, data: {}, open: null, changed: {}, restart: {}, cats: null,
+  const S = { user: null, returnTo: "", instances: null, data: {}, open: null, changed: {}, restart: {}, lastRestart: {}, cats: null,
     bs: { q: "", cat: "", sort: "popularity", page: 0, results: null, total: 0 }, cleanups: [] };
   const STATES = [["enabled", "Zapnutý"], ["passive", "Pasivní"], ["disabled", "Vypnutý"]];
   const STATUS = { current: ["aktuální", "on"], pending_restart: ["čeká na restart", "warn"], unknown: ["nelze ověřit", ""] };
@@ -101,7 +101,7 @@
     const d = S.data[iid] = S.data[iid] || {};
     try { d.policy = await api(`/instances/${iid}/policy`); } catch (e) { if (!e.message) throw e; }
   }
-  async function loadRestart(iid) { try { const r = await api(`/instances/${iid}/restart`); S.restart[iid] = r.active ? utc(r.ends_at) : null; } catch { /* odpočet je jen doplněk */ } }
+  async function loadRestart(iid) { try { const r = await api(`/instances/${iid}/restart`); S.restart[iid] = r.active ? utc(r.ends_at) : null; S.lastRestart[iid] = r.last; } catch { /* odpočet je jen doplněk */ } }
 
   // ---------- rozvržení a router ----------
   const app = () => document.getElementById("app");
@@ -168,8 +168,8 @@
     renderRight();
     if (S.open) await openServer(S.open);
     const timer = setInterval(() => { for (const iid of Object.keys(S.restart)) tickRestart(iid); }, 1000);
-    const poll = setInterval(() => { const iid = S.open; if (!iid) return; const was = S.restart[iid];
-      loadRestart(iid).then(() => { const now = S.restart[iid]; if (!!was !== !!now || (was && now && Math.abs(was - now) > 2000)) renderRestartBits(iid); }); }, 5000);
+    const poll = setInterval(() => { const iid = S.open; if (!iid) return; const was = S.restart[iid], wasLast = JSON.stringify(S.lastRestart[iid]);
+      loadRestart(iid).then(() => { const now = S.restart[iid]; if (!!was !== !!now || (was && now && Math.abs(was - now) > 2000) || wasLast !== JSON.stringify(S.lastRestart[iid])) renderRestartBits(iid); }); }, 5000);
     S.cleanups.push(() => { clearInterval(timer); clearInterval(poll); });
     if (!S.cats) api("/curseforge/categories").then((c) => { S.cats = c; if (detailId == null) renderRight(); }).catch(() => {});
     if (detailId == null && !S.bs.results) search();
@@ -221,6 +221,8 @@
           await api(`/instances/${iid}/restart`, { method: "POST" }); S.changed[iid] = false; updateBanner();
           await loadRestart(iid); renderRestartBits(iid); toast("Odpočet restartu spuštěn"); }) }));
     }
+    const last = S.lastRestart[iid];  // průběh a výsledek posledního restartu (včetně záchrany přes RCON)
+    if (last) box.append(h("small", { class: "muted", text: `Poslední restart (${new Date(last.at).toLocaleString()}): ${last.message}` }));
     return box;
   }
   function tickRestart(iid, scope) {

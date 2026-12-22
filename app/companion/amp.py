@@ -63,6 +63,7 @@ class Instance:
 class InstanceStatus:
     running: bool
     started_at: datetime | None
+    state: int | None = None  # raw AMP State (30 Restarting, 40 Stopping, 100 Failed ...); running collapses it
 
 
 def _parse_uptime(s: str) -> timedelta | None:
@@ -260,16 +261,35 @@ class AmpClient:
     async def send_console(self, s: AmpSession, iid: str, command: str) -> None:
         await self._icall(s, iid, "Core/SendConsoleMessage", {"message": command})
 
-    async def restart(self, s: AmpSession, iid: str) -> bool:
-        """True = AMP accepted the restart (callers still verify it); False = requested, outcome unknown (the ADS proxy answers
+    async def _app_action(self, s: AmpSession, iid: str, api: str) -> bool:
+        """True = AMP accepted it (callers still verify); False = requested, outcome unknown (the ADS proxy answers
         "Instance Unavailable" after its own 30 s timeout, or our call timed out), verify via get_status."""
-        d = await self._icall(s, iid, "Core/Restart", timeout=RESTART_TIMEOUT,
-                              unknown=(AmpInstanceUnavailable, AmpTimeout))
+        d = await self._icall(s, iid, api, timeout=RESTART_TIMEOUT, unknown=(AmpInstanceUnavailable, AmpTimeout))
         if d is UNKNOWN:
             return False
         if isinstance(d, dict) and d.get("Status") is False:
-            raise AmpError(f"Restart selhal: {d.get('Reason') or d}")
+            raise AmpError(f"{api} selhal: {d.get('Reason') or d}")
         return True
+
+    async def restart(self, s: AmpSession, iid: str) -> bool:
+        return await self._app_action(s, iid, "Core/Restart")
+
+    async def start(self, s: AmpSession, iid: str) -> bool:
+        return await self._app_action(s, iid, "Core/Start")
+
+    async def kill(self, s: AmpSession, iid: str) -> None:
+        await self._icall(s, iid, "Core/Kill")
+
+    async def rcon_target(self, s: AmpSession, iid: str) -> tuple[int, str]:
+        """(RCON port, admin password): port from GetStatus Ports, password from App.RemoteAdminPassword (AMP keeps the
+        current one there, the random one too); reading it needs Settings.GenericModule.App.RemoteAdminPassword."""
+        d = await self._icall(s, iid, "Core/GetStatus")
+        ports = d.get("Ports") if isinstance(d, dict) else None
+        port = next((p.get("Port") for p in ports or [] if isinstance(p, dict) and p.get("Name") == "RCON Port"), None)
+        pw = (await self.get_settings(s, iid, ["RemoteAdminPassword"])).get("RemoteAdminPassword")
+        if not isinstance(port, int) or not pw:
+            raise AmpError("RCON port or admin password not available (missing permission?)")
+        return port, pw
 
     async def get_status(self, s: AmpSession, iid: str) -> InstanceStatus:
         try:
@@ -281,4 +301,5 @@ class AmpClient:
         state = d.get("State")
         running = state in RUNNING_STATES or state in ("Starting", "Ready")
         up = _parse_uptime(d.get("Uptime", "")) if running else None
-        return InstanceStatus(running, datetime.now(timezone.utc) - up if up is not None else None)
+        return InstanceStatus(running, datetime.now(timezone.utc) - up if up is not None else None,
+                              state if isinstance(state, int) else None)

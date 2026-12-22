@@ -271,7 +271,10 @@ def test_restart_get_active(logged_client, fake_updates):
     from companion.updates import RestartState
     fake_updates.state = RestartState(datetime(2026, 1, 1, tzinfo=timezone.utc), "manual")
     r = logged_client.get("/api/instances/inst1/restart").json()
-    assert r == {"active": True, "ends_at": "2026-01-01T00:00:00+00:00", "reason": "manual"}
+    assert r == {"active": True, "ends_at": "2026-01-01T00:00:00+00:00", "reason": "manual", "last": None}
+    fake_updates.last = (datetime(2026, 1, 1, tzinfo=timezone.utc), "RCON SaveWorld -> 'World Saved'")
+    r = logged_client.get("/api/instances/inst1/restart").json()
+    assert r["last"] == {"at": "2026-01-01T00:00:00+00:00", "message": "RCON SaveWorld -> 'World Saved'"}
 
 
 def test_fake_mode_app(monkeypatch):

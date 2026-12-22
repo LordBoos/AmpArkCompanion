@@ -1,4 +1,5 @@
 import os
+from urllib.parse import urlparse
 from dataclasses import dataclass
 
 
@@ -9,6 +10,7 @@ class Settings:
     amp_service_password: str
     curseforge_api_key: str
     data_dir: str
+    rcon_host: str = ""  # where the instances' ASA RCON ports listen; default: the AMP_URL host (single-host ADS)
 
     @classmethod
     def from_env(cls, env=None) -> "Settings":
@@ -19,6 +21,7 @@ class Settings:
             amp_service_password=e.get("AMP_SERVICE_PASSWORD", ""),
             curseforge_api_key=e.get("CURSEFORGE_API_KEY", ""),
             data_dir=e.get("COMPANION_DATA_DIR", "/mnt/storage/ark-companion"),
+            rcon_host=e.get("RCON_HOST") or urlparse(e.get("AMP_URL", "")).hostname or "",
         )
 
     def missing(self) -> list[str]:
