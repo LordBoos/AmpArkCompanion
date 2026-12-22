@@ -186,7 +186,7 @@ def test_curseforge_routes(logged_client):
 
 
 def test_gamedata(logged_client):
-    assert logged_client.get("/api/gamedata/items?q=metal").json()[0]["class_name"].endswith("MetalIngot_C")
+    assert logged_client.get("/api/gamedata/items?q=metal%20ingot").json()[0]["class_name"].endswith("MetalIngot_C")
     assert logged_client.get("/api/gamedata/creatures?q=").json() == []
 
 

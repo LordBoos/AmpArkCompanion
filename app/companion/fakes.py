@@ -123,8 +123,15 @@ class FakeUpdates:
 
 
 def fake_gamedata():
-    return GameData([Item("Metal Ingot", "PrimalItemResource_MetalIngot_C", "Resource", 100)],
-                    [Creature("Rex", "Rex_Character_BP_C")])
+    return GameData([Item("Metal Ingot", "PrimalItemResource_MetalIngot_C", "Resource", 100),
+                     Item("Metal", "PrimalItemResource_Metal_C", "Resource", 100),
+                     Item("Stone", "PrimalItemResource_Stone_C", "Resource", 100),
+                     Item("Wood", "PrimalItemResource_Wood_C", "Resource", 100),
+                     Item("Hide", "PrimalItemResource_Hide_C", "Resource", 100),
+                     Item("Pistol", "PrimalItemWeapon_Pistol_C", "Weapon", None),
+                     Item("Metal Pickaxe", "PrimalItemToolMetalPick_C", "Tool", 1)],
+                    [Creature("Rex", "Rex_Character_BP_C"), Creature("Raptor", "Raptor_Character_BP_C"),
+                     Creature("Dodo", "Dodo_Character_BP_C"), Creature("Giganotosaurus", "Gigant_Character_BP_C")])
 
 
 # --- ukázková data pro COMPANION_FAKE=1 (ruční zkoušení frontendu bez AMP a CurseForge) ---
@@ -198,7 +205,15 @@ class DemoAmp(FakeAmp):
                       "stacks": 'ConfigOverrideItemMaxQuantity=(ItemClassString="PrimalItemResource_MetalIngot_C",'
                                 'Quantity=(MaxItemQuantity=500,bIgnoreMultiplier=true))\n'
                                 "ConfigOverrideItemMaxQuantity=(rozbitý řádek",
-                      "PlayerBaseStatMultipliers[0]": "1.5"},
+                      "crafting": 'ConfigOverrideItemCraftingCosts=(ItemClassString="PrimalItemWeapon_Pistol_C",'
+                                  'BaseCraftingResourceRequirements=((ResourceItemTypeString="PrimalItemResource_MetalIngot_C",'
+                                  'BaseResourceRequirement=10.0,bCraftingRequireExactResourceType=false),'
+                                  '(ResourceItemTypeString="PrimalItemResource_Hide_C",BaseResourceRequirement=5.0,'
+                                  'bCraftingRequireExactResourceType=true)))',
+                      "npc": 'NPCReplacements=(FromClassName="Rex_Character_BP_C",ToClassName="Raptor_Character_BP_C")\n'
+                             'NPCReplacements=(FromClassName="Dodo_Character_BP_C",ToClassName="")',
+                      "PlayerBaseStatMultipliers[0]": "1.5",
+                      "PerLevelStatsMultiplier_DinoTamed[8]": "2"},
             "demo2": {"modslist": "1015470"},
         }
 

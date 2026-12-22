@@ -80,7 +80,7 @@
   const WARN = "ASA ze světa smaže všechno, co mód vytvořil (stavby, dinosauři, itemy). Chceš místo toho přepnout na Pasivní?";
   const PAGE = 20;
 
-  const Companion = { h, api, act, toast, dialog, choice, state: S, routes: {} };
+  const Companion = { h, api, act, toast, dialog, choice, state: S, routes: {}, leaveGuard: null, markChanged: (iid) => markChanged(iid) };
   window.Companion = Companion;
 
   // AMP drží tři oddělené seznamy, takže pořadí platí jen uvnitř stavu; zobrazujeme stejně jako po načtení ze serveru
@@ -105,7 +105,7 @@
 
   // ---------- rozvržení a router ----------
   const app = () => document.getElementById("app");
-  function cleanup() { S.cleanups.forEach((f) => f()); S.cleanups = []; }
+  function cleanup() { S.cleanups.forEach((f) => f()); S.cleanups = []; Companion.leaveGuard = null; }
 
   function shell(active) {
     const bar = h("header", { class: "topbar" }, h("h1", { text: "ARK Companion" }),
@@ -122,9 +122,14 @@
   function updateBanner() { const b = document.getElementById("restart-banner"); if (b) b.hidden = !Object.values(S.changed).some(Boolean); }
   const markChanged = (iid) => { S.changed[iid] = true; updateBanner(); };
 
+  let curHash = location.hash || "#/mods", skipRoute = false;
   async function route() {
-    cleanup();
+    if (skipRoute) { skipRoute = false; return; }
     const hash = location.hash || "#/mods";
+    // obrazovka s neuloženými změnami může odchod zrušit (vrátíme hash a další hashchange přeskočíme)
+    if (Companion.leaveGuard && hash !== curHash && hash !== "#/login" && !(await Companion.leaveGuard())) { skipRoute = true; location.hash = curHash; return; }
+    curHash = hash;
+    cleanup();
     if (hash === "#/login") return viewLogin();
     if (!S.instances) { try { await loadInstances(); } catch (e) { if (e.message) { app().replaceChildren(h("div", { class: "empty", text: e.message })); } return; } }
     let m;
@@ -132,7 +137,6 @@
     if ((m = hash.match(/^#\/mods\/(\d+)$/))) return viewMods(Number(m[1]));
     const name = hash.replace(/^#\//, "");
     if (Companion.routes[name]) return Companion.routes[name](shell(name));
-    if (name === "overrides") { shell("overrides").append(h("div", { class: "empty", text: "Editor overrides – připravuje se" })); return; }
     location.hash = "#/mods";
   }
 
