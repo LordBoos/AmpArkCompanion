@@ -18,8 +18,8 @@ def stat_field_name(prefix: str, index: int) -> str:
 
 # Výchozí hodnoty hry podle ark.wiki.gg (Server configuration: PlayerBaseStatMultipliers, PerLevelStatsMultiplier);
 # jediný zdroj pravdy pro šablonu (DefaultValue) i API. Co tu není uvedeno, je 1.
+# PlayerBaseStatMultipliers zůstává všude 1 (neutrální násobič; wiki u ASA neuvádí jistou hodnotu).
 _DEFAULT_EXCEPTIONS = {
-    "PlayerBaseStatMultipliers": {6: "0", 8: "0", 9: "0", 10: "0", 11: "0"},
     "PerLevelStatsMultiplier_DinoTamed": {0: "0.2", 8: "0.17"},
     "PerLevelStatsMultiplier_DinoTamed_Add": {0: "0.14", 8: "0.14"},
     "PerLevelStatsMultiplier_DinoTamed_Affinity": {0: "0.44", 8: "0.44"},

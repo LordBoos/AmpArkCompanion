@@ -226,7 +226,7 @@
   const statTable = (cols, note) => [hint(note), h("div", { class: "ov-scroll" }, h("table", { class: "ov-table stats" },
     h("thead", {}, h("tr", {}, h("th", { text: "Statistika" }), cols.map(([, t]) => h("th", { text: t })))),
     h("tbody", {}, STATS.map((n, i) => h("tr", {}, h("td", { text: n }), cols.map(([p]) => h("td", {}, statInput(`${p}[${i}]`))))))))];
-  const tabBase = () => statTable([[BASE, "Násobič"]], "Násobič základní hodnoty statistiky nových hráčů. Prázdné políčko = výchozí hodnota hry (šedé číslo v políčku, většinou 1). Hodnota je číslo 0 nebo větší.");
+  const tabBase = () => statTable([[BASE, "Násobič"]], "Násobič základní hodnoty statistiky nových hráčů. Prázdné políčko = výchozí hodnota hry (1). Hodnota je číslo 0 nebo větší.");
   const tabLevel = () => statTable(LEVEL, "Násobiče bonusu za každý přidaný level. Prázdné políčko = výchozí hodnota hry (šedé číslo v políčku; ochočení tvorové mají u zdraví a útoku nižší výchozí hodnoty). Hodnota je číslo větší než 0, 0 hra bere jako 1.0 – pro téměř nulový růst použij např. 0.01.");
   const TAB_FN = { stacks: tabStacks, crafting: tabCrafting, npc: tabNpc, base: tabBase, level: tabLevel };
 

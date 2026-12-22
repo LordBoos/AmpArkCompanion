@@ -84,7 +84,7 @@ def test_stat_fields_use_game_defaults(generated):
     assert fields["PerLevelStatsMultiplier_DinoTamed_Affinity[8]"]["DefaultValue"] == "0.44"
     assert fields["PerLevelStatsMultiplier_Player[0]"]["DefaultValue"] == "1"
     base = fields["PlayerBaseStatMultipliers[8]"]
-    assert base["DefaultValue"] == "0" and base["MinValue"] == "0"
+    assert base["DefaultValue"] == "1" and base["MinValue"] == "0"
     assert not any("1 = výchozí" in f.get("Description", "") for f in fields.values())
 
 

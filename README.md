@@ -26,7 +26,7 @@ Poznámky ke chování šablony:
 - Stage "Companion Prestart Download" má `SkipOnFailure=false`: výpadek GitHubu zablokuje aktualizaci i start instance. Je to záměr (bez aktuálních skriptů by se start neměl provést).
 - Overrides a nastavení módů slučuje do `Game.ini` / `GameUserSettings.ini` pouze linuxový prestart skript. Windows hostitelé AMP se nesloučí.
 - Z polí overrides bere prestart jen řádky `ConfigOverrideItemMaxQuantity`, `ConfigOverrideItemCraftingCosts` a `NPCReplacements`, ostatní ignoruje. Sekce módů, které vložil, si pamatuje v `companion/.merged-gus` a `companion/.merged-game` instance a po odebrání z pole je při dalším startu z ini smaže. Sekce spravované AMP (`[ServerSettings]`, `[SessionSettings]`, `[/Script/ShooterGame.ShooterGameMode]` ...) z polí módů nikdy nepřevezme.
-- Výchozí hodnoty polí statistik (`DefaultValue`) jsou podle ark.wiki.gg (tabulka `STAT_DEFAULTS` v `app/companion/overrides.py`): ochočení tvorové mají u zdraví a útoku za level 0.2 / 0.17, `_Add` 0.14 a `_Affinity` 0.44, ostatní 1; `PlayerBaseStatMultipliers` u indexů 6 a 8–11 hodnotu 0. Násobiče za level mají minimum 0.01 (0 hra bere jako 1.0).
+- Výchozí hodnoty polí statistik (`DefaultValue`) jsou podle ark.wiki.gg (tabulka `STAT_DEFAULTS` v `app/companion/overrides.py`): ochočení tvorové mají u zdraví a útoku za level 0.2 / 0.17, `_Add` 0.14 a `_Affinity` 0.44, ostatní (včetně všech `PlayerBaseStatMultipliers`) 1. Násobiče za level mají minimum 0.01 (0 hra bere jako 1.0).
 - Nastavení módu: když necháš název sekce prázdný a první řádek textu je `[Název]`, aplikace název převezme z něj.
 
 ## 2. Servisní uživatel a role v AMP
