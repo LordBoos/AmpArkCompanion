@@ -1,3 +1,4 @@
+import asyncio
 import base64
 import json
 from datetime import datetime, timedelta, timezone
@@ -170,9 +171,9 @@ async def test_ambiguous_suffix_raises(amp, mock, session):
 async def test_read_file_multi_chunk_and_exact_boundary(amp, mock, session, monkeypatch):
     monkeypatch.setattr(amp_mod, "FILE_CHUNK", 4)
     r = mock.post("/API/ADSModule/Servers/a1/API/FileManagerPlugin/ReadFileChunk")
-    r.side_effect = [httpx.Response(200, json={"Status": True, "Result": b64(x)}) for x in ("abcd", "efgh", "ij")]
+    r.side_effect = [httpx.Response(200, json={"Status": True, "Result": b64(x)}) for x in ("abcd", "efgh", "ij", "")]
     assert await amp.read_file(session, "a1", "f") == "abcdefghij"
-    assert [body(c)["Offset"] for c in r.calls] == [0, 4, 8]
+    assert [body(c)["Offset"] for c in r.calls] == [0, 4, 8, 10]
     n = len(r.calls)
     r.side_effect = [httpx.Response(200, json={"Status": True, "Result": b64(x)}) for x in ("abcd", "")]
     assert await amp.read_file(session, "a1", "f") == "abcd"
@@ -180,9 +181,10 @@ async def test_read_file_multi_chunk_and_exact_boundary(amp, mock, session, monk
 
 
 async def test_read_file(amp, mock, session):
-    r = mock.post("/API/ADSModule/Servers/a1/API/FileManagerPlugin/ReadFileChunk").respond(json={"Status": True, "Result": b64("[x]\nA=ěš\n")})
+    r = mock.post("/API/ADSModule/Servers/a1/API/FileManagerPlugin/ReadFileChunk")
+    r.side_effect = [httpx.Response(200, json={"Status": True, "Result": b64(x)}) for x in ("[x]\nA=ěš\n", "")]
     assert await amp.read_file(session, "a1", "ShooterGame/Saved/Config/WindowsServer/Game.ini") == "[x]\nA=ěš\n"
-    assert body(r.calls.last)["Filename"].endswith("Game.ini") and body(r.calls.last)["Offset"] == 0
+    assert body(r.calls[0])["Filename"].endswith("Game.ini") and body(r.calls[0])["Offset"] == 0
 
 
 async def test_read_missing_file_returns_none(amp, mock, session):
@@ -271,9 +273,11 @@ async def test_instance_session_via_manage_instance(amp, mock, session):
 
 async def test_instance_session_renewed_once_after_instance_restart(amp, mock, session):
     st = mock.post("/API/ADSModule/Servers/a1/API/Core/GetStatus")
+    mock["ilogin"].side_effect = [httpx.Response(200, json={"success": True, "sessionID": f"isid-{n}"}) for n in (1, 2)]
     st.side_effect = [httpx.Response(200, json=EXPIRED), httpx.Response(200, json={"State": 0, "Uptime": "0:00:00:00"})]
     assert not (await amp.get_status(session, "a1")).running
     assert mock["manage"].call_count == 2
+    assert [body(c)["SESSIONID"] for c in st.calls] == ["isid-1", "isid-2"]  # renewal really switched to the new SID
 
 
 @pytest.mark.parametrize("reason,exc", [("The specified instance is not running", AmpInstanceUnavailable),
@@ -294,3 +298,76 @@ async def test_list_field_written_as_json_array(amp, mock, session):
     assert body(r.calls.last)["data"] == {"Meta.GenericModule.stacks": '["a=1", "", "b=2"]'}
     await amp.set_settings(session, "a1", {"stacks": ""})
     assert body(r.calls.last)["data"] == {"Meta.GenericModule.stacks": "[]"}
+
+
+async def test_concurrent_first_calls_create_one_instance_session(amp, mock, session):
+    mock.post("/API/ADSModule/Servers/a1/API/Core/GetStatus").respond(json={"State": 0, "Uptime": "0:00:00:00"})
+    await asyncio.gather(*[amp.get_status(session, "a1") for _ in range(5)])
+    assert mock["manage"].call_count == 1 and mock["ilogin"].call_count == 1
+
+
+async def test_renewal_keeps_newer_sid_of_concurrent_caller(amp, mock, session):
+    session.instances["a1"] = "old"
+    st = mock.post("/API/ADSModule/Servers/a1/API/Core/GetStatus")
+
+    def reply(request):
+        if json.loads(request.content)["SESSIONID"] == "old":
+            session.instances["a1"] = "new"  # another caller already renewed
+            return httpx.Response(200, json=EXPIRED)
+        return httpx.Response(200, json={"State": 0, "Uptime": "0:00:00:00"})
+    st.side_effect = reply
+    await amp.get_status(session, "a1")
+    assert session.instances["a1"] == "new" and mock["manage"].call_count == 0
+
+
+async def test_logout_logs_out_instance_sessions_then_ads(amp, mock, session):
+    session.instances.update({"a1": "isid-a", "a2": "isid-b"})
+    out = mock.post(url__regex=r"/API/ADSModule/Servers/a\d/API/Core/Logout$")
+    out.side_effect = [httpx.Response(200, json=EXPIRED), httpx.Response(200)]  # errors are ignored
+    ads = mock.post("/API/Core/Logout").respond(200)
+    await amp.logout(session)
+    assert sorted(body(c)["SESSIONID"] for c in out.calls) == ["isid-a", "isid-b"]
+    assert ads.called and session.instances == {}
+
+
+async def test_proxied_login_failure_is_permission_error(amp, mock, session):
+    mock["ilogin"].respond(json={"result": 0, "success": False, "sessionID": None})
+    with pytest.raises(AmpPermissionError):
+        await amp.get_status(session, "a1")
+
+
+async def test_manage_instance_auth_error_propagates_without_retry(amp, mock, session):
+    mock["manage"].respond(json=EXPIRED)
+    with pytest.raises(AmpAuthError):
+        await amp.get_status(session, "a1")
+    assert mock["manage"].call_count == 1
+
+
+async def test_list_detected_by_value_when_valtype_is_not_list(amp, mock, session):
+    spec = {"A": [{"Node": "Meta.GenericModule.stacks", "CurrentValue": ["x"], "ValType": "String"}]}
+    mock.post("/API/ADSModule/Servers/a1/API/Core/GetSettingsSpec").respond(json=spec)
+    r = mock.post("/API/ADSModule/Servers/a1/API/Core/SetConfigs").respond(json=True)
+    await amp.set_settings(session, "a1", {"stacks": "a=1\nb=2"})
+    assert body(r.calls.last)["data"] == {"Meta.GenericModule.stacks": '["a=1", "b=2"]'}
+
+
+async def test_list_field_crlf(amp, mock, session):
+    spec = {"A": [{"Node": "Meta.GenericModule.stacks", "CurrentValue": [], "ValType": "List<string>"}]}
+    mock.post("/API/ADSModule/Servers/a1/API/Core/GetSettingsSpec").respond(json=spec)
+    r = mock.post("/API/ADSModule/Servers/a1/API/Core/SetConfigs").respond(json=True)
+    await amp.set_settings(session, "a1", {"stacks": "a=1\r\nb=2\r\n"})
+    assert body(r.calls.last)["data"] == {"Meta.GenericModule.stacks": '["a=1", "b=2"]'}
+
+
+async def test_read_file_stops_on_empty_chunk_even_if_short_chunks(amp, mock, session, monkeypatch):
+    monkeypatch.setattr(amp_mod, "FILE_CHUNK", 4)
+    r = mock.post("/API/ADSModule/Servers/a1/API/FileManagerPlugin/ReadFileChunk")
+    r.side_effect = [httpx.Response(200, json={"Status": True, "Result": b64(x)}) for x in ("ab", "cd", "")]
+    assert await amp.read_file(session, "a1", "f") == "abcd"  # server may return fewer bytes than requested
+
+
+async def test_read_file_iteration_guard(amp, mock, session, monkeypatch):
+    monkeypatch.setattr(amp_mod, "MAX_CHUNKS", 3)
+    mock.post("/API/ADSModule/Servers/a1/API/FileManagerPlugin/ReadFileChunk").respond(json={"Status": True, "Result": b64("x")})
+    with pytest.raises(AmpError):
+        await amp.read_file(session, "a1", "f")

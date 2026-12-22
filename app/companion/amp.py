@@ -1,5 +1,7 @@
 """Async klient AMP API (ADS, edice Advanced 2.8). Tvary odpovědí viz docs/amp-api-notes.md."""
+import asyncio
 import base64
+import contextlib
 import json
 import logging
 from dataclasses import dataclass, field
@@ -12,6 +14,7 @@ TEMPLATE_CONFIG_MANIFEST = "ark-sa-companionconfig.json"
 # AppState z ADS GetInstances: 10 Starting, 20 Ready (shortcut: ostatní stavy bereme jako neběžící)
 RUNNING_STATES = {10, 20}
 FILE_CHUNK = 4 * 1024 * 1024
+MAX_CHUNKS = 256  # guard against a server that never returns an empty chunk (1 GiB at the default chunk size)
 log = logging.getLogger(__name__)
 
 
@@ -37,6 +40,8 @@ class AmpSession:
     username: str
     # session instancí (InstanceID -> SESSIONID): ADS session instance přes proxy nepřijímají
     instances: dict[str, str] = field(default_factory=dict, compare=False, repr=False)
+    # per-instance locks so concurrent first calls do not create duplicate instance sessions
+    locks: dict[str, asyncio.Lock] = field(default_factory=dict, compare=False, repr=False)
 
 
 @dataclass(frozen=True)
@@ -115,6 +120,8 @@ class AmpClient:
         d = await self._call("ADSModule/ManageInstance", {"InstanceId": iid}, s)
         if not isinstance(d, dict) or not d.get("Status") or not isinstance(d.get("Result"), str):
             reason = str(d.get("Reason") if isinstance(d, dict) else d)
+            # shortcut: classified by English substrings of AMP's Reason text, so a localized or reworded AMP falls
+            # through to a generic AmpError; upgrade when AMP offers a machine-readable code
             if "not running" in reason:
                 raise AmpInstanceUnavailable(reason)
             if "permission" in reason:
@@ -129,12 +136,17 @@ class AmpClient:
     async def _icall(self, s: AmpSession, iid: str, api: str, body: dict | None = None):
         """Volání instance se session instance; neplatnou (restart procesu instance) obnoví nejvýše jednou."""
         for retry in (False, True):
-            if iid not in s.instances:
-                s.instances[iid] = await self._instance_login(s, iid)
+            sid = s.instances.get(iid)
+            if sid is None:
+                async with s.locks.setdefault(iid, asyncio.Lock()):
+                    sid = s.instances.get(iid)
+                    if sid is None:
+                        sid = s.instances[iid] = await self._instance_login(s, iid)
             try:
-                return await self._call(self._inst(iid, api), body, AmpSession(s.instances[iid], s.username))
+                return await self._call(self._inst(iid, api), body, AmpSession(sid, s.username))
             except AmpAuthError:
-                s.instances.pop(iid, None)
+                if s.instances.get(iid) == sid:  # a concurrent caller may already have renewed it
+                    del s.instances[iid]
                 if retry:
                     raise
 
@@ -145,6 +157,10 @@ class AmpClient:
         return AmpSession(d["sessionID"], username)
 
     async def logout(self, s: AmpSession) -> None:
+        for iid, sid in list(s.instances.items()):  # best effort, the ADS logout must still happen
+            with contextlib.suppress(AmpError):
+                await self._call(self._inst(iid, "Core/Logout"), {}, AmpSession(sid, s.username))
+        s.instances.clear()
         await self._call("Core/Logout", {}, s)
 
     async def list_ark_instances(self, s: AmpSession) -> list[Instance]:
@@ -185,14 +201,15 @@ class AmpClient:
         if missing:
             raise AmpError(f"Instance nemá nastavení: {', '.join(missing)}")
         # list pole (ValType List<string>) AMP přijme jen jako JSON pole, řetězec s \n odmítne
-        data = {m[f]["Node"]: json.dumps(v.splitlines()) if str(m[f].get("ValType", "")).startswith("List") else v
-                for f, v in values.items()}
+        def is_list(it):
+            return str(it.get("ValType", "")).startswith("List") or isinstance(it.get("CurrentValue"), list)
+        data = {m[f]["Node"]: json.dumps(v.splitlines()) if is_list(m[f]) else v for f, v in values.items()}
         if await self._icall(s, iid, "Core/SetConfigs", {"data": data}) is False:
             raise AmpError("SetConfigs selhalo")
 
     async def read_file(self, s: AmpSession, iid: str, rel_path: str) -> str | None:
         out, off = b"", 0
-        while True:
+        for _ in range(MAX_CHUNKS):
             d = await self._icall(s, iid, "FileManagerPlugin/ReadFileChunk",
                                   {"Filename": rel_path, "Offset": off, "ChunkSize": FILE_CHUNK})
             if not isinstance(d, dict) or d.get("Status") is False:
@@ -203,10 +220,11 @@ class AmpClient:
                 chunk = base64.b64decode(d.get("Result") or "", validate=True)
             except ValueError as e:
                 raise AmpError(f"Čtení souboru {rel_path}: odpověď není base64") from e
-            out += chunk
-            if len(chunk) < FILE_CHUNK:
+            if not chunk:  # a server may return fewer bytes than requested, only an empty chunk means EOF
                 return out.decode("utf-8-sig", errors="replace")
+            out += chunk
             off += len(chunk)
+        raise AmpError(f"Čtení souboru {rel_path}: příliš mnoho bloků")
 
     async def has_permission(self, s: AmpSession, iid: str, node: str) -> bool | None:
         """Má session na instanci oprávnění node? None = AMP odpověď nedal (volající rozhodne).
