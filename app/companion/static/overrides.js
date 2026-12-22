@@ -14,7 +14,7 @@
   const CLS_ERR = "Class name smí obsahovat jen písmena a číslice bez diakritiky a znaky _ . / - (bez mezer).";
   const NONE = "žádný (vypnout spawn)";
 
-  let tab = "stacks", m = null, snap = "", status = "", unparsedOpen = false;
+  let tab = "stacks", m = null, snap = "", status = "", unparsedOpen = false, defaults = {}, loadSeq = 0, saving = false;
   let main, body, saveBtn, dirtyPill, selCraft = 0;
 
   // ---------- data itemů a tvorů (cache podle class name) ----------
@@ -81,31 +81,35 @@
   const isDirty = () => !!m && clean() !== snap;
   function touch() {
     const d = isDirty();
-    if (saveBtn) saveBtn.disabled = !d;
+    if (saveBtn) saveBtn.disabled = !d || saving;
     if (dirtyPill) dirtyPill.hidden = !d;
     window.Companion.leaveGuard = d ? leave : null;
   }
   async function leave() {
-    return (await choice("Neuložené změny", "Máš neuložené změny. Opravdu chceš odejít a zahodit je?", [{ label: "Zůstat a uložit", cls: "primary" }, { label: "Odejít bez uložení", cls: "danger" }])) === 1;
+    return (await choice("Neuložené změny", "Máš neuložené změny. Opravdu chceš odejít a zahodit je?", [{ label: "Zůstat", cls: "primary" }, { label: "Odejít bez uložení", cls: "danger" }])) === 1;
   }
   const onUnload = (e) => { if (isDirty()) { e.preventDefault(); e.returnValue = ""; } };
 
   async function load(iid) {
+    const my = ++loadSeq; // po rychlém přepnutí serveru vyhrává poslední požadavek
     status = "Načítám…"; m = null; render();
     try {
       const r = await api(`/instances/${iid}/overrides`);
+      if (my !== loadSeq) return;
       m = { iid, stacks: r.stacks, crafting: r.crafting, npc: r.npc, stats: r.stats || {}, unparsed: r.unparsed || [] };
+      defaults = r.stat_defaults || {};
       snap = clean(); status = ""; selCraft = 0;
-    } catch (e) { status = e.message || "Nepodařilo se načíst overrides."; }
+    } catch (e) { if (my !== loadSeq) return; status = e.message || "Nepodařilo se načíst overrides."; }
     render(); touch();
   }
 
   function validate() {
     for (const s of m.stacks) if (!Number.isInteger(s.max_quantity) || s.max_quantity < 0) return `Max. stack u ${s.item_class} musí být celé číslo 0 nebo větší.`;
     for (const c of m.crafting) for (const r of c.resources) if (!Number.isFinite(r.amount) || r.amount < 0) return `Počet suroviny ${r.resource_class} v receptu ${c.item_class} musí být číslo 0 nebo větší.`;
-    for (const [f, v] of Object.entries(m.stats)) if (!NUM.test(v)) {
+    for (const [f, v] of Object.entries(m.stats)) {
       const [, p, i] = f.match(/^(.*)\[(\d+)\]$/), col = p === BASE ? "základní statistiky" : LEVEL.find(([k]) => k === p)[1];
-      return `Statistika ${STATS[i]} (${col}) musí být číslo 0 nebo větší (tečka jako desetinný oddělovač).`;
+      if (!NUM.test(v)) return `Statistika ${STATS[i]} (${col}) musí být číslo 0 nebo větší (tečka jako desetinný oddělovač).`;
+      if (p !== BASE && Number(v) === 0) return `Statistika ${STATS[i]} (${col}): hra bere 0 jako 1.0, pro téměř nulový růst použij např. 0.01.`;
     }
     for (const c of [...m.stacks.map((x) => x.item_class), ...m.crafting.map((x) => x.item_class), ...m.crafting.flatMap((x) => x.resources.map((r) => r.resource_class)),
       ...m.npc.flatMap((x) => [x.from_class, x.to_class].filter(Boolean))]) if (!CLS.test(c)) return `${c}: ${CLS_ERR}`;
@@ -114,12 +118,13 @@
   function save() {
     const err = validate();
     if (err) { toast(err, "error"); return; }
+    saving = true; touch();
     return act(async () => {
       const iid = m.iid, { stacks, crafting, npc, stats, unparsed } = m;
       await api(`/instances/${iid}/overrides`, { method: "PUT", body: { stacks, crafting, npc, stats, unparsed } });
       window.Companion.markChanged(iid); toast("Uloženo");
-      await load(iid);
-    });
+      if (S.open === iid) await load(iid); // mezitím přepnutý server se nepřekresluje daty tohoto
+    }).finally(() => { saving = false; touch(); });
   }
 
   // ---------- pomocné prvky ----------
@@ -211,17 +216,18 @@
   }
 
   function statInput(field) {
-    const i = h("input", { type: "text", inputmode: "decimal", placeholder: "výchozí", value: m.stats[field] || "", "aria-label": field, oninput: () => {
+    const def = defaults[field] ?? "1", perLevel = !field.startsWith(BASE);
+    const i = h("input", { type: "text", inputmode: "decimal", placeholder: def, title: "Výchozí: " + def, value: m.stats[field] || "", "aria-label": `${field} (výchozí ${def})`, oninput: () => {
       const v = i.value.trim();
       if (v) m.stats[field] = v; else delete m.stats[field];
-      i.setAttribute("aria-invalid", String(!!v && !NUM.test(v))); touch(); } });
+      i.setAttribute("aria-invalid", String(!!v && (!NUM.test(v) || (perLevel && Number(v) === 0)))); touch(); } });
     return i;
   }
   const statTable = (cols, note) => [hint(note), h("div", { class: "ov-scroll" }, h("table", { class: "ov-table stats" },
     h("thead", {}, h("tr", {}, h("th", { text: "Statistika" }), cols.map(([, t]) => h("th", { text: t })))),
     h("tbody", {}, STATS.map((n, i) => h("tr", {}, h("td", { text: n }), cols.map(([p]) => h("td", {}, statInput(`${p}[${i}]`))))))))];
-  const tabBase = () => statTable([[BASE, "Násobič"]], "Násobič základní hodnoty statistiky nových hráčů. Prázdné políčko = výchozí hodnota hry (1). Hodnota je číslo 0 nebo větší.");
-  const tabLevel = () => statTable(LEVEL, "Násobiče bonusu za každý přidaný level. Prázdné políčko = výchozí hodnota hry. Hodnota je číslo 0 nebo větší.");
+  const tabBase = () => statTable([[BASE, "Násobič"]], "Násobič základní hodnoty statistiky nových hráčů. Prázdné políčko = výchozí hodnota hry (šedé číslo v políčku, většinou 1). Hodnota je číslo 0 nebo větší.");
+  const tabLevel = () => statTable(LEVEL, "Násobiče bonusu za každý přidaný level. Prázdné políčko = výchozí hodnota hry (šedé číslo v políčku; ochočení tvorové mají u zdraví a útoku nižší výchozí hodnoty). Hodnota je číslo větší než 0, 0 hra bere jako 1.0 – pro téměř nulový růst použij např. 0.01.");
   const TAB_FN = { stacks: tabStacks, crafting: tabCrafting, npc: tabNpc, base: tabBase, level: tabLevel };
 
   // ---------- vykreslení ----------

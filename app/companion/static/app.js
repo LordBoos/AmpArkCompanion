@@ -298,10 +298,11 @@
   }
 
   async function changeState(iid, m, st) {
-    if (m.state === "enabled" && st === "disabled") {
+    if (m.state !== "disabled" && st === "disabled") { // i z pasivního: ASA ze světa smaže data módu
       const c = await choice("Vypnout mód?", WARN, [{ label: "Pasivní", cls: "primary" }, { label: "Pokračovat", cls: "danger" }, { label: "Zrušit" }]);
       if (c === null || c === 2) return;
       if (c === 0) st = "passive";
+      if (st === m.state) return; // už je pasivní, není co měnit
     }
     await act(async () => {
       try { await api(`/instances/${iid}/mods/${m.mod_id}`, { method: "PUT", body: { state: st } }); }
@@ -353,9 +354,11 @@
       src.className = "pill " + (r.source === "none" ? "warn" : "on");
     });
     const save = () => act(async () => {
-      if (!section.value.trim()) { toast("Zadej název sekce", "error"); return; }
-      await api(`/instances/${iid}/modsettings/${m.mod_id}?file=${file.value}`, { method: "PUT", body: { section: section.value, lines: text.value.split("\n").map((l) => l.replace(/\r$/, "")) } });
-      markChanged(iid); toast("Nastavení uloženo"); load(section.value);
+      const lines = text.value.split("\n").map((l) => l.replace(/\r$/, ""));
+      // prázdný název sekce převezme server z hlavičky [Název] na prvním řádku
+      if (!section.value.trim() && !/^\[.*\]$/.test((lines.find((l) => l.trim()) || "").trim())) { toast("Zadej název sekce (nebo ji napiš na první řádek jako [Název])", "error"); return; }
+      const r = await api(`/instances/${iid}/modsettings/${m.mod_id}?file=${file.value}`, { method: "PUT", body: { section: section.value, lines } });
+      markChanged(iid); toast("Nastavení uloženo"); load(r.section || section.value);
     });
     const d = dialog((d) => d.append(h("h3", { text: "Nastavení módu: " + modName(m) }),
       h("div", { class: "ms-grid" },
