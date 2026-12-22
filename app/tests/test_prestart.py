@@ -99,3 +99,52 @@ def test_empty_listfiles_still_strip_stale_overrides(tmp_path):
     inst, base = setup(tmp_path, game_ini="[/Script/ShooterGame.ShooterGameMode]\nNPCReplacements=(old)\nK=1\n")
     run(inst, base)
     assert read_game_ini(base) == "[/Script/ShooterGame.ShooterGameMode]\nK=1\n"
+
+
+def test_ignores_non_override_lines_and_stays_stable(tmp_path):
+    inst, base = setup(tmp_path, game_ini="[/Script/ShooterGame.ShooterGameMode]\nK=1\n[Other]\nX=1\n",
+                       stacks=["ConfigOverideItemMaxQuantity=(typo)", "[Oops]", "ConfigOverrideItemMaxQuantity=(s)"],
+                       npc=["npcreplacements = (n)"])
+    run(inst, base)
+    first = read_game_ini(base)
+    run(inst, base); run(inst, base)
+    assert read_game_ini(base) == first == ("[/Script/ShooterGame.ShooterGameMode]\nK=1\nConfigOverrideItemMaxQuantity=(s)\n"
+                                            "npcreplacements = (n)\n[Other]\nX=1\n")
+
+
+def test_removed_mod_section_disappears_foreign_stays(tmp_path):
+    inst, base = setup(tmp_path, gus_ini="[ServerSettings]\nA=1\n[Foreign]\nF=1\n",
+                       modsettings_gus=["[ModA]", "a=1", "[ModB]", "b=1"])
+    run(inst, base)
+    assert read_gus_ini(base) == "[ServerSettings]\nA=1\n[Foreign]\nF=1\n[ModA]\na=1\n[ModB]\nb=1\n"
+    (inst / "companion" / "modsettings-gus.txt").write_text("[ModB]\nb=2\n")
+    run(inst, base)
+    assert read_gus_ini(base) == "[ServerSettings]\nA=1\n[Foreign]\nF=1\n[ModB]\nb=2\n"
+    (inst / "companion" / "modsettings-gus.txt").write_text("")
+    run(inst, base)
+    assert read_gus_ini(base) == "[ServerSettings]\nA=1\n[Foreign]\nF=1\n"
+
+
+def test_mod_settings_skip_amp_managed_sections(tmp_path):
+    inst, base = setup(tmp_path, gus_ini="[ServerSettings]\nA=1\n[SessionSettings]\nSessionName=X\n",
+                       modsettings_gus=["[serversettings]", "A=999", "[MessageOfTheDay]", "Message=x", "[Mod]", "m=1"])
+    run(inst, base)
+    assert read_gus_ini(base) == "[ServerSettings]\nA=1\n[SessionSettings]\nSessionName=X\n[Mod]\nm=1\n"
+    assert (inst / "companion" / ".merged-gus").read_text() == "Mod\n"
+    (inst / "companion" / "modsettings-gus.txt").write_text("")
+    run(inst, base)
+    assert read_gus_ini(base) == "[ServerSettings]\nA=1\n[SessionSettings]\nSessionName=X\n"
+
+
+def test_keeps_file_permissions(tmp_path):
+    inst, base = setup(tmp_path, game_ini="[A]\nx=1\n", gus_ini="[B]\ny=1\n", npc=["NPCReplacements=(a)"],
+                       modsettings_gus=["[M]", "m=1"])
+    (base / CFG / "Game.ini").chmod(0o640)
+    (base / CFG / "GameUserSettings.ini").chmod(0o644)
+    assert run(inst, base).returncode == 0
+    assert (base / CFG / "Game.ini").stat().st_mode & 0o777 == 0o640
+    assert (base / CFG / "GameUserSettings.ini").stat().st_mode & 0o777 == 0o644
+    inst2, base2 = setup(tmp_path / "new", npc=["NPCReplacements=(a)"])
+    assert run(inst2, base2).returncode == 0
+    assert (base2 / CFG / "Game.ini").stat().st_mode & 0o777 == 0o644
+    assert not [p for p in (base / CFG).iterdir() if ".ini." in p.name]  # žádné dočasné soubory
