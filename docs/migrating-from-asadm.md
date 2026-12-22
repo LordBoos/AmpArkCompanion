@@ -2,10 +2,11 @@
 
 How to move an existing ARK: Survival Ascended server managed by ASA Dedicated Manager (ASADM, Windows)
 into an AMP instance created from the "ARK: Survival Ascended (Companion)" template on a Linux AMP host,
-without losing settings, the world, players, tribes or cluster data. Done once on AMP 2.8.0.12 with a real
-server (about 330 settings, 30 mods, a cluster). Verified: every setting and the command line by a key-by-key
-diff, the copied files by hash, and one full boot (world, profiles and tribes loaded, world saved, RCON with the
-original admin password). Not verified: players joining, cluster transfers. The traps below were all hit in practice.
+without losing settings, the world, players, tribes or cluster data. Done on AMP 2.8.0.12 with two real
+servers of one cluster (about 330 settings each, 30 and 27 mods). Verified for both: every setting and the command
+line by a key-by-key diff, the copied files by hash, and one full boot (world, profiles and tribes loaded, world
+saved, RCON with the original admin password). Not verified: players joining, cluster transfers. The traps below
+were all hit in practice.
 
 ## 0. What you need from the old server
 
@@ -27,12 +28,19 @@ Copy everything to a staging directory and compare hashes before you work with i
 ## 1. Create the instance
 
 1. Create an instance from the template on a data disk (not the root disk); world plus ASA is about 20 GB.
+   Keep `AutoConfigure` on (trap 12).
 2. Pick ports that do not collide with other instances (game, RCON, and the AMP web/SFTP ports of the instance).
+   `AutoConfigure` happily hands out ports that a stopped or just deleted instance used, so check them and change
+   game, RCON and SFTP ports with `ADSModule/SetInstanceNetworkInfo`. The AMP web port can only be changed with
+   `ampinstmgr --RebindInstance` while ADS is stopped, so if it collides, delete the fresh instance and create it again.
    If players connect by IP and port, either reuse the old game port or change the router forwarding at cutover.
 3. Set the container memory limit (MemoryPolicy Restrict) with headroom. ASA under Wine needs noticeably more than
    on Windows: a modded map that used about 17.5 GB on Windows was OOM-killed at a 20 GiB container limit while
    still loading the world; with a higher limit it reported 20.5 GB at "completed startup" and settled at about
-   19 GB with no players. Leave several GB above that for players and saves, and make sure the host has it.
+   19 GB with no players. A second server of the same size peaked at 21.0 GB (AMP metric) under a 24 GiB limit.
+   Leave several GB above that for players and saves, and make sure the host has it: two such servers need about
+   40 GB on their own. `ADSModule/UpdateInstanceInfo` has no optional parameters; always send the full current set
+   (read it from `GetInstances`) and read `memory.max` of the container back, the limit has been found reset.
 4. Let the installation finish (SteamCMD, about 15 GB). Do **not** start ASA yet (see trap 4).
 
 ## 2. Field mapping
@@ -91,6 +99,24 @@ Copy into the instance (as the AMP user; directories 755, files 644):
 
 If anything already exists there (trap 4), move it away first. Compare hashes after the copy.
 
+### A second server in the same cluster
+
+Each AMP container sees only its own instance directory, so `Z:\AMP\cluster` of two instances are two different,
+unconnected cluster directories. Keep the cluster data in one instance and mount it into the other:
+
+1. Put the cluster directory of the first instance under the game directory, e.g.
+   `<instance1>/ark-sa/2430930/ShooterGame/Saved/Cluster` (`ClusterDirOverride=Z:\AMP\ark-sa\2430930\ShooterGame\Saved\Cluster`).
+   That is inside the AMP backup origin, so the cluster is part of that instance's backups (section 7).
+2. On the second instance set `CustomMountBindings` in `ADSModule/UpdateInstanceInfo` to
+   `{"<instance1 host path>/ark-sa/2430930/ShooterGame/Saved/Cluster": "/AMP/ark-sa/2430930/ShooterGame/Saved/Cluster"}`
+   and use the same `ClusterDirOverride` and `clusterID`. Restart its instance process and check from inside the
+   container (`podman exec AMP_<name> ls ...`) that the files are there. Podman creates the mount point directories
+   owned by a sub-UID; give them back to the AMP user (`chown amp:amp`) before the installation writes there.
+3. The second instance's AMP backup does not descend into the mounted directory, so the cluster is backed up once,
+   with the instance that owns it, and restoring the second instance never overwrites it.
+
+Copy cluster files from the old server only if they are newer than what is already there.
+
 ## 5. Verifying
 
 Stop the instance process before comparing; AMP writes the ini files on start. Then diff the generated ini files
@@ -132,9 +158,51 @@ there, and restore the session name.
    `SaveWorld` + `DoExit` over its own RCON client (`Core/Kill` only as the last resort), see README section 2.
 9. **The companion's service account** sees only instances its role covers: add `Instances.<id>.Manage` and the
    per-instance nodes (README, section 2) for the new instance, otherwise update checks and automatic restarts skip it.
-10. **ASADM features with no automatic counterpart:** backups (use AMP schedules and the backup plugin),
+10. **ASADM features with no automatic counterpart:** backups (AMP schedule and backup plugin, section 7),
     restart warning times (companion policy `warn_minutes`), scheduled restarts and auto-update (AMP schedule).
     Set them up by hand.
 11. **`NPCReplacements` with double parentheses** (`((FromClassName=..., ToClassName=...))`, as ASADM writes it) is
     kept verbatim; the companion shows it as unparsed. Check in game that the replacement works, or rewrite it to the
     usual single-parenthesis form.
+12. **`CreateInstance` with `AutoConfigure: false`** leaves the instance unlinked from ADS logins
+    (`Login.UseAuthServer=False`, empty `Login.AuthServerURL`): `ManageInstance` returns a token, but the login
+    into the instance fails, so neither the ADS UI nor the companion can manage it. Delete it and create it again
+    with `AutoConfigure: true`; `PortNumber` is then chosen by ADS.
+13. **S3 keys cannot be copied between instances.** AMP encrypts them in the instance's
+    `LocalFileBackupPlugin.kvp` with a per-instance key (`Security.EncIV` in `AMPConfig.conf`); a copied value
+    decrypts to garbage. Enter the plain keys through the UI or `Core/SetConfigs`.
+
+## 7. Backups to S3
+
+What an AMP backup of this template contains (measured): the backup origin is the game directory
+`ark-sa/2430930/`. The automatic exclusions (`backupExclusionsAuto.conf`, built from the Steam manifests) leave out
+the game files, and the Wine prefix, SteamCMD and the AMP files are outside the origin. What remains is
+`ShooterGame/Saved` (world, profiles, tribes, SaveGames, ini files, logs, a cluster directory placed there) and the
+downloaded mods (`ShooterGame/Binaries/Win64/ShooterGame/Mods`). For a 140 MB world that was 3.4–3.6 GB
+uncompressed and about 0.6 GB as zip; about 90 % of it are ASA's own timestamped world copies
+(`<Map>_<date>.ark`, `*.arkrbf`). No extra exclusions are needed. Not in the backup: the AMP settings of the
+instance (`GenericModule.kvp` with all field values, the kvp files of the plugins) and anything else at the
+instance root, such as `companion/` or a cluster directory left at `/AMP/cluster`.
+
+Setting it up:
+
+1. `LocalFileBackupPlugin.Cloud.*`: `UseS3Storage`, service URL, bucket, keys (trap 13), retention
+   (`S3MaxBackupCount`, `ReplaceS3Policy`). The bucket must exist; AMP does not create it. Some S3 gateways refuse
+   bucket names with capitals in `CreateBucket` although they serve existing ones (rclone's `serve s3`); create
+   such a bucket as a directory in the gateway's backend.
+2. The template ships a disabled "Hourly Backup" trigger. Edit it with `Core/EditIntervalTrigger` (time),
+   `Core/EditTask` (`TakeBackup` with `Local`, `S3`, `Sticky`, `DirtyOnly`, `BackupWhileRunning`,
+   `RestartEvenIfNotRunning`) and enable it with `Core/SetTriggerEnabled`. Schedules run inside the instance
+   process: the instance (not ASA) must be running for them to fire.
+3. Take one backup by hand (`LocalFileBackupPlugin/TakeBackup` with `S3: true`) and check it in the bucket.
+
+ASA has no live-backup support in AMP: with `BackupWhileRunning=false` AMP stops the server, backs it up and starts
+it again, which goes through the same RCON stop that can hang (trap 8). A stopped server is backed up without a
+stop. With `RestartEvenIfNotRunning=false` the backup never starts a stopped server.
+
+Restoring: on the same instance, stop ASA and use `RestoreBackup` (a backup kept only in S3 is fetched with
+`DownloadFromS3` first); this brings back the world, profiles, tribes, SaveGames, ini files and mods. The game files
+and the Wine prefix come from an update (`Core/UpdateApplication`: SteamCMD download and "Initialise Wine"). On a new
+instance the AMP settings must be set again first (section 2), because AMP writes its field values over the
+restored ini files when the server starts.
+
