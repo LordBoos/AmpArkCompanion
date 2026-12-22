@@ -27,6 +27,17 @@ PAGE = 500
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / ".wiki-cache"
 SKIP_GROUPS = {"Vehicles", "Ships"}
+# Items nemá pole s módem; Primitive Plus (stovky položek se stejnými class name jako základní hra) se pozná podle názvu a cesty.
+MOD_MARKERS = ("(Primitive Plus)", "/PrimitivePlusMod/")
+# Singulár z wiki -> jednotná (plurálová) podoba kategorie; prázdná kategorie = "Other".
+CATEGORY_ALIASES = {"structure": "Structures", "consumable": "Consumables", "resource": "Resources",
+                    "tool": "Tools", "weapon": "Weapons"}
+_INVISIBLE = dict.fromkeys(map(ord, "\u200e\u200f\u200b\u00a0\ufeff"), " ")
+
+
+def clean_category(c: str) -> str:
+    c = " ".join((c or "").translate(_INVISIBLE).split())
+    return CATEGORY_ALIASES.get(c.casefold(), c) or "Other"
 
 
 def class_from_blueprint(bp: str) -> str | None:
@@ -74,10 +85,13 @@ def build_items(rows: list[dict]) -> list[dict]:
     seen, out = set(), []
     for r in rows:
         cls = class_from_blueprint(r["Blueprint"])
-        if not cls or cls in seen or not r["_pageName"]:
+        if not cls or cls in seen or not r["_pageName"] or any(
+                m in r["_pageName"] or m in r["Blueprint"] for m in MOD_MARKERS):
             continue
+        if not cls.startswith("PrimalItem"):
+            print(f"VAROVÁNÍ: neobvyklý class name {cls} ({r['_pageName']}), možná překlep na wiki", file=sys.stderr)
         seen.add(cls)
-        out.append({"name": r["_pageName"], "class_name": cls, "category": r["Category"],
+        out.append({"name": r["_pageName"], "class_name": cls, "category": clean_category(r["Category"]),
                     "stack_size": parse_stack(r["stackSize"])})
     return sorted(out, key=lambda i: i["name"].casefold())
 

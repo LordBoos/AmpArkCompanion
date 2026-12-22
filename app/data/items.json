@@ -207,12 +207,6 @@
    "stack_size": 100
   },
   {
-   "name": "Advanced Workbench (Primitive Plus)",
-   "class_name": "PrimalItemStructure_AdvancedWorkbench_C",
-   "category": "Crafting stations‎",
-   "stack_size": 100
-  },
-  {
    "name": "Afro Head Hair Style",
    "class_name": "PrimalItemConsumable_UnlockHair_Head_Afro_C",
    "category": "Hairstyles",
@@ -255,15 +249,9 @@
    "stack_size": 1
   },
   {
-   "name": "Alchemy Table (Primitive Plus)",
-   "class_name": "PrimalItemStructure_AlchemyTable_C",
-   "category": "Structure",
-   "stack_size": 100
-  },
-  {
    "name": "Algae Sushi",
    "class_name": "PrimalItemConsumableEatable_Sushi_ASA_C",
-   "category": "",
+   "category": "Other",
    "stack_size": 10
   },
   {
@@ -311,7 +299,7 @@
   {
    "name": "Alpha Karkinos Claw",
    "class_name": "PrimalItemResource_ApexDrop_CrabClaw_C",
-   "category": "",
+   "category": "Other",
    "stack_size": 100
   },
   {
@@ -359,7 +347,7 @@
   {
    "name": "Alpha Reaper King Barb",
    "class_name": "PrimalItemResource_ApexDrop_ReaperBarb_C",
-   "category": "",
+   "category": "Other",
    "stack_size": 100
   },
   {
@@ -403,12 +391,6 @@
    "class_name": "PrimalItemConsumable_Berry_Amarberry_C",
    "category": "Plants",
    "stack_size": 100
-  },
-  {
-   "name": "Amarberry Juice (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Smoothie_Armarberry_C",
-   "category": "Consumable",
-   "stack_size": 10
   },
   {
    "name": "Amarberry Seed",
@@ -510,12 +492,6 @@
    "name": "Apex Offering",
    "class_name": "PrimalItemResource_Challenge_Gigant_C",
    "category": "Resources",
-   "stack_size": 100
-  },
-  {
-   "name": "APS Mailbox (Primitive Plus)",
-   "class_name": "PrimalItemStructure_Mailbox_C",
-   "category": "Structure",
    "stack_size": 100
   },
   {
@@ -903,12 +879,6 @@
    "stack_size": 100
   },
   {
-   "name": "Azulberry Juice (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Smoothie_Azulberry_C",
-   "category": "Consumable",
-   "stack_size": 10
-  },
-  {
    "name": "Azulberry Seed",
    "class_name": "PrimalItemConsumable_Seed_Azulberry_C",
    "category": "Seeds",
@@ -925,24 +895,6 @@
    "class_name": "PrimalItemConsumable_UnlockEmote_Backflip_C",
    "category": "Emotes",
    "stack_size": 100
-  },
-  {
-   "name": "Baked Bread Loaf (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_BreadLoaf_C",
-   "category": "Consumables",
-   "stack_size": 30
-  },
-  {
-   "name": "Baked Honey Loaf (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_HoneyLoaf_C",
-   "category": "Consumable",
-   "stack_size": 30
-  },
-  {
-   "name": "Bakers Oven (Primitive Plus)",
-   "class_name": "PrimalItemStructure_BakersOven_C",
-   "category": "Structure",
-   "stack_size": 3
   },
   {
    "name": "Ballista Turret",
@@ -981,21 +933,9 @@
    "stack_size": 1
   },
   {
-   "name": "Barley Seed (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Seed_Barley_C",
-   "category": "Seeds",
-   "stack_size": null
-  },
-  {
    "name": "Barnacle",
    "class_name": "PrimalItemResource_Barnacle_C",
    "category": "Resources",
-   "stack_size": 100
-  },
-  {
-   "name": "Barrel of Gunpowder (Primitive Plus)",
-   "class_name": "PrimalItemStructure_Barrel_Gunpowder_C",
-   "category": "Explosives",
    "stack_size": 100
   },
   {
@@ -1065,12 +1005,6 @@
    "stack_size": 100
   },
   {
-   "name": "BattleAxe (Primitive Plus)",
-   "class_name": "PrimalItem_WeaponBattleAxe_C",
-   "category": "Melee weapons",
-   "stack_size": null
-  },
-  {
    "name": "Bear Trap",
    "class_name": "PrimalItemStructure_BearTrap_C",
    "category": "Traps",
@@ -1127,13 +1061,7 @@
   {
    "name": "Beer Liquid",
    "class_name": "PrimalItemResource_Beer_C",
-   "category": "",
-   "stack_size": 100
-  },
-  {
-   "name": "Beeswax (Primitive Plus)",
-   "class_name": "PrimalItemResource_Beeswax_C",
-   "category": "Resource",
+   "category": "Other",
    "stack_size": 100
   },
   {
@@ -1203,36 +1131,6 @@
    "stack_size": 100
   },
   {
-   "name": "Big Bonfire (Primitive Plus)",
-   "class_name": "PrimalItemStructure_BigBonfire_C",
-   "category": "Structure",
-   "stack_size": 3
-  },
-  {
-   "name": "Big Campfire (Primitive Plus)",
-   "class_name": "PrimalItemStructure_BigCampfire_C",
-   "category": "Structure",
-   "stack_size": 3
-  },
-  {
-   "name": "Big Fence - Opening (Primitive Plus)",
-   "class_name": "PrimalItemStructure_BigFenceOpening_C",
-   "category": "Structure",
-   "stack_size": null
-  },
-  {
-   "name": "Big Fence - Post (Primitive Plus)",
-   "class_name": "PrimalItemStructure_BigFencePost_C",
-   "category": "Structure",
-   "stack_size": 100
-  },
-  {
-   "name": "Big Stone Fence (Primitive Plus)",
-   "class_name": "PrimalItemStructure_StoneFence_Big_C",
-   "category": "Structure",
-   "stack_size": null
-  },
-  {
    "name": "Bio Toxin",
    "class_name": "PrimalItemConsumable_JellyVenom_C",
    "category": "Resources",
@@ -1241,7 +1139,7 @@
   {
    "name": "Bio-Grinder",
    "class_name": "PrimalItemStructure_BioGrinder_C",
-   "category": "tool",
+   "category": "Tools",
    "stack_size": 5
   },
   {
@@ -1263,21 +1161,9 @@
    "stack_size": null
   },
   {
-   "name": "Biscuit (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Biscuit_C",
-   "category": "Consumables",
-   "stack_size": 50
-  },
-  {
-   "name": "Biscuit Batter (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_CakeBatter_C",
-   "category": "Consumable",
-   "stack_size": 200
-  },
-  {
    "name": "Bison Milk",
    "class_name": "PrimalItemConsumable_BisonMilk_C",
-   "category": "Consumable",
+   "category": "Consumables",
    "stack_size": 1
   },
   {
@@ -1377,12 +1263,6 @@
    "stack_size": 10
   },
   {
-   "name": "Bonemeal Fertilizer (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Fertilizer_Bonemeal_C",
-   "category": "Resource",
-   "stack_size": 1
-  },
-  {
    "name": "Bonnet Hat Skin",
    "class_name": "PrimalItemSkin_TT_BonnetHat_C",
    "category": "Skins",
@@ -1437,28 +1317,10 @@
    "stack_size": 1
   },
   {
-   "name": "Braggot Mead (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Drink_Mead_C",
-   "category": "Consumable",
-   "stack_size": 100
-  },
-  {
    "name": "Braids Head Hair Style",
    "class_name": "PrimalItemConsumable_UnlockHair_Head_Braids_C",
    "category": "Hairstyles",
    "stack_size": null
-  },
-  {
-   "name": "Brazier (Primitive Plus)",
-   "class_name": "PrimalItemStructure_Brazier_C",
-   "category": "Structures",
-   "stack_size": 25
-  },
-  {
-   "name": "Bread Dough (Primitive Plus)",
-   "class_name": "PrimalItemResource_Dough_C",
-   "category": "Resource",
-   "stack_size": 50
   },
   {
    "name": "Breeding Cake Slice",
@@ -1467,70 +1329,10 @@
    "stack_size": 1
   },
   {
-   "name": "Brick (Primitive Plus)",
-   "class_name": "PrimalItemResource_Brick_C",
-   "category": "Resource",
-   "stack_size": 100
-  },
-  {
-   "name": "Brick Ceiling (Primitive Plus)",
-   "class_name": "PrimalItemStructure_ConcreteCeiling_C",
-   "category": "Structure",
-   "stack_size": 100
-  },
-  {
    "name": "Brick Coloring",
    "class_name": "PrimalItemDye_Brick_C",
    "category": "Coloring",
    "stack_size": 100
-  },
-  {
-   "name": "Brick Dinosaur Gate (Primitive Plus)",
-   "class_name": "PrimalItemStructure_BrickGate_C",
-   "category": "Structure",
-   "stack_size": 100
-  },
-  {
-   "name": "Brick Dinosaur Gateway (Primitive Plus)",
-   "class_name": "PrimalItemStructure_BrickGateframe_Large_C",
-   "category": "Structure",
-   "stack_size": 100
-  },
-  {
-   "name": "Brick Doorframe (Primitive Plus)",
-   "class_name": "PrimalItemStructure_BrickWallWithDoor_C",
-   "category": "Structure",
-   "stack_size": null
-  },
-  {
-   "name": "Brick Foundation (Primitive Plus)",
-   "class_name": "PrimalItemStructure_ConcreteFloor_C",
-   "category": "Structure",
-   "stack_size": 100
-  },
-  {
-   "name": "Brick Pillar (Primitive Plus)",
-   "class_name": "PrimalItemStructure_ConcretePillar_C",
-   "category": "Structure",
-   "stack_size": null
-  },
-  {
-   "name": "Brick Ramp (Primitive Plus)",
-   "class_name": "PrimalItemStructure_ConcreteRamp_C",
-   "category": "Structure",
-   "stack_size": null
-  },
-  {
-   "name": "Brick Wall (Primitive Plus)",
-   "class_name": "PrimalItemStructure_BrickWall_C",
-   "category": "Buildings",
-   "stack_size": 100
-  },
-  {
-   "name": "Brick Windowframe (Primitive Plus)",
-   "class_name": "PrimalItemStructure_BrickWallWithWindow_II_C",
-   "category": "Structure",
-   "stack_size": null
   },
   {
    "name": "Brigantine",
@@ -1569,12 +1371,6 @@
    "stack_size": 1
   },
   {
-   "name": "Broth (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Broth_C",
-   "category": "Consumable",
-   "stack_size": 100
-  },
-  {
    "name": "Broth of Atlan",
    "class_name": "PrimalItemConsumable_Soup_BrothofAtlan_C",
    "category": "Cooking",
@@ -1595,7 +1391,7 @@
   {
    "name": "Bug Repellant",
    "class_name": "PrimalItemConsumable_BugRepellant_C",
-   "category": "",
+   "category": "Other",
    "stack_size": 100
   },
   {
@@ -1695,12 +1491,6 @@
    "stack_size": 100
   },
   {
-   "name": "Cake (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Meal_Cake_C",
-   "category": "Consumable",
-   "stack_size": 5
-  },
-  {
    "name": "Cake Slice",
    "class_name": "PrimalItemResource_CakeSlice_C",
    "category": "Items",
@@ -1710,12 +1500,6 @@
    "name": "Calien Soup",
    "class_name": "PrimalItemConsumable_Soup_CalienSoup_C",
    "category": "Cooking",
-   "stack_size": 100
-  },
-  {
-   "name": "Camellia (Tea) Seed (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Seed_Tea_C",
-   "category": "Seeds",
    "stack_size": 100
   },
   {
@@ -1737,12 +1521,6 @@
    "stack_size": 3
   },
   {
-   "name": "Candle (Primitive Plus)",
-   "class_name": "PrimalItemStructure_Candle_C",
-   "category": "Structures",
-   "stack_size": 3
-  },
-  {
    "name": "Candy Cane Club Skin",
    "class_name": "PrimalItemSkin_CandyClub_C",
    "category": "Skins",
@@ -1753,12 +1531,6 @@
    "class_name": "PrimalItemConsumable_UnlockEmote_FE_CandyThrow_C",
    "category": "Emotes",
    "stack_size": 100
-  },
-  {
-   "name": "Cane Sugar (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Sugar_C",
-   "category": "Resource",
-   "stack_size": 200
   },
   {
    "name": "Cannon",
@@ -1801,12 +1573,6 @@
    "class_name": "PrimalItemSkin_CaptainsHat_C",
    "category": "Skins",
    "stack_size": null
-  },
-  {
-   "name": "Carbon (Primitive Plus)",
-   "class_name": "PrimalItemResource_Carbon_C",
-   "category": "Resource",
-   "stack_size": 200
   },
   {
    "name": "Carbonemys Saddle",
@@ -1857,24 +1623,6 @@
    "stack_size": null
   },
   {
-   "name": "Cashew (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Veggie_FreshCashew_C",
-   "category": "Consumable",
-   "stack_size": 100
-  },
-  {
-   "name": "Cashew Milk (Primitive Plus)",
-   "class_name": "PrimalItemResource_CashewMilk_C",
-   "category": "Consumable",
-   "stack_size": 20
-  },
-  {
-   "name": "Cashew Tree (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Seed_Cashew_C",
-   "category": "Seeds",
-   "stack_size": 100
-  },
-  {
    "name": "Castoroides Saddle",
    "class_name": "PrimalItemArmor_BeaverSaddle_C",
    "category": "Saddles",
@@ -1891,24 +1639,6 @@
    "class_name": "PrimalItemStructure_TurretCatapult_C",
    "category": "Emplacements",
    "stack_size": 1
-  },
-  {
-   "name": "Cauldron (Primitive Plus)",
-   "class_name": "PrimalItemStructure_Cauldron_C",
-   "category": "Structure",
-   "stack_size": 100
-  },
-  {
-   "name": "Ceiling Lamp (Primitive Plus)",
-   "class_name": "PrimalItemStructure_CeilingLamp_C",
-   "category": "Structures",
-   "stack_size": 3
-  },
-  {
-   "name": "Cement Mixer (Primitive Plus)",
-   "class_name": "PrimalItemStructure_CementMixer_C",
-   "category": "Structures",
-   "stack_size": 100
   },
   {
    "name": "Cementing Paste",
@@ -1967,7 +1697,7 @@
   {
    "name": "Charge Battery",
    "class_name": "PrimalItem_ChargeBattery_C",
-   "category": "",
+   "category": "Other",
    "stack_size": 1
   },
   {
@@ -3003,12 +2733,6 @@
    "stack_size": 1
   },
   {
-   "name": "Chicken and Rice (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Meal_ChickenRice_C",
-   "category": "Consumable",
-   "stack_size": 5
-  },
-  {
    "name": "Chieftan Hat Skin",
    "class_name": "PrimalItemSkin_TurkeyHat_C",
    "category": "Skins",
@@ -3075,12 +2799,6 @@
    "stack_size": 100
   },
   {
-   "name": "Cigarette (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Cigarette_C",
-   "category": "Consumable",
-   "stack_size": 100
-  },
-  {
    "name": "Citronal",
    "class_name": "PrimalItemConsumable_Veggie_Citronal_C",
    "category": "Plants",
@@ -3096,18 +2814,6 @@
    "name": "Clay",
    "class_name": "PrimalItemResource_Clay_C",
    "category": "Resources",
-   "stack_size": 100
-  },
-  {
-   "name": "Clay (Primitive Plus)",
-   "class_name": "PrimalItemResource_Clay_PP_C",
-   "category": "Resource",
-   "stack_size": null
-  },
-  {
-   "name": "Claystone (Primitive Plus)",
-   "class_name": "PrimalItemResource_Claystone_C",
-   "category": "Resource",
    "stack_size": 100
   },
   {
@@ -3173,13 +2879,7 @@
   {
    "name": "Coal",
    "class_name": "PrimalItemResource_Coal_C",
-   "category": "",
-   "stack_size": 200
-  },
-  {
-   "name": "Coal (Primitive Plus)",
-   "class_name": "PrimalItemResource_Coal_PP_C",
-   "category": "Resources",
+   "category": "Other",
    "stack_size": 200
   },
   {
@@ -3187,12 +2887,6 @@
    "class_name": "PrimalItemStructure_FishMount_Coel_C",
    "category": "Trophies",
    "stack_size": 100
-  },
-  {
-   "name": "Coffee Seed (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Seed_Coffee_C",
-   "category": "Seeds",
-   "stack_size": null
   },
   {
    "name": "Coffin",
@@ -3255,24 +2949,6 @@
    "stack_size": 100
   },
   {
-   "name": "Construction Table (Primitive Plus)",
-   "class_name": "PrimalItemStructure_ConstructionTable_C",
-   "category": "Structures",
-   "stack_size": 100
-  },
-  {
-   "name": "Cooked Bacon (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_CookedBacon_C",
-   "category": "Consumable",
-   "stack_size": 25
-  },
-  {
-   "name": "Cooked Fish Fillet (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_CookedFillet_C",
-   "category": "Consumable",
-   "stack_size": 25
-  },
-  {
    "name": "Cooked Fish Meat",
    "class_name": "PrimalItemConsumable_CookedMeat_Fish_C",
    "category": "Meat",
@@ -3297,12 +2973,6 @@
    "stack_size": 50
   },
   {
-   "name": "Cooked Poultry (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_CookedPoultry_C",
-   "category": "Consumable",
-   "stack_size": 50
-  },
-  {
    "name": "Cooked Prime Fish Meat",
    "class_name": "PrimalItemConsumable_CookedPrimeMeat_Fish_C",
    "category": "Meat",
@@ -3315,34 +2985,10 @@
    "stack_size": 30
   },
   {
-   "name": "Cooked Rice (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Veggie_CookedRice_C",
-   "category": "Consumables",
-   "stack_size": 100
-  },
-  {
-   "name": "Cooked Spare Ribs (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_CookedRibs_C",
-   "category": "Consumable",
-   "stack_size": 50
-  },
-  {
    "name": "Cooked Supreme Fish Meat",
    "class_name": "PrimalItemConsumable_CookedPrimeMeat_SupremeFish_C",
    "category": "Meat",
    "stack_size": 30
-  },
-  {
-   "name": "Cookie Dough (Primitive Plus)",
-   "class_name": "PrimalItemResource_CookieDough_C",
-   "category": "",
-   "stack_size": 50
-  },
-  {
-   "name": "Cookies (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Cookies_C",
-   "category": "Consumables",
-   "stack_size": 60
   },
   {
    "name": "Cooking Pot",
@@ -3351,22 +2997,10 @@
    "stack_size": 100
   },
   {
-   "name": "Cooking Station (Primitive Plus)",
-   "class_name": "PrimalItemStructure_CookingStation_C",
-   "category": "Structure",
-   "stack_size": 100
-  },
-  {
    "name": "Cool Noglin-Print Shirt Skin",
    "class_name": "PrimalItemSkin_HawaiianShirt_CoolNoglin_C",
    "category": "Skins",
    "stack_size": 1
-  },
-  {
-   "name": "Corn Starch (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Cornstarch_C",
-   "category": "Resource",
-   "stack_size": 100
   },
   {
    "name": "Corrosive Ship Cannonball",
@@ -3449,7 +3083,7 @@
   {
    "name": "Corrupted Vulpite",
    "class_name": "PrimalItem_CorruptedVulpite_C",
-   "category": "",
+   "category": "Other",
    "stack_size": null
   },
   {
@@ -3457,12 +3091,6 @@
    "class_name": "PrimalItemResource_CorruptedWood_C",
    "category": "Resources",
    "stack_size": 100
-  },
-  {
-   "name": "Covered Wooden Cabinet (Primitive Plus)",
-   "class_name": "PrimalItemStructure_Cabinent2_C",
-   "category": "Structure",
-   "stack_size": null
   },
   {
    "name": "Crab Fest Swim Bottom Skin",
@@ -3567,24 +3195,6 @@
    "stack_size": 1
   },
   {
-   "name": "Cup of Coffee (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Soup_CoffeeDrink_C",
-   "category": "Consumable",
-   "stack_size": 100
-  },
-  {
-   "name": "Cup of Malt (Primitive Plus)",
-   "class_name": "PrimalItemResource_Malt_C",
-   "category": "Resource",
-   "stack_size": 100
-  },
-  {
-   "name": "Cup of Tea (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Soup_TeaDrink_C",
-   "category": "Consumable",
-   "stack_size": 100
-  },
-  {
    "name": "Cupid Couture Bottom Skin",
    "class_name": "PrimalItemSkin_ValentinePants_C",
    "category": "Skins",
@@ -3595,12 +3205,6 @@
    "class_name": "PrimalItemSkin_ValentineShirt_C",
    "category": "Skins",
    "stack_size": 1
-  },
-  {
-   "name": "Cured Bacon (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_CuredBacon_C",
-   "category": "Consumables",
-   "stack_size": 25
   },
   {
    "name": "Curly Beard Facial Hair Style",
@@ -3655,12 +3259,6 @@
    "class_name": "PrimalItemConsumable_UnlockEmote_Dance_C",
    "category": "Emotes",
    "stack_size": 100
-  },
-  {
-   "name": "Deadfall Trap (Primitive Plus)",
-   "class_name": "PrimalItemStructure_DeadfallTrap_C",
-   "category": "Structure",
-   "stack_size": 10
   },
   {
    "name": "Deathworm Horn",
@@ -3793,12 +3391,6 @@
    "class_name": "PrimalItemConsumable_Egg_Dimorph_C",
    "category": "Eggs",
    "stack_size": 100
-  },
-  {
-   "name": "Dinghy (Primitive Plus)",
-   "class_name": "PrimalItemRowBoat_C",
-   "category": "Vehicles",
-   "stack_size": 2
   },
   {
    "name": "Dino Bunny Ears Skin",
@@ -4119,45 +3711,9 @@
    "stack_size": null
   },
   {
-   "name": "Dried Barley (Primitive Plus)",
-   "class_name": "PrimalItemResource_DriedBarley_C",
-   "category": "Resource",
-   "stack_size": 200
-  },
-  {
-   "name": "Dried Rice (Primitive Plus)",
-   "class_name": "PrimalItemResource_Veggie_Rice_Dry_C",
-   "category": "Resource",
-   "stack_size": 200
-  },
-  {
    "name": "Dried Seaweed",
    "class_name": "PrimalItemConsumable_CookedPlant_DriedSeaweed_C",
    "category": "Cooking",
-   "stack_size": 100
-  },
-  {
-   "name": "Dried Tea Bags (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Veggie_DriedTea_C",
-   "category": "Resource",
-   "stack_size": 200
-  },
-  {
-   "name": "Dried Tobacco (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Veggie_DriedTobacco_C",
-   "category": "Resource",
-   "stack_size": 200
-  },
-  {
-   "name": "Dried Wheat (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Veggie_DriedWheat_C",
-   "category": "Resource",
-   "stack_size": 200
-  },
-  {
-   "name": "Dry Firewood (Primitive Plus)",
-   "class_name": "PrimalItemResource_DriedFirewood_C",
-   "category": "Resource",
    "stack_size": 100
   },
   {
@@ -4175,7 +3731,7 @@
   {
    "name": "Earthworms",
    "class_name": "PrimalItemConsumable_EarthWorms_C",
-   "category": "",
+   "category": "Other",
    "stack_size": 100
   },
   {
@@ -4455,22 +4011,10 @@
    "stack_size": 1
   },
   {
-   "name": "Feathered Stone Arrow (Primitive Plus)",
-   "class_name": "PrimalItemAmmo_ArrowStone_Feathered_C",
-   "category": "Arrows",
-   "stack_size": 100
-  },
-  {
    "name": "Featherlight Egg",
    "class_name": "PrimalItemConsumable_Egg_LanternBird_C",
    "category": "Eggs",
    "stack_size": 100
-  },
-  {
-   "name": "Feathers (Primitive Plus)",
-   "class_name": "PrimalItemResource_Feathers_C",
-   "category": "Resource",
-   "stack_size": 200
   },
   {
    "name": "Feces",
@@ -4563,18 +4107,6 @@
    "stack_size": 1
   },
   {
-   "name": "Fermented Wine (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Drink_Wine_C",
-   "category": "Consumable",
-   "stack_size": 100
-  },
-  {
-   "name": "Fermenting Barrel (Primitive Plus)",
-   "class_name": "PrimalItemStructure_BarrelFermenting_C",
-   "category": "Structure",
-   "stack_size": 100
-  },
-  {
    "name": "Fertilizer",
    "class_name": "PrimalItemConsumable_Fertilizer_Compost_C",
    "category": "Farming",
@@ -4587,18 +4119,6 @@
    "stack_size": 300
   },
   {
-   "name": "Fillet and Bread (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Meal_FilletBread_C",
-   "category": "Consumable",
-   "stack_size": 5
-  },
-  {
-   "name": "Firewood Holder (Primitive Plus)",
-   "class_name": "PrimalItemStructure_StorageShed_Firewood_C",
-   "category": "Structure",
-   "stack_size": 100
-  },
-  {
    "name": "Fireworks Flaregun Skin",
    "class_name": "PrimalItemSkin_FlaregunFireworks_C",
    "category": "Skins",
@@ -4608,12 +4128,6 @@
    "name": "Fireworks Rocket Launcher Skin",
    "class_name": "PrimalItemSkin_RocketLauncherFireworks_C",
    "category": "Skins",
-   "stack_size": null
-  },
-  {
-   "name": "Fish Bait (Primitive Plus)",
-   "class_name": "PrimalItemResource_FishBait_C",
-   "category": "Resource",
    "stack_size": null
   },
   {
@@ -4651,12 +4165,6 @@
    "class_name": "PrimalItemResource_FishScale_C",
    "category": "Resources",
    "stack_size": 200
-  },
-  {
-   "name": "Fish Trap (Primitive Plus)",
-   "class_name": "PrimalItemStructure_FishTrap_C",
-   "category": "Structure",
-   "stack_size": null
   },
   {
    "name": "Fishing Rod",
@@ -4707,12 +4215,6 @@
    "stack_size": 100
   },
   {
-   "name": "Flame Arrow (Primitive Plus)",
-   "class_name": "PrimalItemAmmo_ArrowFlaming_C",
-   "category": "Arrows",
-   "stack_size": 100
-  },
-  {
    "name": "Flamethrower",
    "class_name": "PrimalItem_WeapFlamethrower_C",
    "category": "Weapons",
@@ -4759,12 +4261,6 @@
    "class_name": "PrimalItemResource_Flint_C",
    "category": "Resources",
    "stack_size": 100
-  },
-  {
-   "name": "Flintlock Pistol (Primitive Plus)",
-   "class_name": "PrimalItem_WeaponPrimitivePistol_C",
-   "category": "Guns",
-   "stack_size": null
   },
   {
    "name": "Flirty Emote",
@@ -4863,114 +4359,6 @@
    "stack_size": 100
   },
   {
-   "name": "Fresh Bacon (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_FreshBacon_C",
-   "category": "Consumables",
-   "stack_size": 25
-  },
-  {
-   "name": "Fresh Barley (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Veggie_Barley_C",
-   "category": "Resource",
-   "stack_size": 200
-  },
-  {
-   "name": "Fresh Cement (Primitive Plus)",
-   "class_name": "PrimalItemResource_Cement_C",
-   "category": "Resource",
-   "stack_size": 200
-  },
-  {
-   "name": "Fresh Coffee Fruit (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Veggie_Coffee_C",
-   "category": "Resource",
-   "stack_size": null
-  },
-  {
-   "name": "Fresh Fat (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_FreshAnimalFat_C",
-   "category": "Resource",
-   "stack_size": 500
-  },
-  {
-   "name": "Fresh Firewood (Primitive Plus)",
-   "class_name": "PrimalItemResource_FreshFirewood_C",
-   "category": "Resource",
-   "stack_size": 100
-  },
-  {
-   "name": "Fresh Fish Fillet (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_FreshFillet_C",
-   "category": "Consumables",
-   "stack_size": 20
-  },
-  {
-   "name": "Fresh Poultry (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_FreshPoultry_C",
-   "category": "Consumables",
-   "stack_size": 5
-  },
-  {
-   "name": "Fresh Prime Meat (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_RawPrimeMeat_C",
-   "category": "Consumables",
-   "stack_size": 1
-  },
-  {
-   "name": "Fresh Rice (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Veggie_FreshRice_C",
-   "category": "Plants",
-   "stack_size": 100
-  },
-  {
-   "name": "Fresh Sorghum (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Veggie_Sorghum_C",
-   "category": "Plants",
-   "stack_size": 100
-  },
-  {
-   "name": "Fresh Spare Ribs (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_FreshRibs_C",
-   "category": "Consumables",
-   "stack_size": 25
-  },
-  {
-   "name": "Fresh Spinach (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Veggie_Spinach_C",
-   "category": "Plants",
-   "stack_size": 200
-  },
-  {
-   "name": "Fresh Sugar Juice Bucket (Primitive Plus)",
-   "class_name": "PrimalItemResource_SugarJuice_C",
-   "category": "Resource",
-   "stack_size": 20
-  },
-  {
-   "name": "Fresh Sugar Plant (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Veggie_Sugar_C",
-   "category": "Consumable",
-   "stack_size": 100
-  },
-  {
-   "name": "Fresh Tea Leaves (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Veggie_Tea_C",
-   "category": "Consumable",
-   "stack_size": 200
-  },
-  {
-   "name": "Fresh Tobacco (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Veggie_Tobacco_C",
-   "category": "Consumable",
-   "stack_size": 100
-  },
-  {
-   "name": "Fresh Wheat (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Veggie_Wheat_C",
-   "category": "Plants",
-   "stack_size": 200
-  },
-  {
    "name": "Fria Curry",
    "class_name": "PrimalItemConsumable_Soup_FriaCurry_C",
    "category": "Cooking",
@@ -5005,12 +4393,6 @@
    "class_name": "PrimalItemArmor_Saddle_Fenrir_C",
    "category": "Saddles",
    "stack_size": null
-  },
-  {
-   "name": "Fruit Press (Primitive Plus)",
-   "class_name": "PrimalItemStructure_FruitPress_C",
-   "category": "Structure",
-   "stack_size": 100
   },
   {
    "name": "Fungal Wood",
@@ -5141,7 +4523,7 @@
   {
    "name": "Gene Scanner",
    "class_name": "PrimalItem_WeaponGeneScanner_C",
-   "category": "tool",
+   "category": "Tools",
    "stack_size": null
   },
   {
@@ -5313,12 +4695,6 @@
    "stack_size": 100
   },
   {
-   "name": "Glass (Primitive Plus)",
-   "class_name": "PrimalItemResource_Glass_C",
-   "category": "Resource",
-   "stack_size": 100
-  },
-  {
    "name": "Glider Suit Skin",
    "class_name": "PrimalItemArmor_Glider_C",
    "category": "Skins",
@@ -5369,7 +4745,7 @@
   {
    "name": "Goo Gun",
    "class_name": "PrimalItem_WeaponGooGun_C",
-   "category": "Weapon",
+   "category": "Weapons",
    "stack_size": null
   },
   {
@@ -5403,24 +4779,6 @@
    "stack_size": 1
   },
   {
-   "name": "Grape Juice (Primitive Plus)",
-   "class_name": "PrimalItemResource_GrapeJuice_C",
-   "category": "Consumable",
-   "stack_size": 20
-  },
-  {
-   "name": "Grape Seed (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Seed_Grape_C",
-   "category": "Seeds",
-   "stack_size": null
-  },
-  {
-   "name": "Grapes (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Veggie_Grape_C",
-   "category": "Plants",
-   "stack_size": 200
-  },
-  {
    "name": "Grapeshot",
    "class_name": "PrimalItemAmmo_Grapeshot_ToF_C",
    "category": "Ammunition",
@@ -5447,13 +4805,13 @@
   {
    "name": "Greater Aberrant Sigil",
    "class_name": "PrimalItemResource_LostColony_AberrantSigil_Greater_C",
-   "category": "",
+   "category": "Other",
    "stack_size": 1000
   },
   {
    "name": "Greater Crimson Sigil",
    "class_name": "PrimalItemResource_LostColony_CrimsonSigil_Greater_C",
-   "category": "",
+   "category": "Other",
    "stack_size": 1000
   },
   {
@@ -5547,18 +4905,6 @@
    "stack_size": 1
   },
   {
-   "name": "Grindstone (Primitive Plus)",
-   "class_name": "PrimalItemStructure_Grindstone_C",
-   "category": "Structure",
-   "stack_size": 1
-  },
-  {
-   "name": "Ground Cashew (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Veggie_GroundCashew_C",
-   "category": "",
-   "stack_size": 100
-  },
-  {
    "name": "Guitar Jamming Emote",
    "class_name": "PrimalItemConsumable_UnlockEmote_LuminatiDance_GuitarJamming_C",
    "category": "Emotes",
@@ -5587,12 +4933,6 @@
    "class_name": "PrimalItem_WeaponHandcuffs_C",
    "category": "Armor",
    "stack_size": null
-  },
-  {
-   "name": "Handmill (Primitive Plus)",
-   "class_name": "PrimalItemStructure_Handmill_C",
-   "category": "Structures",
-   "stack_size": 100
   },
   {
    "name": "Happy Clap Emote",
@@ -5955,12 +5295,6 @@
    "stack_size": null
   },
   {
-   "name": "Icing (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Icing_C",
-   "category": "Cooking",
-   "stack_size": 100
-  },
-  {
    "name": "Iguanodon Egg",
    "class_name": "PrimalItemConsumable_Egg_Iguanodon_C",
    "category": "Eggs",
@@ -6003,21 +5337,9 @@
    "stack_size": 1
   },
   {
-   "name": "Industrial Cooker (Primitive Plus)",
-   "class_name": "PrimalItemStructure_IndustrialCookingPot_PP_C",
-   "category": "Cooking Stations",
-   "stack_size": 1
-  },
-  {
    "name": "Industrial Forge",
    "class_name": "PrimalItemStructure_Industrialforge_C",
    "category": "Crafting Stations",
-   "stack_size": 1
-  },
-  {
-   "name": "Industrial Forge (Primitive Plus)",
-   "class_name": "PrimalItemStructure_PrimitiveIndustrialForge_C",
-   "category": "Structures",
    "stack_size": 1
   },
   {
@@ -6025,12 +5347,6 @@
    "class_name": "PrimalItemStructure_Grill_C",
    "category": "Cooking structures",
    "stack_size": 1
-  },
-  {
-   "name": "Industrial Grill (Primitive Plus)",
-   "class_name": "PrimalItemStructure_IndustrialGrill_C",
-   "category": "Structures",
-   "stack_size": 3
   },
   {
    "name": "Industrial Grinder",
@@ -6115,30 +5431,6 @@
    "class_name": "PrimalItemSkin_HawaiianShirt_Pumpkin_C",
    "category": "Skins",
    "stack_size": 1
-  },
-  {
-   "name": "Jam of Amarberry (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Preserves_Armarberry_C",
-   "category": "Consumable",
-   "stack_size": 25
-  },
-  {
-   "name": "Jam of Azulberry (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Preserves_Azulberry_C",
-   "category": "Consumable",
-   "stack_size": 25
-  },
-  {
-   "name": "Jam of Mejoberry (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Preserves_Mejoberry_C",
-   "category": "Consumable",
-   "stack_size": 25
-  },
-  {
-   "name": "Jam of Tintoberry (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Preserves_Tintoberry_C",
-   "category": "Consumable",
-   "stack_size": 25
   },
   {
    "name": "Jar of Pitch",
@@ -6501,12 +5793,6 @@
    "stack_size": 1
   },
   {
-   "name": "Lantern (Primitive Plus)",
-   "class_name": "PrimalItemStructure_TradingLantern_C",
-   "category": "Structures",
-   "stack_size": 3
-  },
-  {
    "name": "Large Adobe Wall",
    "class_name": "PrimalItemStructure_LargeWall_Adobe_C",
    "category": "Adobe",
@@ -6603,12 +5889,6 @@
    "stack_size": 100
   },
   {
-   "name": "Leather (Primitive Plus)",
-   "class_name": "PrimalItemResource_Leather_C",
-   "category": "Resource",
-   "stack_size": 200
-  },
-  {
    "name": "Leech Blood",
    "class_name": "PrimalItemResource_LeechBlood_C",
    "category": "Resources",
@@ -6617,13 +5897,7 @@
   {
    "name": "Leech Blood or Horns",
    "class_name": "PrimalItemResourceGeneric_Curing_C",
-   "category": "",
-   "stack_size": null
-  },
-  {
-   "name": "Left-Sloped Lumber Wall (Primitive Plus)",
-   "class_name": "PrimalItemStructure_LumberWall_Sloped_Left_II_C",
-   "category": "Structure",
+   "category": "Other",
    "stack_size": null
   },
   {
@@ -6633,28 +5907,10 @@
    "stack_size": 100
   },
   {
-   "name": "Lettuce (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Veggie_FreshLettuce_C",
-   "category": "Resources",
-   "stack_size": 200
-  },
-  {
-   "name": "Lettuce Seed (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Seed_Lettuce_C",
-   "category": "Seeds",
-   "stack_size": 100
-  },
-  {
    "name": "Library Storage",
    "class_name": "PrimalItemStructure_LibraryStorage_C",
    "category": "Structures",
    "stack_size": 5
-  },
-  {
-   "name": "Limestone (Primitive Plus)",
-   "class_name": "PrimalItemResource_Limestone_C",
-   "category": "Resource",
-   "stack_size": 100
   },
   {
    "name": "Linked Storage Box",
@@ -6665,7 +5921,7 @@
   {
    "name": "Little Ratfish Treats",
    "class_name": "PrimalItemConsumable_Kibble_RatfishTreats_C",
-   "category": "",
+   "category": "Other",
    "stack_size": 100
   },
   {
@@ -6673,12 +5929,6 @@
    "class_name": "PrimalItemStructure_LoadoutDummy_C",
    "category": "Structures",
    "stack_size": 100
-  },
-  {
-   "name": "Longbow (Primitive Plus)",
-   "class_name": "PrimalItem_WeaponLongBow_C",
-   "category": "Bows",
-   "stack_size": null
   },
   {
    "name": "Longneck Rifle",
@@ -6789,126 +6039,6 @@
    "stack_size": 1
   },
   {
-   "name": "Lumber (Primitive Plus)",
-   "class_name": "PrimalItemResource_Lumber_C",
-   "category": "Resource",
-   "stack_size": 100
-  },
-  {
-   "name": "Lumber Bench (Primitive Plus)",
-   "class_name": "PrimalItemStructure_Furniture_LumberBench_C",
-   "category": "Structure",
-   "stack_size": null
-  },
-  {
-   "name": "Lumber Ceiling (Primitive Plus)",
-   "class_name": "PrimalItemStructure_LumberCeiling_C",
-   "category": "Structures",
-   "stack_size": 100
-  },
-  {
-   "name": "Lumber Chair (Primitive Plus)",
-   "class_name": "PrimalItemStructure_Furniture_LumberChair_C",
-   "category": "Structure",
-   "stack_size": null
-  },
-  {
-   "name": "Lumber Dinosaur Gate (Primitive Plus)",
-   "class_name": "PrimalItemStructure_LumberGate_C",
-   "category": "Structure",
-   "stack_size": 100
-  },
-  {
-   "name": "Lumber Dinosaur Gateway (Primitive Plus)",
-   "class_name": "PrimalItemStructure_LumberGateframe_C",
-   "category": "Structure",
-   "stack_size": 100
-  },
-  {
-   "name": "Lumber Door (Primitive Plus)",
-   "class_name": "PrimalItemStructure_LumberDoor_C",
-   "category": "Structures",
-   "stack_size": 100
-  },
-  {
-   "name": "Lumber Doorframe (Primitive Plus)",
-   "class_name": "PrimalItemStructure_LumberWallWithDoor_C",
-   "category": "Structures",
-   "stack_size": 100
-  },
-  {
-   "name": "Lumber Foundation (Primitive Plus)",
-   "class_name": "PrimalItemStructure_LumberFloor_II_C",
-   "category": "Structure",
-   "stack_size": null
-  },
-  {
-   "name": "Lumber Glass Ceiling (Primitive Plus)",
-   "class_name": "PrimalItemStructure_GlassCeiling_C",
-   "category": "Structures",
-   "stack_size": 100
-  },
-  {
-   "name": "Lumber Glass Doorframe (Primitive Plus)",
-   "class_name": "PrimalItemStructure_LumberGlassWallWithDoor_II_C",
-   "category": "Structures",
-   "stack_size": 100
-  },
-  {
-   "name": "Lumber Glass Wall (Primitive Plus)",
-   "class_name": "PrimalItemStructure_LumberGlassWall_II_C",
-   "category": "Structures",
-   "stack_size": null
-  },
-  {
-   "name": "Lumber Glass Windowframe (Primitive Plus)",
-   "class_name": "PrimalItemStructure_LumberGlassWallWithWindow_II_C",
-   "category": "Structure",
-   "stack_size": null
-  },
-  {
-   "name": "Lumber Pillar (Primitive Plus)",
-   "class_name": "PrimalItemStructure_LumberPillar_C",
-   "category": "Structures",
-   "stack_size": 100
-  },
-  {
-   "name": "Lumber Ramp (Primitive Plus)",
-   "class_name": "PrimalItemStructure_LumberRamp_C",
-   "category": "Structures",
-   "stack_size": 100
-  },
-  {
-   "name": "Lumber Station (Primitive Plus)",
-   "class_name": "PrimalItemStructure_LumberWorkshop_C",
-   "category": "Structure",
-   "stack_size": 100
-  },
-  {
-   "name": "Lumber Table (Primitive Plus)",
-   "class_name": "PrimalItemStructure_Furniture_LumberTable_C",
-   "category": "Structure",
-   "stack_size": 100
-  },
-  {
-   "name": "Lumber Wall (Primitive Plus)",
-   "class_name": "PrimalItemStructure_LumberWall_II_C",
-   "category": "Structure",
-   "stack_size": null
-  },
-  {
-   "name": "Lumber Window (Primitive Plus)",
-   "class_name": "PrimalItemStructure_LumberGlassWindow_II_C",
-   "category": "Structure",
-   "stack_size": 100
-  },
-  {
-   "name": "Lumber Windowframe (Primitive Plus)",
-   "class_name": "PrimalItemStructure_LumberWallWithWindow_II_C",
-   "category": "Structures",
-   "stack_size": 100
-  },
-  {
    "name": "Lumina Saddle",
    "class_name": "PrimalItemArmor_LuminaSaddle_C",
    "category": "Saddles",
@@ -6984,12 +6114,6 @@
    "name": "Magnifying Glass",
    "class_name": "PrimalItem_WeaponMagnifyingGlass_C",
    "category": "Tools",
-   "stack_size": null
-  },
-  {
-   "name": "Mail (Primitive Plus)",
-   "class_name": "PrimalItem_Mail_C",
-   "category": "",
    "stack_size": null
   },
   {
@@ -7099,12 +6223,6 @@
    "class_name": "PrimalItemArmor_MantisSaddle_C",
    "category": "Saddles",
    "stack_size": 1
-  },
-  {
-   "name": "Market Stall (Primitive Plus)",
-   "class_name": "PrimalItemStructure_MarketStall_C",
-   "category": "Structure",
-   "stack_size": 100
   },
   {
    "name": "Marshmallow Hat Skin",
@@ -7311,12 +6429,6 @@
    "stack_size": 100
   },
   {
-   "name": "Mejoberry Juice (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Smoothie_Mejoberry_C",
-   "category": "Consumable",
-   "stack_size": 10
-  },
-  {
    "name": "Mejoberry Seed",
    "class_name": "PrimalItemConsumable_Seed_Mejoberry_C",
    "category": "Seeds",
@@ -7413,12 +6525,6 @@
    "stack_size": 100
   },
   {
-   "name": "Metal Hammer (Primitive Plus)",
-   "class_name": "PrimalItem_WeaponMetalHammer_C",
-   "category": "Melee weapons",
-   "stack_size": null
-  },
-  {
    "name": "Metal Hatchet",
    "class_name": "PrimalItem_WeaponMetalHatchet_C",
    "category": "Melee weapons",
@@ -7483,12 +6589,6 @@
    "class_name": "PrimalItemStructure_MetalLadder_C",
    "category": "Metal",
    "stack_size": 100
-  },
-  {
-   "name": "Metal Machete (Primitive Plus)",
-   "class_name": "PrimalItem_WeaponMetalMachete_C",
-   "category": "Melee weapons",
-   "stack_size": null
   },
   {
    "name": "Metal Ocean Platform",
@@ -7647,15 +6747,9 @@
    "stack_size": 100
   },
   {
-   "name": "Miners Box (Primitive Plus)",
-   "class_name": "PrimalItemStructure_MinersCart_C",
-   "category": "Structure",
-   "stack_size": 100
-  },
-  {
    "name": "Mini Charge Battery",
    "class_name": "PrimalItem_ChargeBattery_Mini_C",
-   "category": "",
+   "category": "Other",
    "stack_size": 1
   },
   {
@@ -7685,13 +6779,13 @@
   {
    "name": "Minor Aberrant Sigil",
    "class_name": "PrimalItemResource_LostColony_AberrantSigil_Minor_C",
-   "category": "",
+   "category": "Other",
    "stack_size": 1000
   },
   {
    "name": "Minor Crimson Sigil",
    "class_name": "PrimalItemResource_LostColony_CrimsonSigil_Minor_C",
-   "category": "",
+   "category": "Other",
    "stack_size": 1000
   },
   {
@@ -7723,30 +6817,6 @@
    "class_name": "PrimalItemCostume_Canoe_Modern_C",
    "category": "Skins",
    "stack_size": 1
-  },
-  {
-   "name": "Modern Grill (Primitive Plus)",
-   "class_name": "PrimalItemStructure_PrimitiveGrill_C",
-   "category": "Structure",
-   "stack_size": 3
-  },
-  {
-   "name": "Modern Hanging Shelf (Primitive Plus)",
-   "class_name": "PrimalItemStructure_StorageShed_ModernWoodHanging_C",
-   "category": "Structures",
-   "stack_size": 100
-  },
-  {
-   "name": "Modern Storage Shelf (Fiber) (Primitive Plus)",
-   "class_name": "PrimalItemStructure_StorageShed_ModernWood_Fiber_C",
-   "category": "Structures",
-   "stack_size": 100
-  },
-  {
-   "name": "Modern Storage Shelf (Primitive Plus)",
-   "class_name": "PrimalItemStructure_StorageShed_ModernWood_C",
-   "category": "Structures",
-   "stack_size": 100
   },
   {
    "name": "Moeder Flag",
@@ -7881,12 +6951,6 @@
    "stack_size": 100
   },
   {
-   "name": "Musket (Primitive Plus)",
-   "class_name": "PrimalItem_WeaponPrimitiveRifle_C",
-   "category": "Guns",
-   "stack_size": null
-  },
-  {
    "name": "Mutagel",
    "class_name": "PrimalItemConsumable_Mutagel_C",
    "category": "Resources",
@@ -7919,7 +6983,7 @@
   {
    "name": "Nameless Venom",
    "class_name": "PrimalItemConsumable_NamelessVenom_C",
-   "category": "Consumable",
+   "category": "Consumables",
    "stack_size": 1
   },
   {
@@ -7963,12 +7027,6 @@
    "class_name": "PrimalItemArmor_ForLFL_C",
    "category": "Saddles",
    "stack_size": 1
-  },
-  {
-   "name": "Natural Yeast (Primitive Plus)",
-   "class_name": "PrimalItemResource_Yeast_C",
-   "category": "Resource",
-   "stack_size": 100
   },
   {
    "name": "Navy Coloring",
@@ -8037,24 +7095,6 @@
    "stack_size": 100
   },
   {
-   "name": "Obsidian Arrow (Primitive Plus)",
-   "class_name": "PrimalItemAmmo_ArrowObsi_C",
-   "category": "Arrows",
-   "stack_size": 100
-  },
-  {
-   "name": "Obsidian Pickaxe (Primitive Plus)",
-   "class_name": "PrimalItem_WeaponObsiPick_C",
-   "category": "Melee weapons",
-   "stack_size": null
-  },
-  {
-   "name": "Obsidian Spear (Primitive Plus)",
-   "class_name": "PrimalItem_WeaponObsidianSpear_C",
-   "category": "Melee weapons",
-   "stack_size": 10
-  },
-  {
    "name": "Oceans Bounty",
    "class_name": "PrimalItemConsumable_Soup_OceansBounty_C",
    "category": "Cooking",
@@ -8087,7 +7127,7 @@
   {
    "name": "Oil Jar",
    "class_name": "PrimalItem_WeaponOilJar_C",
-   "category": "Weapon",
+   "category": "Weapons",
    "stack_size": 10
   },
   {
@@ -8095,12 +7135,6 @@
    "class_name": "PrimalItemStructure_oilPump_C",
    "category": "Structures",
    "stack_size": 1
-  },
-  {
-   "name": "Oil Tank (Primitive Plus)",
-   "class_name": "PrimalItemStructure_OilTank_C",
-   "category": "Structures",
-   "stack_size": 100
   },
   {
    "name": "Olive Coloring",
@@ -8143,12 +7177,6 @@
    "class_name": "PrimalItemDye_Orange_C",
    "category": "Coloring",
    "stack_size": 100
-  },
-  {
-   "name": "Organic Oil (Primitive Plus)",
-   "class_name": "PrimalItemResource_ProcessedOil_Seed_C",
-   "category": "Resource",
-   "stack_size": 200
   },
   {
    "name": "Organic Polymer",
@@ -8263,12 +7291,6 @@
    "class_name": "PrimalItemArmor_PalaeoctopusSaddle_C",
    "category": "Saddles",
    "stack_size": 1
-  },
-  {
-   "name": "Pancakes (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Pancake_C",
-   "category": "Consumables",
-   "stack_size": 90
   },
   {
    "name": "Panic Emote",
@@ -8445,28 +7467,10 @@
    "stack_size": 100
   },
   {
-   "name": "Pitchfork (Primitive Plus)",
-   "class_name": "PrimalItem_WeaponPitchfork_C",
-   "category": "Melee weapons",
-   "stack_size": 10
-  },
-  {
    "name": "Pitchfork Skin",
    "class_name": "PrimalItemSkin_TT_Pike_Pitchfork_C",
    "category": "Skins",
    "stack_size": 1
-  },
-  {
-   "name": "Pizza (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Meal_Pizza_C",
-   "category": "Consumables",
-   "stack_size": 5
-  },
-  {
-   "name": "Pizza Dough (Primitive Plus)",
-   "class_name": "PrimalItemResource_PizzaDough_C",
-   "category": "Consumables",
-   "stack_size": 50
   },
   {
    "name": "Plant Species W Seed",
@@ -8547,12 +7551,6 @@
    "stack_size": 100
   },
   {
-   "name": "Pontoon Bridge (Primitive Plus)",
-   "class_name": "PrimalItemStructure_PontoonBridge_C",
-   "category": "Structure",
-   "stack_size": 100
-  },
-  {
    "name": "Ponytail Head Hair Style",
    "class_name": "PrimalItemConsumable_UnlockHair_Head_Ponytail_C",
    "category": "Hairstyles",
@@ -8567,19 +7565,13 @@
   {
    "name": "Portable Rope Ladder",
    "class_name": "PrimalItemStructure_PortableLadder_C",
-   "category": "Structure",
+   "category": "Structures",
    "stack_size": 100
   },
   {
    "name": "Preserving Bin",
    "class_name": "PrimalItemStructure_PreservingBin_C",
    "category": "Cooking structures",
-   "stack_size": 100
-  },
-  {
-   "name": "Preserving Campfire (Primitive Plus)",
-   "class_name": "PrimalItemStructure_PreservervingCampfire_C",
-   "category": "Structures",
    "stack_size": 100
   },
   {
@@ -8603,13 +7595,13 @@
   {
    "name": "Prime Aberrant Sigil",
    "class_name": "PrimalItemResource_LostColony_AberrantSigil_Prime_C",
-   "category": "",
+   "category": "Other",
    "stack_size": 1000
   },
   {
    "name": "Prime Crimson Sigil",
    "class_name": "PrimalItemResource_LostColony_CrimsonSigil_Prime_C",
-   "category": "",
+   "category": "Other",
    "stack_size": 1000
   },
   {
@@ -8625,15 +7617,9 @@
    "stack_size": 30
   },
   {
-   "name": "Prime Salad (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Meal_PrimeSalad_C",
-   "category": "Consumable",
-   "stack_size": 5
-  },
-  {
    "name": "Pristine Vulpite",
    "class_name": "PrimalItem_PristineVulpite_C",
-   "category": "",
+   "category": "Other",
    "stack_size": 1
   },
   {
@@ -8871,6 +7857,12 @@
    "stack_size": 1
   },
   {
+   "name": "Raw Prime Meat",
+   "class_name": "PrimalItemConsumable_RawPrimeMeat_C",
+   "category": "Meat",
+   "stack_size": 1
+  },
+  {
    "name": "Raw Salt",
    "class_name": "PrimalItemResource_RawSalt_C",
    "category": "Resources",
@@ -8885,7 +7877,7 @@
   {
    "name": "Re-Fertilizer",
    "class_name": "PrimalItemConsumableMiracleGro_C",
-   "category": "",
+   "category": "Other",
    "stack_size": null
   },
   {
@@ -8909,7 +7901,7 @@
   {
    "name": "Reaper Pheromone Gland",
    "class_name": "PrimalItemResource_XenomorphPheromoneGland_C",
-   "category": "Consumable",
+   "category": "Consumables",
    "stack_size": 100
   },
   {
@@ -8929,12 +7921,6 @@
    "class_name": "PrimalItemSkin_HawaiianShirt_Reaper_C",
    "category": "Skins",
    "stack_size": 1
-  },
-  {
-   "name": "Recurve Bow (Primitive Plus)",
-   "class_name": "PrimalItem_WeaponRecurveBow_C",
-   "category": "Bows",
-   "stack_size": null
   },
   {
    "name": "Red Coloring",
@@ -9013,18 +7999,6 @@
    "class_name": "PrimalItemStructure_DoubleDoor_Stone_C",
    "category": "Stone",
    "stack_size": 100
-  },
-  {
-   "name": "Reinforced Glass Door (Primitive Plus)",
-   "class_name": "PrimalItemStructure_LumberGlassDoor_C",
-   "category": "Structures",
-   "stack_size": 100
-  },
-  {
-   "name": "Reinforced Glass Window (Primitive Plus)",
-   "class_name": "PrimalItemStructure_LumberGlassWindow_C",
-   "category": "Structure",
-   "stack_size": null
   },
   {
    "name": "Reinforced Ship Cannonball",
@@ -9119,7 +8093,7 @@
   {
    "name": "Rhyniognatha Pheromone",
    "class_name": "PrimalItemConsumableEatable_RhynioPheromone_C",
-   "category": "Consumable",
+   "category": "Consumables",
    "stack_size": 100
   },
   {
@@ -9133,12 +8107,6 @@
    "class_name": "PrimalItemStructure_RiftGenerator_C",
    "category": "Tek",
    "stack_size": 1
-  },
-  {
-   "name": "Right-Sloped Lumber Wall (Primitive Plus)",
-   "class_name": "PrimalItemStructure_LumberWall_Sloped_Right_II_C",
-   "category": "Structure",
-   "stack_size": null
   },
   {
    "name": "Riot Boots",
@@ -9185,7 +8153,7 @@
   {
    "name": "Rock Drake Feather",
    "class_name": "PrimalItemResource_ApexDrop_RockDrake_C",
-   "category": "",
+   "category": "Other",
    "stack_size": 100
   },
   {
@@ -9399,46 +8367,16 @@
    "stack_size": 100
   },
   {
-   "name": "Sack of Flour (Primitive Plus)",
-   "class_name": "PrimalItemResource_Flour_C",
-   "category": "Resource",
-   "stack_size": 20
-  },
-  {
    "name": "Safari Hat Skin",
    "class_name": "PrimalItemSkin_ExplorerHat_C",
    "category": "Skins",
    "stack_size": 1
   },
   {
-   "name": "Salad (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Meal_Salad_C",
-   "category": "Consumable",
-   "stack_size": 5
-  },
-  {
    "name": "Saloon Chair",
    "class_name": "PrimalltemStructure_Furniture_SaloonChair_C",
    "category": "Structures",
    "stack_size": 100
-  },
-  {
-   "name": "Salt (Primitive Plus)",
-   "class_name": "PrimalItemResource_Salt_C",
-   "category": "Resource",
-   "stack_size": 100
-  },
-  {
-   "name": "Salted Jerky (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_CookedMeat_SaltedJerky_C",
-   "category": "Meat",
-   "stack_size": 30
-  },
-  {
-   "name": "Salted Prime Jerky (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_CookedPrimeMeat_SaltedJerky_C",
-   "category": "Meat",
-   "stack_size": 30
   },
   {
    "name": "Sand",
@@ -9699,12 +8637,6 @@
    "stack_size": 1
   },
   {
-   "name": "Sharpened Sword (Primitive Plus)",
-   "class_name": "PrimalItem_WeaponSharpenedSword_C",
-   "category": "Melee weapons",
-   "stack_size": null
-  },
-  {
    "name": "Shastasaurus Submarine Saddle",
    "class_name": "PrimalItemArmor_ShastaSaddle_Submarine_C",
    "category": "Saddles",
@@ -9813,12 +8745,6 @@
    "stack_size": 100
   },
   {
-   "name": "Simple Hammock (Primitive Plus)",
-   "class_name": "PrimalItemStructure_Hammock_Simple_C",
-   "category": "Structures",
-   "stack_size": 3
-  },
-  {
    "name": "Simple Kibble",
    "class_name": "PrimalItemConsumable_Kibble_Base_Small_C",
    "category": "Kibbles",
@@ -9852,12 +8778,6 @@
    "name": "Single Panel Flag",
    "class_name": "PrimalItemStructure_Flag_Single_C",
    "category": "Furniture",
-   "stack_size": 100
-  },
-  {
-   "name": "Sink (Primitive Plus)",
-   "class_name": "PrimalItemStructure_MetalSink_C",
-   "category": "Structure",
    "stack_size": 100
   },
   {
@@ -9945,30 +8865,6 @@
    "stack_size": 100
   },
   {
-   "name": "Sloped Brick Roof (Primitive Plus)",
-   "class_name": "PrimalItemStructure_CementRoof_C",
-   "category": "Structure",
-   "stack_size": 100
-  },
-  {
-   "name": "Sloped Brick Wall Left (Primitive Plus)",
-   "class_name": "PrimalItemStructure_BrickWall_Sloped_Left_C",
-   "category": "Structure",
-   "stack_size": null
-  },
-  {
-   "name": "Sloped Brick Wall Right (Primitive Plus)",
-   "class_name": "PrimalItemStructure_BrickWall_Sloped_Right_C",
-   "category": "Structure",
-   "stack_size": null
-  },
-  {
-   "name": "Sloped Glass Roof (Primitive Plus)",
-   "class_name": "PrimalItemStructure_LumberGlassRoof_C",
-   "category": "Structures",
-   "stack_size": 100
-  },
-  {
    "name": "Sloped Greenhouse Roof",
    "class_name": "PrimalItemStructure_GreenhouseRoof_C",
    "category": "Greenhouse",
@@ -9984,24 +8880,6 @@
    "name": "Sloped Greenhouse Wall Right",
    "class_name": "PrimalItemStructure_GreenhouseWall_Sloped_Right_C",
    "category": "Greenhouse",
-   "stack_size": 100
-  },
-  {
-   "name": "Sloped Lumber Glass Wall Left (Primitive Plus)",
-   "class_name": "PrimalItemStructure_LumberGlassWall_Sloped_Left_II_C",
-   "category": "Structures",
-   "stack_size": 100
-  },
-  {
-   "name": "Sloped Lumber Glass Wall Right (Primitive Plus)",
-   "class_name": "PrimalItemStructure_LumberGlassWall_Sloped_Right_II_C",
-   "category": "Structures",
-   "stack_size": 100
-  },
-  {
-   "name": "Sloped Lumber Roof (Primitive Plus)",
-   "class_name": "PrimalItemStructure_LumberRoof_C",
-   "category": "Structures",
    "stack_size": 100
   },
   {
@@ -10119,12 +8997,6 @@
    "stack_size": 1
   },
   {
-   "name": "Small Stone Fence (Primitive Plus)",
-   "class_name": "PrimalItemStructure_StoneFence_Small_C",
-   "category": "Structure",
-   "stack_size": null
-  },
-  {
    "name": "Small Taxidermy Base",
    "class_name": "PrimalItemStructure_TaxidermyBase_Small_C",
    "category": "Structures",
@@ -10153,12 +9025,6 @@
    "class_name": "PrimalItem_GasGrenade_C",
    "category": "Explosives",
    "stack_size": 10
-  },
-  {
-   "name": "Smokehouse (Primitive Plus)",
-   "class_name": "PrimalItemStructure_Smokehouse_C",
-   "category": "Structures",
-   "stack_size": 100
   },
   {
    "name": "Sniff Emote",
@@ -10227,36 +9093,6 @@
    "stack_size": 1
   },
   {
-   "name": "Sorghum Seed (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Seed_Sorghum_C",
-   "category": "Seeds",
-   "stack_size": 100
-  },
-  {
-   "name": "Sorghum Syrup (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Syrup_C",
-   "category": "Consumable",
-   "stack_size": 200
-  },
-  {
-   "name": "Soybean (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Veggie_Soybean_C",
-   "category": "Plants",
-   "stack_size": 200
-  },
-  {
-   "name": "Soybean Seed (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Seed_Soybean_C",
-   "category": "Seeds",
-   "stack_size": 100
-  },
-  {
-   "name": "Soymilk (Primitive Plus)",
-   "class_name": "PrimalItemResource_SoyMilk_C",
-   "category": "Resource",
-   "stack_size": 20
-  },
-  {
    "name": "Spanish Colonial Structures Skin",
    "class_name": "PrimalItemStructureSkin_ToF_Tileset_C",
    "category": "Skins",
@@ -10290,18 +9126,6 @@
    "name": "Spider Flag",
    "class_name": "PrimalItemStructure_Flag_Spider_C",
    "category": "Furniture",
-   "stack_size": 100
-  },
-  {
-   "name": "Spinach Seed (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Seed_Spinach_C",
-   "category": "Seeds",
-   "stack_size": 100
-  },
-  {
-   "name": "Spinning Mule (Primitive Plus)",
-   "class_name": "PrimalItemStructure_SpinningMule_C",
-   "category": "Structure",
    "stack_size": 100
   },
   {
@@ -10383,36 +9207,6 @@
    "stack_size": 1
   },
   {
-   "name": "Steel Handrail (Primitive Plus)",
-   "class_name": "PrimalItemStructure_SteelHandrail_C",
-   "category": "Structure",
-   "stack_size": 100
-  },
-  {
-   "name": "Steel Ingot (Primitive Plus)",
-   "class_name": "PrimalItemResource_SteelIngot_C",
-   "category": "Resource",
-   "stack_size": 200
-  },
-  {
-   "name": "Steel Pillar (Primitive Plus)",
-   "class_name": "PrimalItemStructure_SteelPillar_C",
-   "category": "Structure",
-   "stack_size": null
-  },
-  {
-   "name": "Steel Safebox (Primitive Plus)",
-   "class_name": "PrimalItemStructure_StorageBox_Safe_C",
-   "category": "Structure",
-   "stack_size": 100
-  },
-  {
-   "name": "Steel Water Tower (Primitive Plus)",
-   "class_name": "PrimalItemStructure_WaterTower_C",
-   "category": "Structure",
-   "stack_size": 100
-  },
-  {
    "name": "Stego Bone Costume",
    "class_name": "PrimalItemCostume_BoneStego_C",
    "category": "Skins",
@@ -10443,12 +9237,6 @@
    "stack_size": 100
   },
   {
-   "name": "Sticky Bomb (Primitive Plus)",
-   "class_name": "PrimalItem_WeaponStickyBomb_C",
-   "category": "Explosives",
-   "stack_size": 10
-  },
-  {
    "name": "Stimberry",
    "class_name": "PrimalItemConsumable_Berry_Stimberry_C",
    "category": "Plants",
@@ -10461,15 +9249,9 @@
    "stack_size": 100
   },
   {
-   "name": "Stimbull Juice (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Smoothie_Stimbull_C",
-   "category": "Consumable",
-   "stack_size": 10
-  },
-  {
    "name": "Stimulant",
    "class_name": "PrimalItemConsumable_Stimulant_C",
-   "category": "",
+   "category": "Other",
    "stack_size": 100
   },
   {
@@ -10555,12 +9337,6 @@
    "class_name": "PrimalItemStructure_StoneCeilingWithTrapdoor_C",
    "category": "Stone",
    "stack_size": 100
-  },
-  {
-   "name": "Stone Hunting Knife (Primitive Plus)",
-   "class_name": "PrimalItem_WeaponStoneHuntingKnife_C",
-   "category": "Weapons",
-   "stack_size": null
   },
   {
    "name": "Stone Irrigation Pipe - Flexible",
@@ -10667,14 +9443,8 @@
   {
    "name": "Stopwatch",
    "class_name": "PrimalItem_Stopwatch_C",
-   "category": "",
+   "category": "Other",
    "stack_size": null
-  },
-  {
-   "name": "Storage Barrel (Primitive Plus)",
-   "class_name": "PrimalItemStructure_Barrel_Normal_C",
-   "category": "Structure",
-   "stack_size": 100
   },
   {
    "name": "Storage Box",
@@ -10704,12 +9474,6 @@
    "name": "Styracosaurus Costume",
    "class_name": "PrimalItemCostume_Styracosaurus_C",
    "category": "Skins",
-   "stack_size": null
-  },
-  {
-   "name": "Sugarcane Seed (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Seed_Sugar_C",
-   "category": "Seeds",
    "stack_size": null
   },
   {
@@ -10785,12 +9549,6 @@
    "stack_size": 1
   },
   {
-   "name": "Table Lantern (Primitive Plus)",
-   "class_name": "PrimalItemStructure_GeneralLantern_C",
-   "category": "Structures",
-   "stack_size": 3
-  },
-  {
    "name": "Tail Wiggle Emote",
    "class_name": "PrimalItemConsumable_UnlockEmote_TailWiggle_C",
    "category": "Emotes",
@@ -10812,12 +9570,6 @@
    "name": "Tangerine Coloring",
    "class_name": "PrimalItemDye_Tangerine_C",
    "category": "Coloring",
-   "stack_size": 100
-  },
-  {
-   "name": "Tanning Rack (Primitive Plus)",
-   "class_name": "PrimalItemStructure_TanningRack_C",
-   "category": "Structure",
    "stack_size": 100
   },
   {
@@ -10855,12 +9607,6 @@
    "class_name": "PrimalItemSkin_ChibiDino_Titano_C",
    "category": "Chibi-pets",
    "stack_size": 1
-  },
-  {
-   "name": "Teepee (Primitive Plus)",
-   "class_name": "PrimalItemStructure_Teepee_C",
-   "category": "Structures",
-   "stack_size": 3
   },
   {
    "name": "Tek ATV",
@@ -11511,12 +10257,6 @@
    "stack_size": 100
   },
   {
-   "name": "Tintoberry Juice (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Smoothie_Tintoberry_C",
-   "category": "Consumable",
-   "stack_size": 10
-  },
-  {
    "name": "Tintoberry Seed",
    "class_name": "PrimalItemConsumable_Seed_Tintoberry_C",
    "category": "Seeds",
@@ -11541,45 +10281,9 @@
    "stack_size": null
   },
   {
-   "name": "Tobacco Seed (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Seed_Tobacco_C",
-   "category": "Seeds",
-   "stack_size": 100
-  },
-  {
-   "name": "Tofu (Primitive Plus)",
-   "class_name": "PrimalItemResource_Tofu_C",
-   "category": "Resource",
-   "stack_size": 50
-  },
-  {
    "name": "Toilet",
    "class_name": "PrimalItemStructure_Toilet_C",
    "category": "Structures",
-   "stack_size": 100
-  },
-  {
-   "name": "Tomato (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Veggie_Tomato_C",
-   "category": "Consumable",
-   "stack_size": 100
-  },
-  {
-   "name": "Tomato Juice (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Smoothie_Tomato_C",
-   "category": "Consumable",
-   "stack_size": 10
-  },
-  {
-   "name": "Tomato Sauce (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_TomatoSauce_C",
-   "category": "Consumables",
-   "stack_size": 100
-  },
-  {
-   "name": "Tomato Seed (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Seed_Tomato_C",
-   "category": "Seeds",
    "stack_size": 100
   },
   {
@@ -11611,30 +10315,6 @@
    "class_name": "PrimalItemStructure_TownBell_C",
    "category": "Structures",
    "stack_size": 1
-  },
-  {
-   "name": "Trading Crate (Bread) (Primitive Plus)",
-   "class_name": "PrimalItemStructure_TradingCrate_Bread_C",
-   "category": "Containers",
-   "stack_size": 100
-  },
-  {
-   "name": "Trading Crate (Eggs) (Primitive Plus)",
-   "class_name": "PrimalItemStructure_TradingCrate_Eggs_C",
-   "category": "Containers",
-   "stack_size": 100
-  },
-  {
-   "name": "Trading Crate (Fruits Veggies) (Primitive Plus)",
-   "class_name": "PrimalItemStructure_TradingCrate_FruitsVeggies_C",
-   "category": "Containers",
-   "stack_size": 100
-  },
-  {
-   "name": "Trading Crate (Primitive Plus)",
-   "class_name": "PrimalItemStructure_TradingCrate_Small_C",
-   "category": "Containers",
-   "stack_size": 100
   },
   {
    "name": "Train Engine",
@@ -11691,12 +10371,6 @@
    "stack_size": 1
   },
   {
-   "name": "Trap Bait (Primitive Plus)",
-   "class_name": "PrimalItemResource_CarnivoreBait_C",
-   "category": "Resource",
-   "stack_size": 100
-  },
-  {
    "name": "Treasure Map",
    "class_name": "PrimalItem_TreasureMap_WildSupplyDrop_C",
    "category": "Loot Map",
@@ -11705,7 +10379,7 @@
   {
    "name": "Tree Sap Tap",
    "class_name": "PrimalItemStructure_TreeTap_C",
-   "category": "Structure",
+   "category": "Structures",
    "stack_size": 100
   },
   {
@@ -11778,18 +10452,6 @@
    "name": "Trophy Wall-Mount",
    "class_name": "PrimalItemStructure_TrophyWall_C",
    "category": "Structures",
-   "stack_size": 100
-  },
-  {
-   "name": "Tudor Bar (L Shaped) (Primitive Plus)",
-   "class_name": "PrimalItemStructure_TudorBar_L_C",
-   "category": "Structure",
-   "stack_size": 100
-  },
-  {
-   "name": "Tudor Bar (Primitive Plus)",
-   "class_name": "PrimalItemStructure_TudorBar_C",
-   "category": "Structure",
    "stack_size": 100
   },
   {
@@ -12075,12 +10737,6 @@
    "stack_size": 100
   },
   {
-   "name": "Viking Axe (Primitive Plus)",
-   "class_name": "PrimalItem_VikingAxe_C",
-   "category": "Melee weapons",
-   "stack_size": null
-  },
-  {
    "name": "Viking Beard Facial Hair Style",
    "class_name": "PrimalItemConsumable_UnlockHair_Facial_VikingBeard_C",
    "category": "Hairstyles",
@@ -12225,40 +10881,10 @@
    "stack_size": 1
   },
   {
-   "name": "Weapon Rack (Primitive Plus)",
-   "class_name": "PrimalItemStructure_StorageShed_Weapon_C",
-   "category": "Structures",
-   "stack_size": 100
-  },
-  {
-   "name": "Well Bucket (Primitive Plus)",
-   "class_name": "PrimalItemStructure_WellBucket_C",
-   "category": "Structures",
-   "stack_size": 100
-  },
-  {
-   "name": "Well Rope (Primitive Plus)",
-   "class_name": "PrimalItemStructure_ChainPipeStraight_C",
-   "category": "Structures",
-   "stack_size": 100
-  },
-  {
    "name": "Werewolf Mask Skin",
    "class_name": "PrimalItemSkin_WerewolfHat_C",
    "category": "Skins",
    "stack_size": 1
-  },
-  {
-   "name": "Wheat Beer (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Drink_Beer_C",
-   "category": "Consumables",
-   "stack_size": 100
-  },
-  {
-   "name": "Wheat Seed (Primitive Plus)",
-   "class_name": "PrimalItemConsumable_Seed_Wheat_C",
-   "category": "Seeds",
-   "stack_size": null
   },
   {
    "name": "Whip",
@@ -12293,7 +10919,7 @@
   {
    "name": "Wishbone",
    "class_name": "PrimalItemResource_Wishbone_C",
-   "category": "",
+   "category": "Other",
    "stack_size": 200
   },
   {
@@ -12327,34 +10953,10 @@
    "stack_size": 100
   },
   {
-   "name": "Wood Handrail (Primitive Plus)",
-   "class_name": "PrimalItemStructure_WoodHandrail_C",
-   "category": "Structure",
-   "stack_size": 100
-  },
-  {
    "name": "Wood Ocean Platform",
    "class_name": "PrimalItemStructure_Wood_OceanPlatform_C",
    "category": "Stone",
    "stack_size": 3
-  },
-  {
-   "name": "Wood Post Fence (Primitive Plus)",
-   "class_name": "PrimalItemStructure_Fence_C",
-   "category": "Structure",
-   "stack_size": 100
-  },
-  {
-   "name": "Wood Storage Shed (Primitive Plus)",
-   "class_name": "PrimalItemStructure_StorageShed_Wood_C",
-   "category": "Structure",
-   "stack_size": 100
-  },
-  {
-   "name": "Wooden Arrow Sign (Primitive Plus)",
-   "class_name": "PrimalItemStructure_ArrowWoodSign_C",
-   "category": "Structure",
-   "stack_size": null
   },
   {
    "name": "Wooden Bench",
@@ -12366,12 +10968,6 @@
    "name": "Wooden Billboard",
    "class_name": "PrimalItemStructure_WoodSign_Large_C",
    "category": "Wood",
-   "stack_size": 100
-  },
-  {
-   "name": "Wooden Cabinet (Primitive Plus)",
-   "class_name": "PrimalItemStructure_Cabinent_C",
-   "category": "Structure",
    "stack_size": 100
   },
   {
@@ -12401,12 +10997,6 @@
   {
    "name": "Wooden Club",
    "class_name": "PrimalItem_WeaponStoneClub_C",
-   "category": "Melee weapons",
-   "stack_size": null
-  },
-  {
-   "name": "Wooden Club (Primitive Plus)",
-   "class_name": "PrimalItem_WeaponWoodenClub_C",
    "category": "Melee weapons",
    "stack_size": null
   },
@@ -12516,12 +11106,6 @@
    "name": "Wooden Stairs",
    "class_name": "PrimalItemStructure_Ramp_Wood_C",
    "category": "Wood",
-   "stack_size": 100
-  },
-  {
-   "name": "Wooden Stairs (One Level) (Primitive Plus)",
-   "class_name": "PrimalItemStructure_LumberStairs_C",
-   "category": "Structure",
    "stack_size": 100
   },
   {
@@ -12635,7 +11219,7 @@
   {
    "name": "Wyvern Milk",
    "class_name": "PrimalItemConsumable_WyvernMilk_C",
-   "category": "Consumable",
+   "category": "Consumables",
    "stack_size": 1
   },
   {
@@ -12697,12 +11281,6 @@
    "class_name": "PrimalItemArmor_YiLingSaddle_C",
    "category": "Saddles",
    "stack_size": 1
-  },
-  {
-   "name": "Yurt (Primitive Plus)",
-   "class_name": "PrimalItemStructure_Yurt_C",
-   "category": "Buildings",
-   "stack_size": 100
   },
   {
    "name": "Yutyrannus Egg",
