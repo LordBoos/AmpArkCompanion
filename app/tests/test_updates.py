@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from companion.amp import AmpAuthError, Instance, InstanceStatus
+from companion.amp import AmpAuthError, AmpError, Instance, InstanceStatus
 from companion.curseforge import CurseForgeError, Mod
 from companion.updates import InstancePolicy, UpdateService, compute_status
 
@@ -278,4 +278,24 @@ async def test_unknown_restart_confirmed_by_reset_uptime(svc, amp, caplog):
 async def test_unknown_restart_not_confirmed_warns_without_second_restart(svc, amp, caplog):
     polls = await _unknown_restart(svc, amp, caplog, after_polls=None)
     assert polls == 30 and amp.restarts == 1 and svc.restart_state("inst1") is None
-    assert [r.levelname for r in caplog.records if "potvrdit" in r.getMessage()] == ["WARNING"]
+    assert [r.levelname for r in caplog.records if "not confirmed" in r.getMessage()] == ["WARNING"]
+
+
+async def test_polling_survives_transient_error_and_blocks_cancel(svc, amp, caplog):
+    amp.restart_result = False
+    base, n, seen = amp.get_status, {"n": 0}, {}
+
+    async def status(s, iid):
+        if amp.restarts:
+            n["n"] += 1
+            seen["state"], seen["cancel"] = svc.restart_state(iid), svc.cancel_restart(iid)
+            if n["n"] == 1:
+                raise AmpError("blip")
+            return InstanceStatus(True, T0 + timedelta(hours=1))
+        return await base(s, iid)
+
+    amp.get_status = status
+    with caplog.at_level("INFO"):
+        await svc.start_restart("inst1", "manual")
+        await svc.wait_idle("inst1")
+    assert n["n"] == 2 and seen == {"state": None, "cancel": False} and "potvrzen" in caplog.text

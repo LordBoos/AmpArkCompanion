@@ -212,15 +212,25 @@ async def test_restart_proxy_timeout_is_unknown_outcome(amp, mock, session):
     assert await amp.restart(session, "a1") is False
     r.side_effect = httpx.ReadTimeout("slow")
     assert await amp.restart(session, "a1") is False
-    r.side_effect = httpx.ConnectError("down")
-    with pytest.raises(AmpError):
+    for exc in (httpx.ConnectError("down"), httpx.ConnectTimeout("no route")):
+        r.side_effect = exc
+        with pytest.raises(AmpError):
+            await amp.restart(session, "a1")
+
+
+async def test_restart_errors_in_instance_login_propagate(amp, mock, session):
+    mock.routes["manage"].respond(json={"Status": False, "Reason": "Instance is not running"})
+    with pytest.raises(AmpInstanceUnavailable):
         await amp.restart(session, "a1")
+    mock.routes["manage"].side_effect = httpx.ReadTimeout("slow")
+    with pytest.raises(AmpError):
+        await amp.restart(AmpSession("sid-1", "u"), "a1")
 
 
 async def test_restart_uses_long_timeout(amp, mock, session):
     r = mock.post("/API/ADSModule/Servers/a1/API/Core/Restart").respond(json={"Status": True})
     assert await amp.restart(session, "a1") is True
-    assert r.calls.last.request.extensions["timeout"]["read"] == amp_mod.RESTART_TIMEOUT
+    assert r.calls.last.request.extensions["timeout"]["read"] == 45.0
 
 
 async def test_status_uptime(amp, mock, session):

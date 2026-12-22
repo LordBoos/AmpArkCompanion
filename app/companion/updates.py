@@ -73,6 +73,7 @@ class UpdateService:
         self._checked_at: dict[str, datetime] = {}
         self._tasks: dict[str, asyncio.Task] = {}
         self._restarts: dict[str, RestartState] = {}
+        self._verifying: set[str] = set()
 
     # --- policy ---
     def _load(self) -> dict:
@@ -162,6 +163,14 @@ class UpdateService:
 
     async def _verify_restart(self, iid: str, requested: datetime) -> None:
         """Restart outcome unknown (ADS proxy timeout): wait for a running server with a reset uptime."""
+        self._restarts.pop(iid, None)  # the restart was sent: no stale countdown, not cancellable any more
+        self._verifying.add(iid)
+        try:
+            await self._poll_restart(iid, requested)
+        finally:
+            self._verifying.discard(iid)
+
+    async def _poll_restart(self, iid: str, requested: datetime) -> None:
         for _ in range(VERIFY_POLLS):
             await self.sleep(VERIFY_STEP)
             try:
@@ -172,11 +181,11 @@ class UpdateService:
             if st.running and started is not None and started > requested:
                 log.info("Restart %s potvrzen (uptime se vynuloval)", iid)
                 return
-        log.warning("Restart %s se nepodařilo potvrdit do %d s", iid, VERIFY_POLLS * VERIFY_STEP)
+        log.warning("Restart %s not confirmed (server not seen running again within %d s)", iid, VERIFY_POLLS * VERIFY_STEP)
 
     def cancel_restart(self, instance_id: str) -> bool:
         t = self._tasks.get(instance_id)
-        if t and not t.done():
+        if t and not t.done() and instance_id not in self._verifying:
             t.cancel()
             self._restarts.pop(instance_id, None)
             return True

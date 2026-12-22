@@ -13,10 +13,13 @@ TEMPLATE_APP_CONFIG_ID = "d17783b1-085c-4053-91c7-8599005ea3b5"
 TEMPLATE_CONFIG_MANIFEST = "ark-sa-companionconfig.json"
 # AppState z ADS GetInstances: 10 Starting, 20 Ready (shortcut: ostatní stavy bereme jako neběžící)
 RUNNING_STATES = {10, 20}
-RESTART_TIMEOUT = 45.0
+RESTART_TIMEOUT = httpx.Timeout(30.0, read=45.0)  # read longer than ADS's own 30 s
 FILE_CHUNK = 4 * 1024 * 1024
 MAX_CHUNKS = 256  # guard against a server that never returns an empty chunk (1 GiB at the default chunk size)
 log = logging.getLogger(__name__)
+
+
+UNKNOWN = object()
 
 
 class AmpError(Exception):
@@ -32,7 +35,7 @@ class AmpPermissionError(AmpError):
 
 
 class AmpTimeout(AmpError):
-    """Transport timeout (outcome of the call is unknown)."""
+    """Read timeout: the request was sent, the outcome of the call is unknown."""
 
 
 class AmpInstanceUnavailable(AmpError):
@@ -93,7 +96,7 @@ class AmpClient:
         try:
             r = await self.http.post(self.base + "/API/" + path, json=payload, headers={"Accept": "text/javascript"},
                                    timeout=timeout)
-        except httpx.TimeoutException as e:
+        except httpx.ReadTimeout as e:  # request was sent; other timeouts mean it never reached AMP
             raise AmpTimeout(f"AMP nedostupné: {e}") from e
         except httpx.HTTPError as e:
             raise AmpError(f"AMP nedostupné: {e}") from e
@@ -141,7 +144,8 @@ class AmpClient:
             raise AmpPermissionError(f"Přihlášení do instance {iid} selhalo")
         return r["sessionID"]
 
-    async def _icall(self, s: AmpSession, iid: str, api: str, body: dict | None = None, timeout=httpx.USE_CLIENT_DEFAULT):
+    async def _icall(self, s: AmpSession, iid: str, api: str, body: dict | None = None, timeout=httpx.USE_CLIENT_DEFAULT,
+                    unknown: tuple = ()):
         """Volání instance se session instance; neplatnou (restart procesu instance) obnoví nejvýše jednou."""
         for retry in (False, True):
             sid = s.instances.get(iid)
@@ -152,6 +156,8 @@ class AmpClient:
                         sid = s.instances[iid] = await self._instance_login(s, iid)
             try:
                 return await self._call(self._inst(iid, api), body, AmpSession(sid, s.username), timeout)
+            except unknown:  # only the call itself, never the instance login above
+                return UNKNOWN
             except AmpAuthError:
                 if s.instances.get(iid) == sid:  # a concurrent caller may already have renewed it
                     del s.instances[iid]
@@ -257,9 +263,9 @@ class AmpClient:
     async def restart(self, s: AmpSession, iid: str) -> bool:
         """True = AMP confirmed the restart; False = requested, outcome unknown (the ADS proxy answers
         "Instance Unavailable" after its own 30 s timeout, or our call timed out), verify via get_status."""
-        try:
-            d = await self._icall(s, iid, "Core/Restart", timeout=RESTART_TIMEOUT)  # longer than ADS's 30 s
-        except (AmpInstanceUnavailable, AmpTimeout):
+        d = await self._icall(s, iid, "Core/Restart", timeout=RESTART_TIMEOUT,
+                              unknown=(AmpInstanceUnavailable, AmpTimeout))
+        if d is UNKNOWN:
             return False
         if isinstance(d, dict) and d.get("Status") is False:
             raise AmpError(f"Restart selhal: {d.get('Reason') or d}")
